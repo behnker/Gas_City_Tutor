@@ -1,8 +1,8 @@
-# Gas_City_Tutor (v2 — Zero-to-Mastery Edition)
+# Gas_City_Tutor (v2.1 — Cloud-Ready & Gas City PackV2 Edition)
 
-An interactive, zero-dependency web tutor, playbook generator, visual mental-model simulator, and simulated `gc` terminal sandbox for mastering **Gas City (`gc`)** + **Antigravity (`agy`)** multi-agent orchestration.
+An interactive, zero-dependency web tutor, playbook generator, visual mental-model simulator, simulated `gc` terminal sandbox, and **importable Gas City PackV2 (`gc tutor`)** for mastering **Gas City (`gc`)** + **Antigravity (`agy`)** multi-agent orchestration.
 
-Built specifically to take learners who **know nothing about Gas City** all the way to confidently orchestrating multi-agent builds for **full applications, new features, deep research, and recurring/event-driven task automation**.
+Built specifically to take learners who **know nothing about Gas City** all the way to confidently orchestrating multi-agent builds for **full applications, new features, deep research, and recurring/event-driven task automation** — accessible as a hosted web app, an AI-readable `/llms.txt` reference, or an offline CLI pack inside any Gas City workspace.
 
 ---
 
@@ -54,6 +54,56 @@ Built specifically to take learners who **know nothing about Gas City** all the 
 
 ---
 
+## Host as a Web Resource (Cloudflare Pages & GitHub Pages)
+
+Because `Gas_City_Tutor` is pure static HTML/CSS/JS with **zero external CDNs and no build step**, it deploys straight from the repo root for **$0/month**.
+
+### Option A: Cloudflare Pages (Recommended — Automatic Polecat Branch Previews)
+Configured out of the box via [`wrangler.toml`](wrangler.toml) and [`_headers`](_headers) (including security headers and cross-origin `text/plain; charset=utf-8` CORS headers on `/llms.txt`):
+1. Push this repo to GitHub and connect it in **Cloudflare Dashboard → Workers & Pages → Create → Pages → Connect to Git**:
+   - **Production branch:** `main`
+   - **Build command:** *(leave empty)*
+   - **Build output directory:** `.`
+2. Every push to `main` deploys to production, and every Polecat `mol-polecat-work` feature branch automatically receives its own **live preview URL** (`https://<branch>.gas-city-tutor.pages.dev`) before Refinery merges!
+3. Or deploy directly from your terminal via Wrangler:
+   ```bash
+   npx wrangler pages deploy . --project-name=gas-city-tutor
+   ```
+
+### Option B: GitHub Pages (with Automated Smoke-Test Gate)
+Included in [`.github/workflows/ci-and-deploy.yml`](.github/workflows/ci-and-deploy.yml):
+1. Push to GitHub and set **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+2. Every push/PR runs `bash smoke-test.sh` + hosting/PackV2 checks first, then publishes clean static assets to GitHub Pages.
+
+---
+
+## Install as a Gas City Pack (`pack.toml` / `gc tutor`)
+
+`Gas_City_Tutor` is also a valid **PackV2** Gas City pack (`[pack] name = "tutor"`, validated by `gc lint`). Any `gc` user can import it directly into their city:
+
+```bash
+# Import from GitHub (or a local path during development)
+gc import add https://github.com/<org>/Gas_City_Tutor
+```
+
+Once imported, users and agents get:
+- **`gc tutor serve [--port 8080] [--open] [--hash playbooks]`** — Serves the offline interactive web tutor right from the cached pack directory and optionally opens a browser to any deep-linked section.
+- **`gc tutor guide [topic]` / `gc tutor guide --list`** — Searches or prints sections from `/llms.txt` (`formulas`, `playbooks`, `do-dont`, `tiers`, `cli`) directly in the terminal.
+- **`gc tutor test`** — Runs `gc lint` and `smoke-test.sh` to verify pack health.
+- **Shared Agent Skill (`tutor.best-practices`)** — Automatically exposes [`skills/best-practices/SKILL.md`](skills/best-practices/SKILL.md) to city agents (`gc skill list`).
+
+---
+
+## Shareable Deep-Links & `/llms.txt`
+
+- **Direct URL `#hash` Deep-Links** (or click **Share Link** in the top bar):
+  - `#lesson=welcome`, `#lesson=beads`, `#track=applied`
+  - `#playbooks`, `#case-studies`, `#simulators`, `#terminal`, `#field-guide`
+  - `#cli=converge`, `#quiz=5`, `#labs`
+- **AI & Agent Reference (`/llms.txt`)**: Served at `/llms.txt` so Mayors, Polecats, and external LLM assistants can fetch the complete Gas City operational contract in one HTTP request.
+
+---
+
 ## Run Locally
 
 Zero external dependencies — runs completely offline with any static HTTP server (or directly in a browser).
@@ -89,7 +139,19 @@ bash smoke-test.sh
 
 ```text
 Gas_City_Tutor/
-├── index.html               # App shell, 8-workbench navigation, hero & script loader
+├── index.html               # App shell, 9-workbench navigation, Share Link & script loader
+├── llms.txt                 # AI/agent plain-text Zero-to-Mastery Gas City reference
+├── pack.toml                # Gas City PackV2 manifest (exposes `gc tutor` + skill)
+├── wrangler.toml            # Cloudflare Pages zero-build deployment config
+├── _headers                 # Cloudflare Pages security & /llms.txt CORS headers
+├── .github/workflows/
+│   └── ci-and-deploy.yml    # GitHub Actions smoke-test gate + GitHub/Cloudflare Pages deploy
+├── commands/
+│   ├── serve/               # `gc tutor serve` (local HTTP server + deep-link launcher)
+│   ├── guide/               # `gc tutor guide` (terminal topic lookup over llms.txt)
+│   └── test/                # `gc tutor test` (runs gc lint + smoke-test.sh)
+├── skills/best-practices/
+│   └── SKILL.md             # `tutor.best-practices` shared operational skill for city agents
 ├── css/
 │   └── styles.css           # Dark Gas City design system (Carbon / Neon / Hydrogen palette)
 ├── js/
@@ -97,11 +159,11 @@ Gas_City_Tutor/
 │   ├── curriculum.js        # 4 progressive tracks, 12 Zero-to-Mastery lessons & 12 widgets
 │   ├── playbooks.js         # Interactive "What do you want to accomplish?" Playbook Wizard
 │   ├── case-studies.js      # 6 real-world Gas City Case Studies, Results Metrics & Showcases
-│   ├── field-guide.js       # DO vs. DON'T Best Practices & Anti-Patterns Field Guide
+│   ├── field-guide.js       # 16 DO vs. DON'T Best Practices & Anti-Patterns cards
 │   ├── simulators.js        # Steam Engine Animator, "X needs Y" DAG Builder & Tier Recommender
 │   ├── terminal-sandbox.js  # Stateful virtual Gas City CLI parser, terminal UI & 5 missions
 │   ├── reference-data.js    # 69 gc CLI cards, 9 workflow templates, 12 quiz Qs & 6 live labs
-│   └── app.js               # Main state controller, localStorage v2 persistence & test handle
-├── smoke-test.sh            # HTTP + Node.js VM runtime verification suite
-└── README.md                # Documentation, learning overview & run instructions
+│   └── app.js               # Main state controller, #hash deep-linking & localStorage v2
+├── smoke-test.sh            # HTTP + PackV2 + Node.js VM runtime verification suite
+└── README.md                # Hosting, PackV2 (`gc tutor`), architecture & local run guide
 ```

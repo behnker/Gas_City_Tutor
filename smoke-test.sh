@@ -8,6 +8,18 @@ echo "==> Gas_City_Tutor v2 Smoke Test"
 
 REQUIRED_FILES=(
   "index.html"
+  "llms.txt"
+  "pack.toml"
+  "_headers"
+  "wrangler.toml"
+  ".github/workflows/ci-and-deploy.yml"
+  "commands/serve/run.sh"
+  "commands/serve/help.md"
+  "commands/guide/run.sh"
+  "commands/guide/help.md"
+  "commands/test/run.sh"
+  "commands/test/help.md"
+  "skills/best-practices/SKILL.md"
   "css/styles.css"
   "js/utils.js"
   "js/curriculum.js"
@@ -31,6 +43,33 @@ for jsf in js/*.js; do
   node --check "$jsf"
 done
 echo "PASS: All modular JS files passed node --check syntax validation"
+
+for shf in commands/serve/run.sh commands/guide/run.sh commands/test/run.sh; do
+  if [ ! -x "$shf" ]; then
+    echo "FAIL: PackV2 command script '$shf' must be executable" >&2
+    exit 1
+  fi
+  sh -n "$shf"
+done
+
+SERVE_PREVIEW="$(./commands/serve/run.sh --print-url --port 9090 --hash case-studies)"
+case "$SERVE_PREVIEW" in
+  *"http://127.0.0.1:9090/#case-studies"*) ;;
+  *) echo "FAIL: commands/serve/run.sh --print-url returned unexpected output: $SERVE_PREVIEW" >&2; exit 1 ;;
+esac
+
+GUIDE_SECTIONS="$(./commands/guide/run.sh --list)"
+case "$GUIDE_SECTIONS" in
+  *"Formulas & Execution Modes"*) ;;
+  *) echo "FAIL: commands/guide/run.sh --list missing expected llms.txt sections" >&2; exit 1 ;;
+esac
+
+if command -v gc >/dev/null 2>&1; then
+  gc lint "$ROOT_DIR" >/dev/null
+  echo "PASS: PackV2 validated via gc lint + gc tutor serve/guide/test scripts verified"
+else
+  echo "PASS: PackV2 command scripts (serve/guide/test) verified (gc binary not in PATH; skipped gc lint)"
+fi
 
 # Pick an ephemeral free port via python3
 PORT="$(python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",0)); print(s.getsockname()[1]); s.close()')"
@@ -63,14 +102,29 @@ if [ "$READY" -ne 1 ]; then
   exit 1
 fi
 
-for f in "${REQUIRED_FILES[@]}"; do
+HTTP_CHECK_FILES=(
+  "index.html"
+  "llms.txt"
+  "css/styles.css"
+  "js/utils.js"
+  "js/curriculum.js"
+  "js/playbooks.js"
+  "js/field-guide.js"
+  "js/simulators.js"
+  "js/terminal-sandbox.js"
+  "js/case-studies.js"
+  "js/reference-data.js"
+  "js/app.js"
+)
+
+for f in "${HTTP_CHECK_FILES[@]}"; do
   CONTENT="$(curl -fsS "http://127.0.0.1:${PORT}/${f}")"
   if [ -z "$CONTENT" ]; then
     echo "FAIL: empty response for http://127.0.0.1:${PORT}/${f}" >&2
     exit 1
   fi
 done
-echo "PASS: Served index.html, css/styles.css, and all 9 modular JS files over HTTP 200"
+echo "PASS: Served index.html, /llms.txt, css/styles.css, and all 9 modular JS files over HTTP 200"
 
 node - "$ROOT_DIR" <<'NODE_EOF'
 const fs = require('fs');
@@ -431,8 +485,27 @@ assert(persisted.completedMissions.length >= 1, 'Completed sandbox missions must
 const reloaded = bootApp(storage);
 assert.strictEqual(reloaded.api.getState().quizBestScore, 12, 'Reloaded app must restore quizBestScore=12');
 assert(reloaded.api.getState().completedLessons.length >= 1, 'Reloaded app must restore completedLessons');
-assert(reloaded.api.getState().completedMissions.length >= 1, 'Reloaded app must restore completedMissions');
+assert.strictEqual(reloaded.api.getState().completedMissions.length, 1, 'Reloaded app must restore completedMissions');
 console.log('PASS: 12-question Mastery Quiz, Guided Labs, and localStorage persistence across reload verified');
+
+// 9. Verify Shareable #hash Deep-Link Routing & Share Link Button
+assert(typeof reloaded.api.parseHashRoute === 'function' && typeof reloaded.api.applyHashRoute === 'function', 'Hash routing API must be exposed');
+reloaded.api.applyHashRoute('#case-studies');
+assert.strictEqual(reloaded.api.getState().activeTab, 'case-studies', '#case-studies hash must switch to case-studies tab');
+assert.strictEqual(reloaded.api.buildCurrentHash(), '#case-studies', 'buildCurrentHash() should reflect #case-studies');
+
+reloaded.api.applyHashRoute('#lesson=beads');
+assert.strictEqual(reloaded.api.getState().activeTab, 'lessons', '#lesson=beads hash must switch to lessons tab');
+assert.strictEqual(reloaded.api.getState().activeLessonId, 'beads', '#lesson=beads hash must select beads lesson');
+assert.strictEqual(reloaded.api.buildCurrentHash(), '#lesson=beads', 'buildCurrentHash() should reflect #lesson=beads');
+
+reloaded.api.applyHashRoute('#cli=converge');
+assert.strictEqual(reloaded.api.getState().activeTab, 'cli', '#cli=converge hash must switch to cli tab');
+
+reloaded.api.applyHashRoute('#quiz=5');
+assert.strictEqual(reloaded.api.getState().activeTab, 'quiz', '#quiz=5 hash must switch to quiz tab');
+assert.strictEqual(reloaded.api.getState().quizCurrent, 4, '#quiz=5 hash must jump to 0-based index 4');
+console.log('PASS: Shareable #hash URL deep-linking (#case-studies, #lesson=beads, #cli=converge, #quiz=5) verified');
 
 console.log('ALL GAS_CITY_TUTOR V2 SMOKE TESTS PASSED');
 NODE_EOF
