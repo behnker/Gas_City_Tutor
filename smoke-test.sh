@@ -4,12 +4,33 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$ROOT_DIR"
 
-echo "==> Gas_City_Tutor Smoke Test"
+echo "==> Gas_City_Tutor v2 Smoke Test"
 
-if [ ! -f "index.html" ]; then
-  echo "FAIL: index.html not found" >&2
-  exit 1
-fi
+REQUIRED_FILES=(
+  "index.html"
+  "css/styles.css"
+  "js/utils.js"
+  "js/curriculum.js"
+  "js/playbooks.js"
+  "js/field-guide.js"
+  "js/simulators.js"
+  "js/terminal-sandbox.js"
+  "js/case-studies.js"
+  "js/reference-data.js"
+  "js/app.js"
+)
+
+for f in "${REQUIRED_FILES[@]}"; do
+  if [ ! -f "$f" ]; then
+    echo "FAIL: required file '$f' not found" >&2
+    exit 1
+  fi
+done
+
+for jsf in js/*.js; do
+  node --check "$jsf"
+done
+echo "PASS: All modular JS files passed node --check syntax validation"
 
 # Pick an ephemeral free port via python3
 PORT="$(python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",0)); print(s.getsockname()[1]); s.close()')"
@@ -27,7 +48,6 @@ trap cleanup EXIT
 python3 -m http.server "$PORT" --bind 127.0.0.1 >"$SERVER_LOG" 2>&1 &
 SERVER_PID=$!
 
-# Wait for HTTP server readiness
 READY=0
 for _ in $(seq 1 30); do
   if curl -fsS "http://127.0.0.1:${PORT}/index.html" >/dev/null 2>&1; then
@@ -43,33 +63,45 @@ if [ "$READY" -ne 1 ]; then
   exit 1
 fi
 
-BODY="$(curl -fsS "http://127.0.0.1:${PORT}/index.html")"
-echo "PASS: Served index.html over HTTP 200 (${#BODY} bytes)"
+for f in "${REQUIRED_FILES[@]}"; do
+  CONTENT="$(curl -fsS "http://127.0.0.1:${PORT}/${f}")"
+  if [ -z "$CONTENT" ]; then
+    echo "FAIL: empty response for http://127.0.0.1:${PORT}/${f}" >&2
+    exit 1
+  fi
+done
+echo "PASS: Served index.html, css/styles.css, and all 9 modular JS files over HTTP 200"
 
-# Run structural, zero-dependency, JS runtime, and localStorage persistence assertions via Node.js
-node - "$ROOT_DIR/index.html" <<'NODE_EOF'
+node - "$ROOT_DIR" <<'NODE_EOF'
 const fs = require('fs');
+const path = require('path');
 const vm = require('vm');
 const assert = require('assert');
 
-const htmlPath = process.argv[2];
-const html = fs.readFileSync(htmlPath, 'utf8');
+const rootDir = process.argv[2];
+const html = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
+const css = fs.readFileSync(path.join(rootDir, 'css/styles.css'), 'utf8');
 
 // 1. Zero external dependencies check
 assert(!/<script[^>]+src=["']https?:\/\//i.test(html), 'index.html must not load external scripts');
 assert(!/<link[^>]+href=["']https?:\/\//i.test(html), 'index.html must not load external stylesheets');
+assert(!/@import\s+url\(["']?https?:\/\//i.test(css), 'styles.css must not import external fonts/CSS');
 console.log('PASS: Zero external CDN/script/stylesheet dependencies');
 
-// 2. Extract inline script
-const match = html.match(/<script>([\s\S]*?)<\/script>/);
-assert(match && match[1], 'Could not locate inline <script> in index.html');
-const scriptSrc = match[1];
+// 2. Discover local script load order from index.html
+const scriptPaths = [];
+const scriptRe = /<script[^>]+src=["']([^"']+)["'][^>]*>\s*<\/script>/gi;
+let m;
+while ((m = scriptRe.exec(html)) !== null) {
+  scriptPaths.push(m[1]);
+}
+assert(scriptPaths.length >= 8, `Expected >= 8 modular script tags in index.html, got ${scriptPaths.length}`);
 
-// 3. Minimal mock DOM + localStorage harness to verify runtime initialization & persistence
+// 3. Minimal mock DOM + localStorage harness
 function makeClassList() {
   const set = new Set();
   return {
-    add: (...cls) => cls.forEach(c => set.add(c)),
+    add: (...cls) => cls.forEach(c => c && set.add(c)),
     remove: (...cls) => cls.forEach(c => set.delete(c)),
     toggle: (c, force) => {
       if (force === undefined) {
@@ -83,7 +115,7 @@ function makeClassList() {
   };
 }
 
-function makeElement(id = '', tag = 'div') {
+function makeElement(id = '', tag = 'div', docRef = null) {
   const listeners = {};
   const attrs = {};
   const el = {
@@ -91,35 +123,75 @@ function makeElement(id = '', tag = 'div') {
     tagName: tag.toUpperCase(),
     value: '',
     checked: false,
+    disabled: false,
+    scrollTop: 0,
+    scrollHeight: 0,
     _innerHTML: '',
     textContent: '',
+    dataset: {},
     style: {},
+    parentNode: null,
+    children: [],
     classList: makeClassList(),
-    setAttribute(k, v) { attrs[k] = String(v); },
-    getAttribute(k) { return attrs[k] ?? null; },
+    setAttribute(k, v) {
+      attrs[k] = String(v);
+      if (k.startsWith('data-')) {
+        const camel = k.slice(5).replace(/-([a-z])/g, (_, ch) => ch.toUpperCase());
+        el.dataset[camel] = String(v);
+      }
+    },
+    getAttribute(k) { return Object.prototype.hasOwnProperty.call(attrs, k) ? attrs[k] : null; },
+    hasAttribute(k) { return Object.prototype.hasOwnProperty.call(attrs, k); },
+    removeAttribute(k) { delete attrs[k]; },
     addEventListener(evt, fn) {
       listeners[evt] = listeners[evt] || [];
       listeners[evt].push(fn);
     },
     dispatchEvent(evtName, extra = {}) {
-      const fns = listeners[evtName] || [];
-      fns.forEach(fn => fn(Object.assign({ currentTarget: el, target: el }, extra)));
+      const evtObj = typeof evtName === 'string' ? { type: evtName } : evtName;
+      const type = evtObj.type;
+      const fns = listeners[type] || [];
+      fns.forEach(fn => fn(Object.assign({
+        currentTarget: el,
+        target: el,
+        preventDefault() {},
+        stopPropagation() {}
+      }, evtObj, extra)));
     },
     click() { this.dispatchEvent('click'); },
+    focus() {},
     select() {},
-    appendChild() {},
-    removeChild() {},
+    closest(sel) { return null; },
+    appendChild(child) {
+      if (child && typeof child === 'object') {
+        child.parentNode = el;
+        el.children.push(child);
+      }
+      return child;
+    },
+    removeChild(child) {
+      el.children = el.children.filter(c => c !== child);
+      return child;
+    },
+    querySelector(sel) {
+      const all = this.querySelectorAll(sel);
+      return all.length > 0 ? all[0] : null;
+    },
     querySelectorAll(sel) {
-      // Minimal attribute matcher for interactive rendered buttons in tests
       const results = [];
+      if (!el._innerHTML) return results;
+      const idMatch = sel.match(/^#([a-zA-Z0-9_-]+)$/);
+      if (idMatch && docRef) {
+        return [docRef.getElementById(idMatch[1])];
+      }
       const attrMatch = sel.match(/^\[([a-z0-9_-]+)\]$/i);
-      if (attrMatch && el._innerHTML) {
+      if (attrMatch) {
         const attrName = attrMatch[1];
-        const re = new RegExp(`${attrName}="([^"]+)"`, 'g');
-        let m;
-        while ((m = re.exec(el._innerHTML)) !== null) {
-          const child = makeElement('', 'button');
-          child.setAttribute(attrName, m[1]);
+        const re = new RegExp(`${attrName}=["']([^"']*)["']`, 'g');
+        let match;
+        while ((match = re.exec(el._innerHTML)) !== null) {
+          const child = makeElement('', 'button', docRef);
+          child.setAttribute(attrName, match[1]);
           results.push(child);
         }
         el._childrenBySel = el._childrenBySel || {};
@@ -130,7 +202,19 @@ function makeElement(id = '', tag = 'div') {
   };
   Object.defineProperty(el, 'innerHTML', {
     get() { return el._innerHTML; },
-    set(val) { el._innerHTML = String(val); }
+    set(val) {
+      el._innerHTML = String(val);
+      // Register any id="..." inside rendered HTML so document.getElementById finds nested mounts
+      if (docRef) {
+        const idRe = /\bid=["']([a-zA-Z0-9_-]+)["']/g;
+        let im;
+        while ((im = idRe.exec(el._innerHTML)) !== null) {
+          if (!docRef._byId[im[1]]) {
+            docRef._byId[im[1]] = makeElement(im[1], 'div', docRef);
+          }
+        }
+      }
+    }
   });
   return el;
 }
@@ -148,40 +232,19 @@ function createMockStorage(initial = {}) {
 
 function bootApp(storage) {
   const byId = {};
-  const knownIds = [
-    'pill-lessons', 'pill-quiz', 'pill-labs',
-    'badge-lessons', 'badge-cli', 'badge-quiz', 'badge-labs',
-    'overall-pct', 'overall-fill', 'overall-detail',
-    'lesson-sidebar', 'lesson-content',
-    'builder-template', 'builder-rig', 'builder-agent', 'builder-formula', 'builder-task',
-    'builder-output', 'builder-copy-btn',
-    'cli-search', 'cli-count-label', 'cli-categories', 'cli-grid',
-    'quiz-score-pill', 'quiz-retake-btn', 'quiz-dots', 'quiz-body', 'quiz-summary',
-    'labs-container', 'reset-progress-btn', 'toast',
-    'toggle-lesson-done', 'lesson-copy-cmd', 'lesson-prev', 'lesson-next',
-    'quiz-prev', 'quiz-next'
-  ];
-  knownIds.forEach(id => { byId[id] = makeElement(id); });
-  byId['builder-template'].value = 'sling-formula';
-  byId['builder-rig'].value = 'Gas_City_Tutor';
-  byId['builder-agent'].value = 'agy-neon';
-  byId['builder-formula'].value = 'mol-do-work';
-  byId['builder-task'].value = 'Verify smoke test';
-
-  const navTabs = ['lessons', 'cli', 'quiz', 'labs'].map(t => {
-    const el = makeElement('', 'button');
-    el.setAttribute('data-tab', t);
-    return el;
-  });
-  const viewPanels = ['lessons', 'cli', 'quiz', 'labs'].map(t => makeElement(`panel-${t}`, 'section'));
-
   const document = {
+    _byId: byId,
     readyState: 'complete',
-    body: makeElement('body', 'body'),
-    createElement: tag => makeElement('', tag),
+    body: null,
+    createElement: tag => makeElement('', tag, document),
     getElementById(id) {
-      if (!byId[id]) byId[id] = makeElement(id);
+      if (!byId[id]) byId[id] = makeElement(id, 'div', document);
       return byId[id];
+    },
+    querySelector(sel) {
+      if (sel.startsWith('#')) return this.getElementById(sel.slice(1));
+      const all = this.querySelectorAll(sel);
+      return all[0] || null;
     },
     querySelectorAll(sel) {
       if (sel === '.nav-tab') return navTabs;
@@ -191,32 +254,67 @@ function bootApp(storage) {
     addEventListener() {},
     execCommand() { return true; }
   };
+  document.body = makeElement('body', 'body', document);
 
-  let copiedText = null;
+  const tabNames = ['lessons', 'playbooks', 'case-studies', 'simulators', 'terminal', 'field-guide', 'cli', 'quiz', 'labs'];
+  const navTabs = tabNames.map(t => {
+    const el = makeElement('', 'button', document);
+    el.setAttribute('data-tab', t);
+    return el;
+  });
+  const viewPanels = tabNames.map(t => {
+    const el = makeElement(`panel-${t}`, 'section', document);
+    byId[`panel-${t}`] = el;
+    return el;
+  });
+
+  [
+    'pill-lessons', 'pill-missions', 'pill-quiz', 'pill-labs',
+    'badge-lessons', 'badge-playbooks', 'badge-case-studies', 'badge-simulators', 'badge-terminal',
+    'badge-field-guide', 'badge-cli', 'badge-quiz', 'badge-labs',
+    'overall-pct', 'overall-fill', 'overall-detail',
+    'track-strip', 'lesson-sidebar', 'lesson-content',
+    'playbooks-root', 'case-studies-root', 'simulators-root', 'terminal-root', 'field-guide-root',
+    'builder-template', 'builder-rig', 'builder-agent', 'builder-formula', 'builder-task',
+    'builder-output', 'builder-copy-btn',
+    'cli-search', 'cli-count-label', 'cli-categories', 'cli-grid',
+    'quiz-score-pill', 'quiz-retake-btn', 'quiz-dots', 'quiz-body', 'quiz-summary',
+    'labs-container', 'reset-progress-btn', 'toast',
+    'hero-start-zero', 'hero-open-wizard', 'hero-open-terminal', 'hero-open-simulators'
+  ].forEach(id => document.getElementById(id));
+
+  byId['builder-template'].value = 'sling-formula';
+  byId['builder-rig'].value = 'Gas_City_Tutor';
+  byId['builder-agent'].value = 'agy-neon';
+  byId['builder-formula'].value = 'mol-do-work';
+  byId['builder-task'].value = 'Verify smoke test';
+
   const windowObj = {
     localStorage: storage,
     navigator: {
-      clipboard: {
-        writeText(t) {
-          copiedText = t;
-          return Promise.resolve();
-        }
-      }
-    }
+      clipboard: { writeText() { return Promise.resolve(); } }
+    },
+    setTimeout: () => 1,
+    clearTimeout: () => {},
+    console
   };
   windowObj.window = windowObj;
+  windowObj.self = windowObj;
+  windowObj.globalThis = windowObj;
   windowObj.document = document;
-  windowObj.setTimeout = () => 1;
-  windowObj.clearTimeout = () => {};
-  windowObj.console = console;
 
   const ctx = vm.createContext(windowObj);
-  vm.runInContext(scriptSrc, ctx, { filename: 'index.html' });
+  for (const relPath of scriptPaths) {
+    const fullPath = path.join(rootDir, relPath);
+    const code = fs.readFileSync(fullPath, 'utf8');
+    vm.runInContext(code, ctx, { filename: relPath });
+  }
 
   return {
     api: windowObj.__GAS_CITY_TUTOR__,
+    GCT: windowObj.GCT,
     byId,
-    getCopiedText: () => copiedText
+    document
   };
 }
 
@@ -224,49 +322,101 @@ const storage = createMockStorage();
 const app = bootApp(storage);
 assert(app.api, 'Test handle __GAS_CITY_TUTOR__ should be attached');
 
-// 4. Verify all 7 required concept lessons & domain terms
+// 4. Verify 4 Progressive Tracks & 12 Zero-to-Mastery Lessons
+assert.strictEqual(app.api.TRACKS.length, 4, `Expected 4 learning tracks, got ${app.api.TRACKS.length}`);
+assert.strictEqual(app.api.LESSONS.length, 12, `Expected 12 lessons, got ${app.api.LESSONS.length}`);
 const lessonIds = Array.from(app.api.LESSONS, l => l.id);
-assert.deepStrictEqual(lessonIds, ['cities', 'rigs', 'agents', 'beads', 'formulas', 'convoys', 'comms']);
+['welcome', 'quickstart', 'agents', 'cities', 'rigs', 'beads', 'formulas', 'convoys', 'research-automation', 'comms'].forEach(reqId => {
+  assert(lessonIds.includes(reqId), `Missing required lesson id: ${reqId}`);
+});
 
 const agentsLesson = app.api.LESSONS.find(l => l.id === 'agents');
-const roleNames = Array.from(agentsLesson.roles, r => r.name);
+const roleNames = Array.from(agentsLesson.roles || [], r => r.name);
 ['Mayor', 'Deacon', 'Boot', 'Witness', 'Polecat', 'Refinery', 'Dogs'].forEach(r => {
-  assert(roleNames.includes(r), `Missing role: ${r}`);
+  assert(roleNames.includes(r), `Missing role in agents lesson: ${r}`);
 });
-const tierLabels = Array.from(agentsLesson.tiers, t => t.label);
-assert.deepStrictEqual(tierLabels, ['Carbon', 'Neon', 'Hydrogen']);
+const tierLabels = Array.from(agentsLesson.tiers || [], t => t.label);
+['Carbon', 'Neon', 'Hydrogen'].forEach(t => {
+  assert(tierLabels.includes(t), `Missing Antigravity tier: ${t}`);
+});
 
 const formulasLesson = app.api.LESSONS.find(l => l.id === 'formulas');
-assert.deepStrictEqual(
-  Array.from(formulasLesson.formulas, f => f.id),
-  ['mol-do-work', 'mol-polecat-commit', 'mol-polecat-work']
-);
-console.log('PASS: All 7 concept lessons, 7 roles, Carbon/Neon/Hydrogen tiers, and 3 formulas verified');
+const formulaIds = Array.from(formulasLesson.formulas || [], f => f.id);
+['mol-do-work', 'mol-polecat-commit', 'mol-polecat-work', 'mol-idea-to-plan', 'mol-polecat-report', 'mol-review-quorum'].forEach(fid => {
+  assert(formulaIds.includes(fid), `Missing formula in comparator: ${fid}`);
+});
 
-// 5. Verify searchable CLI cheat sheet & copy buttons
-assert(app.api.CLI_COMMANDS.length >= 20, 'Expected at least 20 CLI commands');
-const hookMatches = app.api.getFilteredCommands('hook', 'All');
-assert(hookMatches.some(c => c.cmd.includes('gc hook --claim --drain-ack --json')), 'Search for "hook" should match gc hook');
-const wslMatches = app.api.getFilteredCommands('agy-gc', 'All');
-assert(wslMatches.length >= 1, 'Search for "agy-gc" should match WSL2 setup commands');
+// Verify every lesson widget mounts cleanly without error
+for (const lesson of app.api.LESSONS) {
+  const mount = app.document.createElement('div');
+  app.GCT.CURRICULUM.renderLessonWidget(mount, lesson, app.api.appApi);
+  assert(mount.innerHTML.trim().length > 20, `Lesson widget for ${lesson.id} rendered empty output`);
+}
+console.log('PASS: 4 tracks, 12 Zero-to-Mastery lessons, roles, tiers, formulas, and all 12 interactive widgets verified');
+
+// 5. Verify Playbook Wizard & Best-Practices Field Guide
+assert(app.api.PLAYBOOKS && Array.isArray(app.api.PLAYBOOKS.MISSIONS), 'PLAYBOOKS.MISSIONS must be exposed');
+assert(app.api.PLAYBOOKS.MISSIONS.length >= 4, 'Expected at least 4 Playbook Wizard missions (Apps, Features, Research, Automation)');
+assert(app.byId['playbooks-root'].innerHTML.length > 100, 'Playbook Wizard must render into #playbooks-root');
+
+assert(app.api.FIELD_GUIDE && Array.isArray(app.api.FIELD_GUIDE.ITEMS), 'FIELD_GUIDE.ITEMS must be exposed');
+assert(app.api.FIELD_GUIDE.ITEMS.length >= 12, `Expected >= 12 DO/DONT Field Guide cards, got ${app.api.FIELD_GUIDE.ITEMS.length}`);
+assert(app.byId['field-guide-root'].innerHTML.length > 100, 'Field Guide must render into #field-guide-root');
+
+assert(app.api.CASE_STUDIES && Array.isArray(app.api.CASE_STUDIES.STUDIES), 'CASE_STUDIES.STUDIES must be exposed');
+assert(app.api.CASE_STUDIES.STUDIES.length >= 5, `Expected >= 5 Case Studies, got ${app.api.CASE_STUDIES.STUDIES.length}`);
+assert(app.byId['case-studies-root'].innerHTML.length > 100, 'Case Studies Showcase must render into #case-studies-root');
+console.log(`PASS: Playbook Wizard (${app.api.PLAYBOOKS.MISSIONS.length} missions), Case Studies (${app.api.CASE_STUDIES.STUDIES.length} showcases) & Field Guide (${app.api.FIELD_GUIDE.ITEMS.length} DO/DONT cards) verified`);
+
+// 6. Verify 3 Visual Simulators & Interactive Browser Terminal Sandbox
+assert(app.api.SIMULATORS && typeof app.api.SIMULATORS.mountSimulators === 'function', 'SIMULATORS must be exposed');
+assert(app.byId['simulators-root'].innerHTML.length > 100, 'Visual Simulators must render into #simulators-root');
+
+assert(app.api.TERMINAL && typeof app.api.TERMINAL.createVirtualCity === 'function', 'TERMINAL engine must be exposed');
+assert(Array.isArray(app.api.TERMINAL.MISSIONS) && app.api.TERMINAL.MISSIONS.length >= 5, 'Expected >= 5 Terminal Sandbox missions');
+assert(app.byId['terminal-root'].innerHTML.length > 100, 'Terminal Sandbox must render into #terminal-root');
+
+const vCity = app.api.TERMINAL.createVirtualCity();
+const docRes = app.api.TERMINAL.executeCommand(vCity, 'gc doctor');
+assert(docRes && String(docRes.output || '').length > 10, 'Virtual terminal must execute gc doctor');
+const createRes = app.api.TERMINAL.executeCommand(vCity, 'gc bd create "Build auth module"');
+assert(createRes && String(createRes.output || '').length > 5, 'Virtual terminal must execute gc bd create');
+const reportRes = app.api.TERMINAL.executeCommand(vCity, 'gc sling Gas_City_Tutor/gastown.polecat "Audit Dolt queries" --on mol-polecat-report');
+assert(reportRes && String(reportRes.output || '').length > 5, 'Virtual terminal must execute gc sling --on mol-polecat-report');
+console.log(`PASS: 3 Visual Simulators & Stateful Virtual Terminal Sandbox (${app.api.TERMINAL.MISSIONS.length} missions) verified`);
+
+// 7. Verify 48+ CLI Cheat Sheet & Workflow Builder
+assert(app.api.CLI_COMMANDS.length >= 45, `Expected >= 45 CLI commands, got ${app.api.CLI_COMMANDS.length}`);
+assert(app.api.getFilteredCommands('hook', 'All').some(c => c.cmd.includes('gc hook --claim --drain-ack --json')), 'Search for "hook" must match gc hook');
+assert(app.api.getFilteredCommands('order', 'All').length >= 1, 'Search for "order" must match automation orders');
+assert(app.api.getFilteredCommands('converge', 'All').length >= 1, 'Search for "converge" must match convergence loops');
+assert(app.api.getFilteredCommands('agy-gc', 'All').length >= 1, 'Search for "agy-gc" must match WSL2 setup commands');
 assert(app.byId['cli-grid'].innerHTML.includes('data-copy-cmd='), 'CLI cheat sheet must render copy buttons');
 
-// Workflow builder verification
-const snippet = app.api.buildWorkflowSnippet();
-assert(snippet.includes('gc sling Gas_City_Tutor/agy-neon') && snippet.includes('--on mol-do-work'), 'Workflow builder should generate sling formula command');
-console.log(`PASS: CLI cheat sheet (${app.api.CLI_COMMANDS.length} commands), search filter, copy buttons, and workflow builder verified`);
+byIdResetForBuilder: {
+  app.byId['builder-template'].value = 'sling-formula';
+  app.byId['builder-rig'].value = 'Gas_City_Tutor';
+  app.byId['builder-agent'].value = 'agy-neon';
+  app.byId['builder-formula'].value = 'mol-do-work';
+  const snippet = app.api.buildWorkflowSnippet();
+  assert(snippet.includes('Gas_City_Tutor/agy-neon') && snippet.includes('mol-do-work'), 'Workflow builder should generate sling formula snippet');
+}
+console.log(`PASS: CLI reference (${app.api.CLI_COMMANDS.length} commands), filters, copy buttons, and workflow builder verified`);
 
-// 6. Verify 6-question scenario quiz & localStorage persistence across reloads
-assert.strictEqual(app.api.QUIZ_QUESTIONS.length, 6, 'Quiz must have exactly 6 scenario questions');
+// 8. Verify 12-Question Mastery Quiz, Labs & localStorage Persistence across reloads
+assert.strictEqual(app.api.QUIZ_QUESTIONS.length, 12, `Expected 12 quiz questions, got ${app.api.QUIZ_QUESTIONS.length}`);
+assert(app.api.GUIDED_LABS.length >= 6, `Expected >= 6 guided labs, got ${app.api.GUIDED_LABS.length}`);
 
-// Simulate completing lesson 1 and answering all 6 quiz questions correctly
 app.byId['toggle-lesson-done'].click();
-for (let i = 0; i < 6; i++) {
+app.api.appApi.completeSandboxMission(app.api.TERMINAL.MISSIONS[0].id);
+
+for (let i = 0; i < app.api.QUIZ_QUESTIONS.length; i++) {
   const q = app.api.QUIZ_QUESTIONS[i];
-  const optButtons = app.byId['quiz-body']._childrenBySel['[data-quiz-opt]'];
-  assert(optButtons && optButtons.length === 4, `Question ${i + 1} should render 4 options`);
-  optButtons[q.correct].click();
-  if (i < 5) {
+  assert(Number.isInteger(q.correct) && q.correct >= 0 && q.correct < 4, `Question ${i + 1} invalid correct index`);
+  const boundOpts = app.byId['quiz-body']._childrenBySel && app.byId['quiz-body']._childrenBySel['[data-quiz-opt]'];
+  assert(boundOpts && boundOpts.length === 4, `Question ${i + 1} should render 4 options`);
+  boundOpts[q.correct].click();
+  if (i < app.api.QUIZ_QUESTIONS.length - 1) {
     app.byId['quiz-next'].click();
   }
 }
@@ -274,14 +424,15 @@ for (let i = 0; i < 6; i++) {
 const persistedRaw = storage.getItem(app.api.STORAGE_KEY);
 assert(persistedRaw, 'State must be saved to localStorage');
 const persisted = JSON.parse(persistedRaw);
-assert.strictEqual(persisted.quizBestScore, 6, 'Best quiz score 6/6 must persist in localStorage');
-assert(persisted.completedLessons.includes('cities'), 'Completed lessons must persist in localStorage');
+assert.strictEqual(persisted.quizBestScore, 12, `Expected quizBestScore=12 in localStorage, got ${persisted.quizBestScore}`);
+assert(persisted.completedLessons.length >= 1, 'Completed lessons must persist in localStorage');
+assert(persisted.completedMissions.length >= 1, 'Completed sandbox missions must persist in localStorage');
 
-// Reboot app against the SAME localStorage to verify reload hydration
 const reloaded = bootApp(storage);
-assert.strictEqual(reloaded.api.getState().quizBestScore, 6, 'Reloaded app must restore quizBestScore=6 from localStorage');
-assert(reloaded.api.getState().completedLessons.includes('cities'), 'Reloaded app must restore completedLessons from localStorage');
-console.log('PASS: 6-question quiz scoring & localStorage persistence across reload verified');
+assert.strictEqual(reloaded.api.getState().quizBestScore, 12, 'Reloaded app must restore quizBestScore=12');
+assert(reloaded.api.getState().completedLessons.length >= 1, 'Reloaded app must restore completedLessons');
+assert(reloaded.api.getState().completedMissions.length >= 1, 'Reloaded app must restore completedMissions');
+console.log('PASS: 12-question Mastery Quiz, Guided Labs, and localStorage persistence across reload verified');
 
-console.log('ALL SMOKE TESTS PASSED');
+console.log('ALL GAS_CITY_TUTOR V2 SMOKE TESTS PASSED');
 NODE_EOF

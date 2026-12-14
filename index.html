@@ -34,23 +34,26 @@
       <button class="nav-tab" data-tab="playbooks" role="tab" aria-selected="false" type="button">
         2. Playbook Wizard <span class="tab-badge" id="badge-playbooks">4 Goals</span>
       </button>
+      <button class="nav-tab" data-tab="case-studies" role="tab" aria-selected="false" type="button">
+        3. Case Studies <span class="tab-badge" id="badge-case-studies">6 Builds</span>
+      </button>
       <button class="nav-tab" data-tab="simulators" role="tab" aria-selected="false" type="button">
-        3. Visual Simulators <span class="tab-badge" id="badge-simulators">3 Sims</span>
+        4. Visual Simulators <span class="tab-badge" id="badge-simulators">3 Sims</span>
       </button>
       <button class="nav-tab" data-tab="terminal" role="tab" aria-selected="false" type="button">
-        4. Terminal Sandbox <span class="tab-badge" id="badge-terminal">0/5</span>
+        5. Terminal Sandbox <span class="tab-badge" id="badge-terminal">0/5</span>
       </button>
       <button class="nav-tab" data-tab="field-guide" role="tab" aria-selected="false" type="button">
-        5. Best Practices <span class="tab-badge" id="badge-field-guide">DO/DON'T</span>
+        6. Best Practices <span class="tab-badge" id="badge-field-guide">DO/DON'T</span>
       </button>
       <button class="nav-tab" data-tab="cli" role="tab" aria-selected="false" type="button">
-        6. gc CLI &amp; Builder <span class="tab-badge" id="badge-cli">48+</span>
+        7. gc CLI &amp; Builder <span class="tab-badge" id="badge-cli">69</span>
       </button>
       <button class="nav-tab" data-tab="quiz" role="tab" aria-selected="false" type="button">
-        7. Mastery Quiz <span class="tab-badge" id="badge-quiz">0/12</span>
+        8. Mastery Quiz <span class="tab-badge" id="badge-quiz">0/12</span>
       </button>
       <button class="nav-tab" data-tab="labs" role="tab" aria-selected="false" type="button">
-        8. Hands-On Labs <span class="tab-badge" id="badge-labs">0/18</span>
+        9. Hands-On Labs <span class="tab-badge" id="badge-labs">0/18</span>
       </button>
     </nav>
   </header>
@@ -65,6 +68,7 @@
         <div class="hero-quick-actions">
           <button class="btn btn-primary btn-sm" id="hero-start-zero" type="button">Start from Zero (Lesson 01)</button>
           <button class="btn btn-carbon btn-sm" id="hero-open-wizard" type="button">What Do You Want to Build?</button>
+          <button class="btn btn-sm" id="hero-open-cases" type="button">Case Studies &amp; Results</button>
           <button class="btn btn-sm" id="hero-open-terminal" type="button">Practice in Terminal Sandbox</button>
           <button class="btn btn-sm" id="hero-open-simulators" type="button">Explore Visual Simulators</button>
         </div>
@@ -97,7 +101,12 @@
       <div id="playbooks-root"></div>
     </section>
 
-    <!-- TAB 3: VISUAL MENTAL-MODEL SIMULATORS -->
+    <!-- TAB 3: CASE STUDIES & RESULTS SHOWCASE -->
+    <section id="panel-case-studies" class="view-panel" role="tabpanel">
+      <div id="case-studies-root"></div>
+    </section>
+
+    <!-- TAB 4: VISUAL MENTAL-MODEL SIMULATORS -->
     <section id="panel-simulators" class="view-panel" role="tabpanel">
       <div id="simulators-root"></div>
     </section>
@@ -226,6 +235,7 @@
   <script src="js/field-guide.js"></script>
   <script src="js/simulators.js"></script>
   <script src="js/terminal-sandbox.js"></script>
+  <script src="js/case-studies.js"></script>
   <script src="js/reference-data.js"></script>
   <script src="js/app.js"></script>
 </body>

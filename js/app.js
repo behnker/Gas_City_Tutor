@@ -30,6 +30,10 @@
     return window.GCT.PLAYBOOKS || { MISSIONS: [], mountPlaybookWizard: function () {} };
   }
 
+  function getCaseStudies() {
+    return window.GCT.CASE_STUDIES || { CATEGORIES: ['All'], STUDIES: [], mountCaseStudies: function () {} };
+  }
+
   function getFieldGuide() {
     return window.GCT.FIELD_GUIDE || { CATEGORIES: ['All'], ITEMS: [], mountFieldGuide: function () {} };
   }
@@ -105,6 +109,7 @@
     const commands = getReference().CLI_COMMANDS;
     const fieldItems = getFieldGuide().ITEMS;
     const playbooks = getPlaybooks().MISSIONS;
+    const caseStudies = getCaseStudies().STUDIES;
 
     const validLessonIds = new Set(lessons.map(function (l) { return l.id; }));
     const lessonsDone = state.completedLessons.filter(function (id) { return validLessonIds.has(id); }).length;
@@ -136,6 +141,8 @@
     document.getElementById('badge-lessons').textContent = lessonsDone + '/' + lessons.length;
     const pbBadge = document.getElementById('badge-playbooks');
     if (pbBadge) pbBadge.textContent = (playbooks.length || 4) + ' Goals';
+    const csBadge = document.getElementById('badge-case-studies');
+    if (csBadge) csBadge.textContent = (caseStudies.length || 6) + ' Builds';
     const simBadge = document.getElementById('badge-simulators');
     if (simBadge) simBadge.textContent = '3 Sims';
     const termBadge = document.getElementById('badge-terminal');
@@ -726,6 +733,11 @@
       getPlaybooks().mountPlaybookWizard(playbooksEl, appApi);
     }
 
+    const casesEl = document.getElementById('case-studies-root');
+    if (casesEl && typeof getCaseStudies().mountCaseStudies === 'function') {
+      getCaseStudies().mountCaseStudies(casesEl, appApi);
+    }
+
     const simsEl = document.getElementById('simulators-root');
     if (simsEl && typeof getSimulators().mountSimulators === 'function') {
       getSimulators().mountSimulators(simsEl, appApi);
@@ -780,6 +792,9 @@
 
     const heroWizard = document.getElementById('hero-open-wizard');
     if (heroWizard) heroWizard.addEventListener('click', function () { setActiveTab('playbooks'); });
+
+    const heroCases = document.getElementById('hero-open-cases');
+    if (heroCases) heroCases.addEventListener('click', function () { setActiveTab('case-studies'); });
 
     const heroTerm = document.getElementById('hero-open-terminal');
     if (heroTerm) heroTerm.addEventListener('click', function () { setActiveTab('terminal'); });
@@ -860,6 +875,7 @@
     get TRACKS() { return getCurriculum().TRACKS; },
     get LESSONS() { return getCurriculum().LESSONS; },
     get PLAYBOOKS() { return getPlaybooks(); },
+    get CASE_STUDIES() { return getCaseStudies(); },
     get FIELD_GUIDE() { return getFieldGuide(); },
     get SIMULATORS() { return getSimulators(); },
     get TERMINAL() { return getTerminal(); },
