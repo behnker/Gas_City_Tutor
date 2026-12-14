@@ -80,9 +80,159 @@
     }
   }
 
+  const VALID_TABS = [
+    'lessons',
+    'playbooks',
+    'case-studies',
+    'simulators',
+    'terminal',
+    'field-guide',
+    'cli',
+    'quiz',
+    'labs'
+  ];
+
   let state = loadState();
   let activeCliCat = 'All';
   let cliQuery = '';
+  let isApplyingHashRoute = false;
+  let lastSyncedHash = '';
+
+  function safeDecodeURIComponent(str) {
+    try {
+      return decodeURIComponent(str);
+    } catch (err) {
+      return str;
+    }
+  }
+
+  function parseHashRoute(hashStr) {
+    if (typeof hashStr !== 'string') return null;
+    const cleaned = hashStr.trim().replace(/^#\/?/, '').trim();
+    if (!cleaned) return null;
+
+    const eqIdx = cleaned.indexOf('=');
+    if (eqIdx < 0) {
+      const tab = cleaned.toLowerCase();
+      if (VALID_TABS.includes(tab)) {
+        return { tab: tab };
+      }
+      return null;
+    }
+
+    const key = cleaned.slice(0, eqIdx).trim().toLowerCase();
+    const val = safeDecodeURIComponent(cleaned.slice(eqIdx + 1)).trim();
+
+    if (key === 'lesson') {
+      return val ? { tab: 'lessons', lessonId: val } : { tab: 'lessons' };
+    }
+    if (key === 'track') {
+      return val ? { tab: 'lessons', trackId: val } : { tab: 'lessons' };
+    }
+    if (key === 'cli') {
+      return { tab: 'cli', cliQuery: val };
+    }
+    if (key === 'quiz') {
+      if (!/^\d+$/.test(val)) return null;
+      const num = parseInt(val, 10);
+      const questions = getReference().QUIZ_QUESTIONS || [];
+      const maxQuiz = questions.length > 0 ? questions.length : 12;
+      if (num >= 1 && num <= maxQuiz) {
+        return { tab: 'quiz', quizIndex: num - 1, quizNumber: num };
+      }
+      return null;
+    }
+
+    return null;
+  }
+
+  function buildCurrentHash() {
+    const tab = state.activeTab || 'lessons';
+    if (tab === 'lessons' && state.activeLessonId) {
+      return '#lesson=' + encodeURIComponent(state.activeLessonId);
+    }
+    if (tab === 'cli' && typeof cliQuery === 'string' && cliQuery.trim()) {
+      return '#cli=' + encodeURIComponent(cliQuery.trim());
+    }
+    return '#' + tab;
+  }
+
+  function syncUrlHash() {
+    if (isApplyingHashRoute) return;
+    if (typeof window === 'undefined' || !window.location) return;
+    const newHash = buildCurrentHash();
+    if (window.location.hash === newHash) return;
+    try {
+      if (window.history && typeof window.history.replaceState === 'function') {
+        lastSyncedHash = '';
+        window.history.replaceState(null, '', newHash);
+        return;
+      }
+    } catch (err) {
+      // Fallback to location.hash when replaceState is restricted
+    }
+    try {
+      lastSyncedHash = newHash;
+      window.location.hash = newHash;
+    } catch (err) {
+      lastSyncedHash = '';
+    }
+  }
+
+  function applyHashRoute(hashStr) {
+    const route = parseHashRoute(hashStr);
+    if (!route) return false;
+
+    isApplyingHashRoute = true;
+    try {
+      if (route.lessonId) {
+        const lessons = getCurriculum().LESSONS || [];
+        const found = lessons.find(function (l) { return l.id === route.lessonId; });
+        if (found) {
+          state.activeLessonId = found.id;
+          saveState();
+          renderTrackStrip();
+          renderLessonSidebar();
+          renderLessonContent();
+        }
+        setActiveTab('lessons', { skipHashSync: true });
+      } else if (route.trackId) {
+        const lessons = getCurriculum().LESSONS || [];
+        const firstInTrack = lessons.find(function (l) { return l.trackId === route.trackId; });
+        if (firstInTrack) {
+          state.activeTrackId = route.trackId;
+          state.activeLessonId = firstInTrack.id;
+          saveState();
+          renderTrackStrip();
+          renderLessonSidebar();
+          renderLessonContent();
+        }
+        setActiveTab('lessons', { skipHashSync: true });
+      } else if (route.tab === 'cli' && typeof route.cliQuery === 'string') {
+        cliQuery = route.cliQuery;
+        activeCliCat = 'All';
+        const searchEl = document.getElementById('cli-search');
+        if (searchEl) searchEl.value = cliQuery;
+        renderCliCategories();
+        renderCliGrid();
+        setActiveTab('cli', { skipHashSync: true });
+      } else if (route.tab === 'quiz' && typeof route.quizIndex === 'number') {
+        const questions = getReference().QUIZ_QUESTIONS || [];
+        if (questions.length > 0 && route.quizIndex >= 0 && route.quizIndex < questions.length) {
+          state.quizCurrent = route.quizIndex;
+          saveState();
+          renderQuiz();
+        }
+        setActiveTab('quiz', { skipHashSync: true });
+      } else {
+        setActiveTab(route.tab, { skipHashSync: true });
+      }
+    } finally {
+      isApplyingHashRoute = false;
+    }
+
+    return true;
+  }
 
   function saveState() {
     try {
@@ -161,7 +311,7 @@
         : lessonsDone + '/' + totalLessons + ' lessons · ' + missionsDone + '/' + totalMissions + ' sandbox missions · ' + quizBest + '/' + totalQuiz + ' quiz · ' + labsDone + '/' + totalLabs + ' lab steps';
   }
 
-  function setActiveTab(tabId) {
+  function setActiveTab(tabId, opts) {
     state.activeTab = tabId;
     saveState();
     document.querySelectorAll('.nav-tab').forEach(function (btn) {
@@ -172,6 +322,9 @@
     document.querySelectorAll('.view-panel').forEach(function (panel) {
       panel.classList.toggle('active', panel.id === 'panel-' + tabId);
     });
+    if (!(opts && opts.skipHashSync)) {
+      syncUrlHash();
+    }
   }
 
   const appApi = {
@@ -241,6 +394,7 @@
           renderTrackStrip();
           renderLessonSidebar();
           renderLessonContent();
+          syncUrlHash();
         }
       });
     });
@@ -296,6 +450,7 @@
         renderTrackStrip();
         renderLessonSidebar();
         renderLessonContent();
+        syncUrlHash();
       });
     });
   }
@@ -417,6 +572,7 @@
         renderTrackStrip();
         renderLessonSidebar();
         renderLessonContent();
+        syncUrlHash();
       });
     }
 
@@ -427,6 +583,7 @@
         renderTrackStrip();
         renderLessonSidebar();
         renderLessonContent();
+        syncUrlHash();
       } else {
         setActiveTab('quiz');
       }
@@ -807,6 +964,7 @@
       searchEl.addEventListener('input', function (e) {
         cliQuery = e.target.value;
         renderCliGrid();
+        syncUrlHash();
       });
     }
 
@@ -839,6 +997,38 @@
       });
     }
 
+    const shareBtn = document.getElementById('share-link-btn');
+    if (shareBtn) {
+      shareBtn.addEventListener('click', function (e) {
+        const hash = buildCurrentHash();
+        let shareUrl = hash;
+        if (typeof window !== 'undefined' && window.location) {
+          let baseUrl = '';
+          if (typeof window.location.href === 'string' && window.location.href) {
+            baseUrl = window.location.href.split('#')[0];
+          } else if (window.location.origin && window.location.origin !== 'null') {
+            baseUrl = window.location.origin + (window.location.pathname || '') + (window.location.search || '');
+          }
+          if (baseUrl) {
+            shareUrl = baseUrl + hash;
+          }
+        }
+        syncUrlHash();
+        copyText(shareUrl, e.currentTarget);
+        showToast('Copied share link: ' + hash);
+        if (typeof Promise === 'function') {
+          Promise.resolve().then(function () {
+            showToast('Copied share link: ' + hash);
+          });
+        }
+        if (typeof setTimeout === 'function') {
+          setTimeout(function () {
+            showToast('Copied share link: ' + hash);
+          }, 50);
+        }
+      });
+    }
+
     const resetBtn = document.getElementById('reset-progress-btn');
     if (resetBtn) {
       resetBtn.addEventListener('click', function () {
@@ -856,9 +1046,13 @@
       });
     }
 
+    const initialHash = (typeof window !== 'undefined' && window.location && typeof window.location.hash === 'string')
+      ? window.location.hash
+      : '';
+
     mountRichViews();
     updateMetrics();
-    setActiveTab(state.activeTab || 'lessons');
+    setActiveTab(state.activeTab || 'lessons', { skipHashSync: true });
     renderTrackStrip();
     renderLessonSidebar();
     renderLessonContent();
@@ -867,6 +1061,22 @@
     renderCliGrid();
     renderQuiz();
     renderLabs();
+
+    if (initialHash) {
+      applyHashRoute(initialHash);
+    }
+
+    if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+      window.addEventListener('hashchange', function () {
+        if (!window.location || !window.location.hash) return;
+        if (lastSyncedHash && window.location.hash === lastSyncedHash) {
+          lastSyncedHash = '';
+          return;
+        }
+        lastSyncedHash = '';
+        applyHashRoute(window.location.hash);
+      });
+    }
   }
 
   // Expose comprehensive test handle for smoke-test.sh
@@ -887,7 +1097,10 @@
     appApi: appApi,
     buildWorkflowSnippet: buildWorkflowSnippet,
     getFilteredCommands: getFilteredCommands,
-    computeQuizScore: computeQuizScore
+    computeQuizScore: computeQuizScore,
+    parseHashRoute: parseHashRoute,
+    applyHashRoute: applyHashRoute,
+    buildCurrentHash: buildCurrentHash
   };
 
   if (document.readyState === 'loading') {
