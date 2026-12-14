@@ -1,0 +1,13 @@
+# Cloudflare Pages static headers configuration for Gas_City_Tutor
+# Docs: https://developers.cloudflare.com/pages/configuration/headers/
+
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+  Referrer-Policy: strict-origin-when-cross-origin
+
+# Serve /llms.txt as UTF-8 plain text with open CORS so AI agents,
+# browser fetches, and CLI tools can consume it cross-origin cleanly.
+/llms.txt
+  Content-Type: text/plain; charset=utf-8
+  Access-Control-Allow-Origin: *

@@ -1,0 +1,135 @@
+name: CI & Deploy Gas_City_Tutor
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: Smoke Test & Asset Verification
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Set up Python 3
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run zero-dependency smoke test suite
+        run: bash smoke-test.sh
+
+      - name: Verify required hosting, llms.txt, and PackV2 files exist and are non-empty
+        run: |
+          set -euo pipefail
+          for f in llms.txt pack.toml _headers wrangler.toml; do
+            if [ ! -s "$f" ]; then
+              echo "FAIL: required file '$f' is missing or empty" >&2
+              exit 1
+            fi
+          done
+          echo "PASS: llms.txt, pack.toml, _headers, and wrangler.toml are present and non-empty"
+
+  deploy-github-pages:
+    name: Deploy to GitHub Pages
+    needs: verify
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Stage clean static site artifact
+        run: |
+          set -euo pipefail
+          rm -rf _site
+          mkdir -p _site
+          rsync -a \
+            --exclude='.git' \
+            --exclude='.git/' \
+            --exclude='.github' \
+            --exclude='.github/' \
+            --exclude='.beads' \
+            --exclude='.beads/' \
+            --exclude='.beads.gate.lock' \
+            --exclude='.gc' \
+            --exclude='.gc/' \
+            --exclude='.agents' \
+            --exclude='.agents/' \
+            --exclude='.claude' \
+            --exclude='.claude/' \
+            --exclude='_site' \
+            --exclude='_site/' \
+            ./ _site/
+
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+  # ---------------------------------------------------------------------------
+  # Optional: Actions-driven Cloudflare Pages deploy
+  # ---------------------------------------------------------------------------
+  # Prefer Cloudflare Pages' native Git integration (see wrangler.toml) for
+  # automatic per-branch Polecat preview URLs (<branch>.gas-city-tutor.pages.dev).
+  # If your team prefers deploying to Cloudflare Pages from GitHub Actions,
+  # add repository secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID and
+  # uncomment the job below:
+  #
+  # deploy-cloudflare-pages:
+  #   name: Deploy to Cloudflare Pages
+  #   needs: verify
+  #   if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+  #   runs-on: ubuntu-latest
+  #   permissions:
+  #     contents: read
+  #     deployments: write
+  #   steps:
+  #     - name: Checkout repository
+  #       uses: actions/checkout@v4
+  #     - name: Stage clean static site directory
+  #       run: |
+  #         set -euo pipefail
+  #         rm -rf _site && mkdir -p _site
+  #         rsync -a \
+  #           --exclude='.git/' --exclude='.github/' --exclude='.beads/' \
+  #           --exclude='.beads.gate.lock' --exclude='.gc/' --exclude='.agents/' \
+  #           --exclude='.claude/' --exclude='_site/' \
+  #           ./ _site/
+  #     - name: Publish to Cloudflare Pages
+  #       uses: cloudflare/wrangler-action@v3
+  #       with:
+  #         apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+  #         accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+  #         command: pages deploy _site --project-name=gas-city-tutor
