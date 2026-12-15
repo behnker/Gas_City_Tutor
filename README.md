@@ -87,7 +87,7 @@ Included in [`.github/workflows/ci-and-deploy.yml`](.github/workflows/ci-and-dep
 
 ```bash
 # Import into any Gas City from GitHub
-gc import add https://github.com/behnker/Gas_City_Tutor
+gc import add https://github.com/behnker/Gas_City_Tutor --name tutor
 ```
 
 Once imported, users and agents get:

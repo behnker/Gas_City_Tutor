@@ -308,7 +308,7 @@ All **16 critical Gas City production rules** (mirrored in `js/field-guide.js`):
 
 ```bash
 # Import Gas_City_Tutor into any Gas City workspace
-gc import add https://github.com/behnker/Gas_City_Tutor
+gc import add https://github.com/behnker/Gas_City_Tutor --name tutor
 
 # Serve the interactive web tutor locally (supports --port, --host, --hash, --open, --print-url)
 gc tutor serve --port 8080 --open
