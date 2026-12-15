@@ -78,7 +78,7 @@
       fullTitle: 'Track 4 — Production Ops, Security & Hygiene (Operator)',
       badge: 'Operator',
       level: 'Operator',
-      desc: 'Enforce nudge-first Inbox Zero hygiene, defend against prompt-stream injection, tune WSL2 + agy-gc, and run Dolt :3307 diagnostics.'
+      desc: 'Enforce nudge-first Inbox Zero, defend prompt streams, compact Dolt wisps, and slash paid burn 70-90% with Cloudflare + Kilo.ai.'
     }
   ];
 
@@ -266,7 +266,7 @@
   ];
 
   /* ==========================================================================
-   * 2. TWELVE PROGRESSIVE ZERO-TO-MASTERY LESSONS (3 PER TRACK)
+   * 2. THIRTEEN PROGRESSIVE ZERO-TO-MASTERY LESSONS (4 TRACKS)
    * ========================================================================== */
   const LESSONS = [
     /* ---------------- TRACK 1: FOUNDATIONS ---------------- */
@@ -600,21 +600,28 @@
       id: 'dolt-ops',
       trackId: 'operations',
       num: '12',
-      title: 'Dolt :3307 Care, Diagnostics & Troubleshooting',
-      subtitle: '4-step bounded non-fatal hang capture, orphan cleanup, drain & gc trace',
-      estMinutes: 10,
-      tags: ['Dolt :3307', '4-Step Diagnostics', 'gc dolt cleanup', 'gc trace'],
+      title: 'Dolt :3307 Care, Wisp Lifecycle & Store Compaction',
+      subtitle: 'Wisps vs issues, post-build cleanup ritual, dolt-gc & 4-step hang capture',
+      estMinutes: 12,
+      tags: ['Dolt :3307', 'Wisps vs Issues', 'dolt-gc', '4-Step Diagnostics', 'delete_after_close'],
       whyItMatters:
-        'Dolt `:3307` is the single shared data plane for every bead, dependency, and mail store in your city. A knee-jerk `gc dolt stop && gc dolt start` destroys irreproducible hang evidence, and `rm -rf` on Dolt folders destroys your city ledger.',
+        'Dolt `:3307` is the single shared data plane for every store in your city. Unchecked 30-second patrol wisps silently accumulate 10,000+ rows (invisible to `gc bd list --all`) and stall `gc status` and `gc doctor` — while a knee-jerk `gc dolt stop && gc dolt start` destroys hang forensics and `rm -rf` destroys your ledger.',
       summary:
-        'Because Dolt runs as one SQL server on port `3307` serving HQ and all rigs, treat slow queries (`>5s`), timeouts, or `"connection refused"` with disciplined forensics. **Before any restart**, capture the **4-step bounded non-fatal diagnostic bundle** under a shared timestamp `ts=$(date +%s)` using direct `>` redirects (never `| tee`, which masks `timeout` exit code `124`): (1) `timeout 5 gc dolt sql -q "SHOW FULL PROCESSLIST"`, (2) `gc dolt logs -n 500`, (3) `timeout 60 gc dolt health --json`, and (4) `timeout 10 gc dolt status`, then escalate with `gc mail send mayor`. Keep Dolt fast day-to-day by pruning orphan test databases (`testdb_*`, `beads_t*`, `beads_pt*`) with `gc dolt cleanup` and debugging session scaling with `gc trace` and `gc doctor`.',
+        'Gas City separates permanent **issues** (Capability Ledger features, bugs, convoys, and durable mail in the `issues` table) from ephemeral **wisps** (transient vapor rows in the `wisps` table generated **~3,000+/day** by 30-second `order:*` runs like `dolt-health`, `beads-health`, and `gate-sweep`, plus molecule step beads and patrol sessions). Because `gc bd list --all` queries only `issues` and **misses the `wisps` table**, leaving default 7-day retention on an active rig piles up **10,000+ closed wisps** that stall `gc status` store hydration and `gc doctor`. Run the **Post-Build Cleanup Ritual**: park idle rigs with `gc rig suspend <rig>`, set `[beads.policies.order_tracking] delete_after_close = "1h"` and `[maintenance.dolt] enabled = true` in `city.toml`, batch-prune expired `>1h` `order:*` wisps via `gc bd sql` + `gc bd delete --from-file`, and compact disk chunks with `gc maintenance dolt-gc`. If `:3307` ever hangs (`>5s` latency), capture the **4-step bounded non-fatal diagnostic bundle** via `>` redirects (never `| tee`) before any restart.',
       keyTakeaways: [
-        'NEVER blind-restart Dolt (`gc dolt stop && gc dolt start`) before capturing Steps 1–4 (`SHOW FULL PROCESSLIST`, `logs -n 500`, `health --json`, `status`) into `/tmp/dolt-hang-$ts-*`.',
-        'Always write timed diagnostics via `> /tmp/file 2>&1 || echo "timed out"` — piping through `tee` hides `timeout`\'s exit code `124` and masks wedged connections.',
-        'Use `kill -QUIT $(cat ...dolt.pid)` to dump Go goroutines ONLY as an explicit human-approved last resort (Dolt\'s Go runtime exits on `SIGQUIT`). Never run `rm -rf` on Dolt data directories.',
-        'Prevent data-plane bloat proactively: run `gc dolt cleanup` to remove orphan `testdb_*`/`beads_t*` databases, close lingering beads, use `gc trace` for reconciler diagnostics, and always end pool workers with `gc runtime drain-ack`.'
+        'Wisps vs. Issues: `issues` are permanent Capability Ledger artifacts; `wisps` are ephemeral vapor rows (~3,000+/day from 30s `dolt-health`/`beads-health`/`gate-sweep` orders, molecule steps, and patrols). `gc bd list --all` misses `wisps` — inspect them with `gc bd sql "SELECT status, COUNT(*) FROM wisps GROUP BY status"`.',
+        '10,000+ closed wisps choke `gc status` store hydration and `gc doctor`. Prevent buildup with the Post-Build Cleanup Ritual: `gc rig suspend <rig>` when idle + `[beads.policies.order_tracking] delete_after_close = "1h"` + `[maintenance.dolt] enabled = true` in `city.toml`.',
+        'Reclaim both SQL rows and Dolt disk chunks: export expired `>1h` `order:*` wisp IDs with `gc bd sql --csv`, batch-prune via `gc bd delete --from-file /tmp/expired-wisps.txt --force`, compact storage with `gc maintenance dolt-gc`, and prune orphan `testdb_*`/`beads_t*` DBs with `gc dolt cleanup`.',
+        'NEVER blind-restart Dolt (`gc dolt stop && gc dolt start`) or `rm -rf` `.beads/dolt/`: capture Steps 1–4 (`SHOW FULL PROCESSLIST`, `logs -n 500`, `health --json`, `status`) via `> /tmp/dolt-hang-$ts-*` redirects first so `timeout` exit code `124` is never masked by `tee`.'
       ],
       command:
+        '# 1. Post-Build Wisp Hygiene & Dolt Disk Compaction Ritual:\n' +
+        'gc rig suspend Gas_City_Tutor\n' +
+        'gc bd sql "SELECT status, COUNT(*) FROM wisps GROUP BY status"\n' +
+        'gc bd sql --csv "SELECT id FROM wisps WHERE status=\'closed\' AND closed_at < NOW() - INTERVAL 1 HOUR" | tail -n +2 > /tmp/expired-wisps.txt\n' +
+        'gc bd delete --from-file /tmp/expired-wisps.txt --force\n' +
+        'gc maintenance dolt-gc && gc dolt cleanup\n\n' +
+        '# 2. If Dolt :3307 hangs (>5s), capture 4 bounded non-fatal diagnostics FIRST:\n' +
         'ts=$(date +%s)\n' +
         'timeout 5 gc dolt sql -q "SHOW FULL PROCESSLIST" > /tmp/dolt-hang-$ts-procs.log 2>&1 || echo "step 1 timed out"\n' +
         'gc dolt logs -n 500 > /tmp/dolt-hang-$ts-logs.log 2>&1 || echo "step 2 failed"\n' +
@@ -622,8 +629,41 @@
         'timeout 10 gc dolt status > /tmp/dolt-hang-$ts-status.log 2>&1 || echo "step 4 timed out"',
       callout: {
         type: 'danger',
-        title: 'Never rm -rf Dolt Directories or Blind-Restart',
-        text: 'Orphan databases (`testdb_*`, `beads_t*`, `beads_pt*`) degrade `:3307` latency over time — remove them safely with `gc dolt cleanup` (or `gc maintenance`), NEVER `rm -rf`. And if `:3307` wedges, capture the 4 logs first and nudge Deacon / mail Mayor.'
+        title: 'Why gc bd list --all Looks Empty While gc status Stalls',
+        text: '`gc bd list --all` only queries `issues` — so it can report 35 issues while 14,000 closed patrol wisps sit in `wisps` slowing every `:3307` hydration query! Set `delete_after_close = "1h"`, enable `[maintenance.dolt]`, run `gc maintenance dolt-gc` after batch pruning, and NEVER `rm -rf` `.beads/dolt/`.'
+      }
+    },
+    {
+      id: 'free-token-economics',
+      trackId: 'operations',
+      num: '13',
+      title: 'Free-Tier & Multi-Provider Token Economics (Cloudflare + app.kilo.ai)',
+      subtitle: 'Slash paid burn 70-90% with Cloudflare 10k Neurons/day, AI Gateway cache & @kilocode/cli :free',
+      estMinutes: 11,
+      tags: ['70-90% Token Savings', 'Cloudflare 10k Neurons', 'AI Gateway Cache', '@kilocode/cli v7.8.40', 'Privacy Guardrail'],
+      whyItMatters:
+        'An always-on city running 30-second health patrols, background digests, and open-source maintenance on frontier paid models burns quota while you sleep. Stacking Cloudflare\'s daily free Neurons + AI Gateway response caching + `app.kilo.ai` `$0/M` models cuts paid token burn by 70–90% without sacrificing frontier `Carbon` reasoning where it counts.',
+      summary:
+        'Smart operators build a **Multi-Provider Free-Token Waterfall**: (1) **Cloudflare Workers AI** grants **10,000 free Neurons/day** (resetting `00:00 UTC`) via an OpenAI-compatible `/client/v4/accounts/<ACCOUNT_ID>/ai/v1` endpoint — ideal for zero-cost `bd.dog` / `gastown.dog` maintenance, digests, and triage; (2) **Cloudflare AI Gateway (Free Tier)** sits in front of providers to serve **cached responses at 0 neurons/tokens** on repeated patrol checks while adding unified telemetry, rate limits, and automatic failover; and (3) **Kilo Code CLI (`@kilocode/cli` v7.8.40)** unlocks live **`$0/M` free coding models** on **`app.kilo.ai`** (`kilo/kilo-auto/free`, `kilo/z-ai/glm-5.3:free`, `kilo/nvidia/nemotron-3-ultra-550b-a55b:free`, `kilo/nvidia/nemotron-3.5-lightning:free`), wired into `city.toml` as `[providers.kilo-free]` and linked to Cloudflare inside `~/.config/kilo/kilo.json` — governed by a **Mandatory Privacy Guardrail** keeping proprietary secrets strictly off prompt-logging free trial endpoints.',
+      keyTakeaways: [
+        'Cloudflare Workers AI (10,000 free Neurons/day, resets `00:00 UTC`): expose `/client/v4/accounts/<ACCOUNT_ID>/ai/v1` for zero-cost background `bd.dog` / `gastown.dog` maintenance sweeps, patrol digests, and issue triage.',
+        'Cloudflare AI Gateway (Free Tier): wrap Workers AI and upstream LLMs for deterministic response caching (0 neurons/0 tokens on repeated 30s health checks), unified cost/latency telemetry, rate limiting, and provider failover.',
+        'Kilo Code CLI (`@kilocode/cli` v7.8.40) & `app.kilo.ai`: install via `npm install --prefix ~/.local @kilocode/cli`, authenticate (`KILO_API_KEY` or `kilo auth login`), inspect `$0/M` models with `kilo models | grep \':free\'`, wire `[providers.kilo-free]` in `city.toml` (`--auto --model kilo/kilo-auto/free`, `prompt_flag = "--prompt"`, `resume_flag = "--session"`, `print_args = ["run", "--auto"]`), and link Cloudflare inside `~/.config/kilo/kilo.json`.',
+        'Mandatory Privacy Guardrail: free community/trial endpoints on `app.kilo.ai` may log prompts and outputs — use them aggressively on open-source/public rigs, NEVER for proprietary code, customer data, or secrets!'
+      ],
+      command:
+        '# 1. Install @kilocode/cli (v7.8.40) & inspect live $0/M :free models:\n' +
+        'npm install --prefix ~/.local @kilocode/cli\n' +
+        'kilo auth login   # or export KILO_API_KEY="kilo_..."\n' +
+        'kilo models | grep \':free\'\n' +
+        '# -> kilo/kilo-auto/free, kilo/z-ai/glm-5.3:free,\n' +
+        '#    kilo/nvidia/nemotron-3-ultra-550b-a55b:free, kilo/nvidia/nemotron-3.5-lightning:free\n\n' +
+        '# 2. Dispatch open-source rig research or doc work at $0 token burn:\n' +
+        'gc sling Gas_City_Tutor/kilo-free "Audit docs & broken links" --on mol-polecat-report',
+      callout: {
+        type: 'warn',
+        title: 'Mandatory Privacy Guardrail: Public OSS vs. Proprietary Secrets',
+        text: 'Free community and trial models on `app.kilo.ai` may log prompts and completions to improve upstream models. Route open-source rigs (`Gas_City_Tutor`, public docs, OSS triage) to `kilo-free`, and keep private repositories, `.env` secrets, and proprietary logic strictly on non-logging paid tiers (`agy` / `agy-neon`) or zero-retention enterprise endpoints.'
       }
     }
   ];
@@ -678,8 +718,16 @@
       decisions: {}
     },
     doltOps: {
+      tab: 'wisp-ritual',
+      ritualIdx: 0,
       completedSteps: [],
       mistakeMsg: ''
+    },
+    freeTokenEconomics: {
+      tab: 'waterfall',
+      repoPrivacy: 'public',
+      selectedProvider: 'kilo-free',
+      configBlueprint: 'city-toml'
     }
   };
 
@@ -1797,21 +1845,69 @@
     });
   }
 
-  /* ---- Lesson 12 Widget: Dolt :3307 Hang Incident Response Drill ---- */
+  /* ---- Lesson 12 Widget: Wisp Compaction Ritual & Dolt :3307 Hang Drill ---- */
   function renderDoltOpsWidget(containerEl) {
     const st = widgetState.doltOps;
+    const ritualSteps = [
+      {
+        label: '1. Park Idle Rig',
+        badge: 'Stop New 30s Patrol Wisps',
+        why: 'An active rig triggers 30s `order:*` checks (`dolt-health`, `beads-health`, `gate-sweep`) generating ~3,000+ wisps/day. Parking finished rigs immediately halts idle wisp churn.',
+        cmd: 'gc rig suspend Gas_City_Tutor && gc status'
+      },
+      {
+        label: '2. Cap Retention to 1h & Enable Maintenance',
+        badge: 'city.toml Policies',
+        why: 'Default 7-day order-tracking retention lets closed wisps swell past 10,000+ rows, stalling `gc status` store hydration and `gc doctor`. Shrink retention to `1h` and enable supervisor Dolt maintenance.',
+        cmd:
+          '# In ~/gas-city/city.toml:\n' +
+          '[beads.policies.order_tracking]\n' +
+          'delete_after_close = "1h"\n\n' +
+          '[maintenance.dolt]\n' +
+          'enabled = true\n\n' +
+          '# Validate and hot-apply:\n' +
+          '# gc config show && gc reload'
+      },
+      {
+        label: '3. Audit Hidden Wisps via SQL',
+        badge: 'Why bd list --all Misses Wisps',
+        why: '`gc bd list --all` queries only the permanent `issues` table — it completely omits the `wisps` table! Query `wisps` directly with `gc bd sql` to reveal the true row count.',
+        cmd:
+          'gc bd sql "SELECT status, COUNT(*) AS row_count FROM wisps GROUP BY status"\n' +
+          'gc bd sql --csv "SELECT id FROM wisps WHERE status=\'closed\' AND closed_at < NOW() - INTERVAL 1 HOUR" | tail -n +2 > /tmp/expired-wisps.txt\n' +
+          'wc -l /tmp/expired-wisps.txt'
+      },
+      {
+        label: '4. Batch-Prune Expired >1h Wisps',
+        badge: 'Safe Bulk Deletion',
+        why: 'Preview with `--dry-run` first, then batch-delete expired closed wisp IDs cleanly through `gc bd delete --from-file` so dependency links are cleaned safely.',
+        cmd:
+          'gc bd delete --from-file /tmp/expired-wisps.txt --dry-run\n' +
+          'gc bd delete --from-file /tmp/expired-wisps.txt --force'
+      },
+      {
+        label: '5. Compact Dolt Chunks & Orphans',
+        badge: 'Reclaim Disk & :3307 Speed',
+        why: 'SQL row deletion leaves historical Dolt commit chunks on disk until `gc maintenance dolt-gc` compacts the store. Pair with `gc dolt cleanup` to drop orphan `testdb_*`/`beads_t*` databases.',
+        cmd:
+          'gc maintenance dolt-gc\n' +
+          'gc maintenance status\n' +
+          'gc dolt cleanup'
+      }
+    ];
+
     const orderedSteps = [
       {
         num: 1,
         label: 'Step 1: Bounded SHOW FULL PROCESSLIST (5s)',
         cmd: 'timeout 5 gc dolt sql -q "SHOW FULL PROCESSLIST" > /tmp/dolt-hang-$ts-procs.log 2>&1',
-        sample: 'Id: 48 | db: Gas_City_Tutor | Time: 47s | State: Locked | Info: UPDATE issues SET ...'
+        sample: 'Id: 48 | db: Gas_City_Tutor | Time: 47s | State: Locked | Info: SELECT * FROM wisps ...'
       },
       {
         num: 2,
         label: 'Step 2: Tail On-Disk Dolt Server Logs',
         cmd: 'gc dolt logs -n 500 > /tmp/dolt-hang-$ts-logs.log 2>&1',
-        sample: 'WARN [dolt] slow query detected (14.2s) on database beads_pt_orphan_99...'
+        sample: 'WARN [dolt] slow query detected (14.2s) hydrating 12,840 closed wisps...'
       },
       {
         num: 3,
@@ -1829,22 +1925,44 @@
         num: 5,
         label: 'Step 5: Escalate Bundle to Mayor / Cleanup Orphans',
         cmd: 'gc mail send mayor -s "Dolt: query latency >5s on :3307" -m "Captured /tmp/dolt-hang-$ts-*.log"',
-        sample: '✓ Evidence preserved & escalated! Safe follow-up after diagnosis: gc dolt cleanup'
+        sample: '✓ Evidence preserved & escalated! Safe follow-up after diagnosis: gc dolt cleanup && gc maintenance dolt-gc'
       }
     ];
 
+    const activeRitual = ritualSteps[st.ritualIdx] || ritualSteps[0];
     const nextRequired = st.completedSteps.length + 1;
     const allDone = st.completedSteps.length === orderedSteps.length;
     const lastCompleted = st.completedSteps.length > 0 ? orderedSteps[st.completedSteps.length - 1] : null;
 
-    containerEl.innerHTML =
-      '<div class="interactive-box">' +
-        '<div class="interactive-title">' +
-          '<span>Interactive Dolt :3307 Hang Incident Drill (Execute Steps 1 → 5 in Order)</span>' +
-          '<span class="tag ' + (allDone ? 'tag-hydrogen' : 'tag-amber') + '">' +
-            (allDone ? 'EVIDENCE PRESERVED ✓' : 'Step ' + st.completedSteps.length + '/5 Captured') +
-          '</span>' +
+    let bodyHtml = '';
+    if (st.tab === 'wisp-ritual') {
+      bodyHtml =
+        '<div class="do-dont-grid" style="margin-bottom:12px;">' +
+          '<div class="do-box">' +
+            '<div class="do-label">ISSUES TABLE — PERMANENT CAPABILITY LEDGER</div>' +
+            '<div style="font-size:0.83rem;color:var(--text-1);">Stores durable features, bugs, epics, convoys, and `gc mail` beads. Visible to `gc bd list --all` and retained permanently as your project\'s ADR-0009 audit history.</div>' +
+          '</div>' +
+          '<div class="dont-box">' +
+            '<div class="dont-label">WISPS TABLE — ~3,000+/DAY EPHEMERAL VAPOR ROWS</div>' +
+            '<div style="font-size:0.83rem;color:var(--text-1);">Generated by 30s `order:*` runs (`dolt-health`, `beads-health`, `gate-sweep`), molecule steps, and patrols. <strong>Invisible to `gc bd list --all`!</strong> At 10,000+ closed rows, wisps stall `gc status` hydration &amp; `gc doctor`.</div>' +
+          '</div>' +
         '</div>' +
+        '<div class="lesson-kicker" style="margin-bottom:6px;">5-Step Post-Build Wisp Pruning &amp; Dolt Compaction Ritual</div>' +
+        '<div class="pill-group">' +
+          ritualSteps.map(function (s, idx) {
+            return '<button class="pill-btn ' + (idx === st.ritualIdx ? 'active' : '') + '" data-w12-ritual="' + idx + '" type="button">' + escapeHtml(s.label) + '</button>';
+          }).join('') +
+        '</div>' +
+        '<div class="mini-card" style="background:var(--bg-1);">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">' +
+            '<strong>' + escapeHtml(activeRitual.label) + '</strong>' +
+            '<span class="tag tag-hydrogen">' + escapeHtml(activeRitual.badge) + '</span>' +
+          '</div>' +
+          '<p style="margin-bottom:10px;color:var(--text-1);">' + formatInlineCode(activeRitual.why) + '</p>' +
+          renderCopySnippet(activeRitual.cmd, 'Copy') +
+        '</div>';
+    } else {
+      bodyHtml =
         '<p style="margin:0 0 10px;font-size:0.84rem;color:var(--text-1);"><strong>Incident Alert:</strong> `gc bd show` is taking 12+ seconds against Dolt `:3307`. Click the diagnostic actions in the mandatory non-fatal sequence (watch out for destructive decoys!):</p>' +
         '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;">' +
           orderedSteps.map(function (s) {
@@ -1856,7 +1974,7 @@
             );
           }).join('') +
           '<button class="btn btn-sm btn-danger" data-w12-decoy="restart" type="button">Decoy: gc dolt stop &amp;&amp; gc dolt start</button>' +
-          '<button class="btn btn-sm btn-danger" data-w12-decoy="rmrf" type="button">Decoy: rm -rf .gc/runtime/packs/dolt</button>' +
+          '<button class="btn btn-sm btn-danger" data-w12-decoy="rmrf" type="button">Decoy: rm -rf .beads/dolt/</button>' +
           '<button class="btn btn-sm" data-w12-reset="1" type="button">Reset Drill</button>' +
         '</div>' +
         (st.mistakeMsg
@@ -1872,8 +1990,39 @@
               '</div>' +
             '</div>'
           )
-          : '') +
+          : '');
+    }
+
+    containerEl.innerHTML =
+      '<div class="interactive-box">' +
+        '<div class="interactive-title">' +
+          '<span>Interactive Wisp Compaction Ritual &amp; Dolt :3307 Hang Forensics</span>' +
+          '<span class="tag ' + (st.tab === 'wisp-ritual' ? 'tag-neon' : (allDone ? 'tag-hydrogen' : 'tag-amber')) + '">' +
+            (st.tab === 'wisp-ritual'
+              ? 'Step ' + (st.ritualIdx + 1) + '/5 · Post-Build Hygiene'
+              : (allDone ? 'EVIDENCE PRESERVED ✓' : 'Step ' + st.completedSteps.length + '/5 Captured')) +
+          '</span>' +
+        '</div>' +
+        '<div class="pill-group" style="border-bottom:1px solid var(--border);padding-bottom:10px;">' +
+          '<button class="pill-btn ' + (st.tab === 'wisp-ritual' ? 'active' : '') + '" data-w12-tab="wisp-ritual" type="button">1. Wisps vs. Issues &amp; Post-Build Cleanup Ritual</button>' +
+          '<button class="pill-btn ' + (st.tab === 'hang-drill' ? 'active' : '') + '" data-w12-tab="hang-drill" type="button">2. Dolt :3307 Hang Incident Drill (Steps 1 → 5)</button>' +
+        '</div>' +
+        bodyHtml +
       '</div>';
+
+    containerEl.querySelectorAll('[data-w12-tab]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        st.tab = btn.getAttribute('data-w12-tab');
+        renderDoltOpsWidget(containerEl);
+      });
+    });
+
+    containerEl.querySelectorAll('[data-w12-ritual]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        st.ritualIdx = Number(btn.getAttribute('data-w12-ritual'));
+        renderDoltOpsWidget(containerEl);
+      });
+    });
 
     containerEl.querySelectorAll('[data-w12-step]').forEach(function (btn) {
       btn.addEventListener('click', function () {
@@ -1895,7 +2044,7 @@
         if (kind === 'restart') {
           st.mistakeMsg = 'Blind `gc dolt stop && gc dolt start` wiped the live MySQL processlist and lock state before Steps 1–4 were captured! Always capture diagnostics BEFORE restarting.';
         } else {
-          st.mistakeMsg = 'NEVER run `rm -rf` on Dolt data directories — that permanently destroys beads, convoys, and work history! Use `gc dolt cleanup` to prune orphan test databases safely.';
+          st.mistakeMsg = 'NEVER run `rm -rf` on `.beads/dolt/` or Dolt runtime directories — that permanently destroys beads, convoys, and work history! Use `gc maintenance dolt-gc` and `gc dolt cleanup`.';
         }
         renderDoltOpsWidget(containerEl);
       });
@@ -1909,6 +2058,278 @@
         renderDoltOpsWidget(containerEl);
       });
     }
+  }
+
+  /* ---- Lesson 13 Widget: Free-Token Waterfall Matcher, Provider Matrix & Configs ---- */
+  function renderFreeTokenEconomicsWidget(containerEl) {
+    const st = widgetState.freeTokenEconomics;
+    const isPrivate = st.repoPrivacy === 'private';
+
+    const roleRoutes = [
+      {
+        workload: '1. Repeated 30s Health & Patrol Checks',
+        examples: 'Identical `dolt-health`, `beads-health`, `gate-sweep` status probes',
+        publicTier: 'Cloudflare AI Gateway Cache',
+        privateTier: 'Cloudflare AI Gateway Cache',
+        publicCost: '$0 (0 Neurons / 0 Tokens)',
+        privateCost: '$0 (0 Neurons / 0 Tokens)',
+        tagCls: 'tag-hydrogen',
+        note: 'Deterministic patrol prompts hit Cloudflare AI Gateway cache first — adding telemetry, rate limits, and automatic failover at zero token burn.'
+      },
+      {
+        workload: '2. Background Dogs & Triage Digests',
+        examples: '`bd.dog`, `gastown.dog` wisp hygiene summaries, log triage, cron digests',
+        publicTier: 'Cloudflare Workers AI (10k Free Neurons/day)',
+        privateTier: 'Cloudflare Workers AI (10k Free Neurons/day)',
+        publicCost: '$0 (Resets 00:00 UTC)',
+        privateCost: '$0 (Resets 00:00 UTC)',
+        tagCls: 'tag-neon',
+        note: 'OpenAI-compatible `/client/v4/accounts/<ACCOUNT_ID>/ai/v1` handles lightweight background Dog loops without touching paid frontier quota.'
+      },
+      {
+        workload: '3. Polecat Feature Coding, Docs & Audits',
+        examples: '`mol-polecat-report` research, docs, tests, routine OSS features',
+        publicTier: 'kilo-free (`kilo/kilo-auto/free` on app.kilo.ai)',
+        privateTier: 'agy-neon (Non-Logging Paid Tier — Guardrail Active!)',
+        publicCost: '$0/M (`:free` models)',
+        privateCost: 'Paid Non-Logging Quota (Secrets Protected)',
+        tagCls: isPrivate ? 'tag-amber' : 'tag-hydrogen',
+        note: isPrivate
+          ? 'PRIVACY GUARDRAIL ENFORCED: `app.kilo.ai` free trial/community endpoints may log prompts/outputs — automatically blocked for proprietary code & secrets!'
+          : 'On open-source/public rigs, `@kilocode/cli` v7.8.40 routes coding & research across `kilo/kilo-auto/free`, `glm-5.3:free`, and `nemotron-3-ultra-550b-a55b:free` at $0/M!'
+      },
+      {
+        workload: '4. Mayor Architecture & Multi-Lane Quorum Synthesis',
+        examples: '`mol-idea-to-plan` PRD DAGs, `mol-review-quorum` synthesis, gnarly refactors',
+        publicTier: 'Antigravity Carbon (`agy`)',
+        privateTier: 'Antigravity Carbon (`agy`)',
+        publicCost: 'Reserved Frontier Quota (10-20% of calls)',
+        privateCost: 'Reserved Frontier Quota (Non-Logging)',
+        tagCls: 'tag-carbon',
+        note: 'Concentrate 100% of your paid frontier budget on high-leverage architectural decisions where deep reasoning pays 10x dividends.'
+      }
+    ];
+
+    const providers = [
+      {
+        id: 'cf-gateway',
+        name: 'Cloudflare AI Gateway (Free)',
+        badge: '0 Tokens on Cache Hit',
+        tagCls: 'tag-hydrogen',
+        cost: '$0/mo Free Tier (caches identical prompts before upstream billing)',
+        endpoint: 'https://gateway.ai.cloudflare.com/v1/<ACCOUNT_ID>/<GATEWAY_ID>/workers-ai/v1',
+        privacy: 'Configurable log retention / zero-prompt-logging toggle in your Cloudflare account.',
+        bestFor: 'Fronting all `bd.dog` / `gastown.dog` patrols with response caching, rate limits, unified cost telemetry, and automatic provider failover.',
+        cmd:
+          '# Route OpenAI-compatible calls through Cloudflare AI Gateway cache:\n' +
+          'export OPENAI_BASE_URL="https://gateway.ai.cloudflare.com/v1/<ACCOUNT_ID>/<GATEWAY_ID>/compat"'
+      },
+      {
+        id: 'cf-workers-ai',
+        name: 'Cloudflare Workers AI (10k Neurons)',
+        badge: '10,000 Neurons/day · 00:00 UTC',
+        tagCls: 'tag-neon',
+        cost: '$0 up to 10,000 Neurons every day (auto-resets at 00:00 UTC)',
+        endpoint: 'https://api.cloudflare.com/client/v4/accounts/<ACCOUNT_ID>/ai/v1',
+        privacy: 'Cloudflare Workers AI does not train on customer prompts/inputs.',
+        bestFor: 'Zero-cost `bd.dog` / `gastown.dog` maintenance orders, patrol status digests, and fast structured triage.',
+        cmd:
+          '# Verify OpenAI-compatible Cloudflare Workers AI endpoint:\n' +
+          'curl -sS "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT_ID/ai/v1/models" \\\n' +
+          '  -H "Authorization: Bearer $CF_API_TOKEN" | jq \'.data[0]\''
+      },
+      {
+        id: 'kilo-free',
+        name: 'Kilo Code CLI (@kilocode/cli v7.8.40)',
+        badge: '$0/M :free Models on app.kilo.ai',
+        tagCls: 'tag-amber',
+        cost: '$0/M tokens on `:free` tier (`kilo/kilo-auto/free`, `kilo/z-ai/glm-5.3:free`, `kilo/nvidia/nemotron-3-ultra-550b-a55b:free`, `kilo/nvidia/nemotron-3.5-lightning:free`)',
+        endpoint: 'app.kilo.ai via `~/.local/bin/kilo` (`[providers.kilo-free]`)',
+        privacy: 'MANDATORY GUARDRAIL: Free community/trial endpoints may log prompts & outputs — PUBLIC / OPEN-SOURCE RIGS ONLY, never proprietary secrets!',
+        bestFor: 'Open-source Polecat implementation, `mol-polecat-report` audits, documentation sweeps, and test generation at zero marginal cost.',
+        cmd:
+          'npm install --prefix ~/.local @kilocode/cli\n' +
+          'kilo models | grep \':free\'\n' +
+          'gc sling Gas_City_Tutor/kilo-free "Audit Lesson 13 links" --on mol-polecat-report'
+      },
+      {
+        id: 'agy-carbon',
+        name: 'Antigravity Carbon / Neon (Frontier)',
+        badge: 'High-Assurance & Private Code',
+        tagCls: 'tag-carbon',
+        cost: 'Paid subscription / enterprise quota — saved for high-value 10-30% of tasks!',
+        endpoint: '`~/.local/bin/agy-gc` (`gemini-4-carbon-high` / `gemini-4-neon-high`)',
+        privacy: 'Safe for proprietary repositories, private business logic, and sensitive architecture.',
+        bestFor: 'Mayor (`gastown.mayor`), `mol-idea-to-plan` PRD decomposition, `mol-review-quorum` synthesis, and all private-repo coding.',
+        cmd:
+          'gc sling private-billing/agy "Architect PCI-compliant ledger" --on mol-idea-to-plan -v problem="Billing"'
+      }
+    ];
+
+    const blueprints = {
+      'kilo-install': {
+        title: '1. Install @kilocode/cli v7.8.40 & Inspect Live $0/M Free Models',
+        note: 'Install in `~/.local` (no `sudo` needed), authenticate once, and verify live `:free` coding & fast reasoning models:',
+        code:
+          'npm install --prefix ~/.local @kilocode/cli\n' +
+          '~/.local/bin/kilo --version   # 7.8.40\n\n' +
+          '# Authenticate interactively or export KILO_API_KEY from https://app.kilo.ai:\n' +
+          'kilo auth login\n\n' +
+          '# Discover live $0/M free models:\n' +
+          'kilo models | grep \':free\'\n' +
+          '# kilo/kilo-auto/free\n' +
+          '# kilo/z-ai/glm-5.3:free\n' +
+          '# kilo/nvidia/nemotron-3-ultra-550b-a55b:free\n' +
+          '# kilo/nvidia/nemotron-3.5-lightning:free'
+      },
+      'city-toml': {
+        title: '2. Wire [providers.kilo-free] in ~/gas-city/city.toml',
+        note: 'Add `kilo-free` as a first-class Gas City provider using `--auto --model kilo/kilo-auto/free`, `prompt_flag = "--prompt"`, `resume_flag = "--session"`, and `print_args = ["run", "--auto"]`:',
+        code:
+          '[providers.kilo-free]\n' +
+          'display_name = "Kilo CLI Free Router (app.kilo.ai $0/M)"\n' +
+          'command = "/home/ralph/.local/bin/kilo"\n' +
+          'args = ["--auto", "--model", "kilo/kilo-auto/free"]\n' +
+          'prompt_mode = "flag"\n' +
+          'prompt_flag = "--prompt"\n' +
+          'resume_flag = "--session"\n' +
+          'resume_style = "flag"\n' +
+          'print_args = ["run", "--auto"]\n' +
+          'process_names = ["kilo", "node"]\n\n' +
+          '# Validate merged config and hot-reload:\n' +
+          '# gc config show && gc reload'
+      },
+      'kilo-json': {
+        title: '3. Link Cloudflare Workers AI + AI Gateway in ~/.config/kilo/kilo.json',
+        note: 'Connect Cloudflare\'s 10,000 daily free Neurons and AI Gateway response cache inside `~/.config/kilo/kilo.json` via its OpenAI-compatible `/client/v4/accounts/<ACCOUNT_ID>/ai/v1` base URL:',
+        code:
+          '{\n' +
+          '  "providers": {\n' +
+          '    "cloudflare-workers-ai": {\n' +
+          '      "type": "openai-compatible",\n' +
+          '      "baseURL": "https://api.cloudflare.com/client/v4/accounts/<ACCOUNT_ID>/ai/v1",\n' +
+          '      "apiKey": "{env:CF_API_TOKEN}",\n' +
+          '      "gatewayURL": "https://gateway.ai.cloudflare.com/v1/<ACCOUNT_ID>/<GATEWAY_ID>/workers-ai/v1",\n' +
+          '      "models": ["@cf/meta/llama-3.3-70b-instruct-fp8-fast"]\n' +
+          '    }\n' +
+          '  }\n' +
+          '}'
+      }
+    };
+
+    const activeProvider = providers.find(function (p) { return p.id === st.selectedProvider; }) || providers[2];
+    const activeBp = blueprints[st.configBlueprint] || blueprints['city-toml'];
+    const savingsLabel = isPrivate ? '~55% Paid Burn Saved (Patrols Offloaded · Private Code Protected)' : '~85% Paid Burn Saved (Cloudflare + app.kilo.ai :free Waterfall)';
+
+    let bodyHtml = '';
+    if (st.tab === 'waterfall') {
+      bodyHtml =
+        '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">' +
+          '<div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;">' +
+            '<span style="font-size:0.76rem;font-family:var(--mono);color:var(--text-2);">REPO PRIVACY PROFILE:</span>' +
+            '<button class="pill-btn ' + (!isPrivate ? 'active' : '') + '" data-w13-privacy="public" type="button">Public / Open-Source Rig (Max Free Tier)</button>' +
+            '<button class="pill-btn ' + (isPrivate ? 'active' : '') + '" data-w13-privacy="private" type="button">Private / Proprietary Repo (Enforce Non-Logging)</button>' +
+          '</div>' +
+          '<span class="tag ' + (isPrivate ? 'tag-amber' : 'tag-hydrogen') + '">' + escapeHtml(savingsLabel) + '</span>' +
+        '</div>' +
+        (isPrivate
+          ? '<div class="callout callout-warn" style="margin:0 0 10px;"><strong>Mandatory Privacy Guardrail Active:</strong> `app.kilo.ai` free trial/community models are automatically disabled for coding &amp; audits on this private rig so proprietary code and secrets never hit prompt-logging endpoints. Background Dogs still save ~55% via Cloudflare AI Gateway cache + 10k free daily Neurons!</div>'
+          : '') +
+        '<div class="grid-2">' +
+          roleRoutes.map(function (r) {
+            const tier = isPrivate ? r.privateTier : r.publicTier;
+            const cost = isPrivate ? r.privateCost : r.publicCost;
+            return (
+              '<div class="mini-card" style="background:var(--bg-1);">' +
+                '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;margin-bottom:6px;">' +
+                  '<strong>' + escapeHtml(r.workload) + '</strong>' +
+                  '<span class="tag ' + r.tagCls + '">' + escapeHtml(cost) + '</span>' +
+                '</div>' +
+                '<div style="font-size:0.78rem;color:var(--text-2);margin-bottom:6px;">Workloads: ' + formatInlineCode(r.examples) + '</div>' +
+                '<div style="font-size:0.82rem;color:var(--neon);font-family:var(--mono);margin-bottom:6px;">→ ' + formatInlineCode(tier) + '</div>' +
+                '<p style="margin:0;color:var(--text-1);font-size:0.81rem;">' + formatInlineCode(r.note) + '</p>' +
+              '</div>'
+            );
+          }).join('') +
+        '</div>';
+    } else if (st.tab === 'providers') {
+      bodyHtml =
+        '<div class="grid-4" style="margin-bottom:12px;">' +
+          providers.map(function (p) {
+            return (
+              '<div class="mini-card clickable ' + (p.id === activeProvider.id ? 'selected' : '') + '" data-w13-prov="' + escapeHtml(p.id) + '">' +
+                '<h4>' + escapeHtml(p.name) + '</h4>' +
+                '<div style="margin-bottom:6px;"><span class="tag ' + p.tagCls + '">' + escapeHtml(p.badge) + '</span></div>' +
+                '<p>' + formatInlineCode(p.bestFor) + '</p>' +
+              '</div>'
+            );
+          }).join('') +
+        '</div>' +
+        '<div class="mini-card" style="background:var(--bg-1);">' +
+          '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-bottom:6px;">' +
+            '<strong>' + escapeHtml(activeProvider.name) + '</strong>' +
+            '<span class="tag ' + activeProvider.tagCls + '">' + escapeHtml(activeProvider.badge) + '</span>' +
+          '</div>' +
+          '<p style="margin-bottom:5px;color:var(--text-1);"><strong>Economics:</strong> ' + formatInlineCode(activeProvider.cost) + '</p>' +
+          '<p style="margin-bottom:5px;color:var(--text-1);"><strong>Endpoint / Binary:</strong> <code>' + escapeHtml(activeProvider.endpoint) + '</code></p>' +
+          '<p style="margin-bottom:10px;color:var(--text-2);"><strong>Privacy Policy:</strong> ' + formatInlineCode(activeProvider.privacy) + '</p>' +
+          renderCopySnippet(activeProvider.cmd, 'Copy') +
+        '</div>';
+    } else {
+      bodyHtml =
+        '<div class="pill-group">' +
+          '<button class="pill-btn ' + (st.configBlueprint === 'kilo-install' ? 'active' : '') + '" data-w13-bp="kilo-install" type="button">1. Install Kilo CLI &amp; List :free Models</button>' +
+          '<button class="pill-btn ' + (st.configBlueprint === 'city-toml' ? 'active' : '') + '" data-w13-bp="city-toml" type="button">2. city.toml [providers.kilo-free]</button>' +
+          '<button class="pill-btn ' + (st.configBlueprint === 'kilo-json' ? 'active' : '') + '" data-w13-bp="kilo-json" type="button">3. ~/.config/kilo/kilo.json (Cloudflare Link)</button>' +
+        '</div>' +
+        '<div class="mini-card" style="background:var(--bg-1);">' +
+          '<h4 style="margin-bottom:6px;">' + escapeHtml(activeBp.title) + '</h4>' +
+          '<p style="margin-bottom:10px;color:var(--text-1);">' + formatInlineCode(activeBp.note) + '</p>' +
+          renderCopySnippet(activeBp.code, 'Copy Config') +
+        '</div>';
+    }
+
+    containerEl.innerHTML =
+      '<div class="interactive-box">' +
+        '<div class="interactive-title">' +
+          '<span>Interactive Free-Token Waterfall Matcher (Cloudflare + app.kilo.ai + Carbon)</span>' +
+          '<span class="tag tag-hydrogen">Slash Paid Burn 70–90%</span>' +
+        '</div>' +
+        '<div class="pill-group" style="border-bottom:1px solid var(--border);padding-bottom:10px;">' +
+          '<button class="pill-btn ' + (st.tab === 'waterfall' ? 'active' : '') + '" data-w13-tab="waterfall" type="button">1. Role-to-Free-Tier Waterfall &amp; Privacy Toggle</button>' +
+          '<button class="pill-btn ' + (st.tab === 'providers' ? 'active' : '') + '" data-w13-tab="providers" type="button">2. Cloudflare vs. Kilo vs. Carbon Matrix</button>' +
+          '<button class="pill-btn ' + (st.tab === 'configs' ? 'active' : '') + '" data-w13-tab="configs" type="button">3. city.toml &amp; kilo.json Config Blueprints</button>' +
+        '</div>' +
+        bodyHtml +
+      '</div>';
+
+    containerEl.querySelectorAll('[data-w13-tab]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        st.tab = btn.getAttribute('data-w13-tab');
+        renderFreeTokenEconomicsWidget(containerEl);
+      });
+    });
+
+    containerEl.querySelectorAll('[data-w13-privacy]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        st.repoPrivacy = btn.getAttribute('data-w13-privacy');
+        renderFreeTokenEconomicsWidget(containerEl);
+      });
+    });
+
+    containerEl.querySelectorAll('[data-w13-prov]').forEach(function (card) {
+      card.addEventListener('click', function () {
+        st.selectedProvider = card.getAttribute('data-w13-prov');
+        renderFreeTokenEconomicsWidget(containerEl);
+      });
+    });
+
+    containerEl.querySelectorAll('[data-w13-bp]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        st.configBlueprint = btn.getAttribute('data-w13-bp');
+        renderFreeTokenEconomicsWidget(containerEl);
+      });
+    });
   }
 
   /* ---- Master Widget Dispatcher ---- */
@@ -1950,6 +2371,9 @@
         break;
       case 'dolt-ops':
         renderDoltOpsWidget(containerEl, appApi);
+        break;
+      case 'free-token-economics':
+        renderFreeTokenEconomicsWidget(containerEl, lesson, appApi);
         break;
       default:
         containerEl.innerHTML = '';

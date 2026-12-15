@@ -241,6 +241,45 @@
       dontText: 'Close a bead with bare status and exit without actually running `gc runtime drain-ack`.',
       dontCode: '# WRONG: missing ADR-0009 metadata and no drain-ack!\ngc bd close "$WORK_BEAD_ID"\necho "All done, drained!"   # Saying "drained" does NOT run drain-ack!',
       tags: ['adr-0009', 'work_outcome', 'drain-ack', 'close', 'metadata']
+    },
+    {
+      id: 'order-wisp-retention-and-rig-parking',
+      title: 'Order-Tracking Wisp Retention & Post-Build Rig Parking',
+      category: 'Comms & Dolt',
+      severity: 'Critical',
+      summary: 'Set `[beads.policies.order_tracking] delete_after_close = "1h"`, park idle rigs with `gc rig suspend <rig>`, and prune expired wisps via `gc bd sql` + `gc bd delete --from-file`.',
+      why: '30-second `order:*` checks (`dolt-health`, `beads-health`, `gate-sweep`) generate ~3,000+ wisps/day. Under a 7-day default window, 10,000+ closed wisps accumulate in the `wisps` table — stalling `gc status` store hydration and `gc doctor` while remaining completely invisible to `gc bd list --all`.',
+      doText: 'Cap order-tracking wisp retention to `1h` in `city.toml`, run `gc rig suspend <rig>` when idle, and query `wisps` via `gc bd sql` to batch-prune expired rows with `gc bd delete --from-file`.',
+      doCode: '# 1. In city.toml:\n# [beads.policies.order_tracking]\n# delete_after_close = "1h"\n\n# 2. Park idle rig & batch-prune expired >1h closed wisps:\ngc rig suspend Gas_City_Tutor\ngc bd sql "SELECT status, COUNT(*) FROM wisps GROUP BY status"\ngc bd sql --csv "SELECT id FROM wisps WHERE status=\'closed\' AND closed_at < NOW() - INTERVAL 1 HOUR" | tail -n +2 > /tmp/expired-wisps.txt\ngc bd delete --from-file /tmp/expired-wisps.txt --force',
+      dontText: 'Leave 7-day default retention on 30-second patrol orders or rely on `gc bd list --all` (which queries `issues` only and omits the `wisps` table).',
+      dontCode: '# WRONG: omits the `wisps` table completely while 12,000+ wisps stall :3307!\ngc bd list --all\n# Leaving idle rigs active 24/7 with 7d retention (~21,000 wisps/week)',
+      tags: ['wisp', 'wisps', 'order_tracking', 'delete_after_close', 'rig suspend', 'bd sql', 'from-file']
+    },
+    {
+      id: 'dolt-store-disk-compaction',
+      title: 'Dolt Store Disk Compaction ([maintenance.dolt])',
+      category: 'Comms & Dolt',
+      severity: 'High',
+      summary: 'Enable `[maintenance.dolt] enabled = true` in `city.toml` and run `gc maintenance dolt-gc` after bulk wisp deletions to reclaim disk space safely.',
+      why: 'Deleting thousands of closed wisps in SQL removes live table rows, but Dolt\'s versioned chunk engine retains historical commit blocks on disk until `dolt-gc` compacts the store — whereas deleting files inside `.beads/dolt/` corrupts the database.',
+      doText: 'Set `[maintenance.dolt] enabled = true` in `city.toml`, reload config, and trigger `gc maintenance dolt-gc` (plus `gc maintenance status`) after bulk wisp pruning.',
+      doCode: '# In city.toml:\n# [maintenance.dolt]\n# enabled = true\n\ngc config show && gc reload\ngc maintenance dolt-gc\ngc maintenance status',
+      dontText: 'Manually delete chunk, journal, or noms files inside `.beads/dolt/` to free disk space.',
+      dontCode: '# WRONG: corrupts Dolt chunk manifest and destroys the rig bead store!\nrm -rf .beads/dolt/*/.dolt/noms/oldgen\nrm -rf .beads/dolt/',
+      tags: ['maintenance.dolt', 'dolt-gc', 'compaction', 'dolt', 'beads', 'disk']
+    },
+    {
+      id: 'free-token-waterfall-and-privacy-guardrail',
+      title: 'Free-Token Waterfall & Prompt-Privacy Guardrail (Cloudflare + app.kilo.ai)',
+      category: 'Security & Ops',
+      severity: 'Critical',
+      summary: 'Slash paid token burn 70–90% by routing Dogs/patrols to Cloudflare\'s 10k free daily Neurons + AI Gateway cache and open-source work to `kilo/kilo-auto/free`, while keeping private repos on non-logging endpoints.',
+      why: 'Running 30-second health sweeps on frontier `Carbon`/Opus models drains paid quota round-the-clock, whereas sending proprietary code or secrets to free community/trial endpoints on `app.kilo.ai` exposes prompts to upstream logging.',
+      doText: 'Route Dogs/patrols through Cloudflare AI Gateway caching + Workers AI (`10,000` free Neurons/day), route public/open-source Polecats & reports to `kilo/kilo-auto/free` (`@kilocode/cli`), and keep private repos on non-logging providers.',
+      doCode: '# Inspect live $0/M free models via @kilocode/cli (v7.8.40):\nkilo models | grep \':free\'\n# -> kilo/kilo-auto/free, kilo/z-ai/glm-5.3:free, kilo/nvidia/nemotron-3-ultra-550b-a55b:free\n\n# Route public OSS rig audit to kilo-free ($0 paid burn); keep private repos on agy/agy-neon:\ngc sling Gas_City_Tutor/kilo-free "Audit docs & broken links" --on mol-polecat-report',
+      dontText: 'Burn frontier `Carbon`/Opus quota on 30-second health sweeps or send proprietary secrets and private repositories to free trial endpoints that log prompts.',
+      dontCode: '# WRONG: burning frontier Carbon quota on 30s background dog sweeps\n# [[patches.agent]]\n# name = "bd.dog"\n# provider = "agy"\n\n# WRONG: sending proprietary secrets to a prompt-logging :free trial endpoint!\ngc sling private-payments-api/kilo-free "Rotate production Stripe keys" --on mol-do-work',
+      tags: ['cloudflare', 'neurons', 'ai-gateway', 'kilo', 'kilo-free', 'app.kilo.ai', 'privacy', 'tokens']
     }
   ];
 
@@ -315,7 +354,7 @@
         grid.innerHTML =
           '<div class="callout callout-warn">' +
             '<strong>No practices matched "' + escapeHtml(searchQuery) + '"</strong> in category <code>' + escapeHtml(activeCategory) + '</code>. ' +
-            'Try searching for <code>hook</code>, <code>assignee</code>, <code>dep add</code>, <code>refinery</code>, <code>dolt</code>, <code>suspend</code>, <code>nudge</code>, or <code>agy-gc</code>.' +
+            'Try searching for <code>hook</code>, <code>wisp</code>, <code>dolt-gc</code>, <code>kilo</code>, <code>cloudflare</code>, <code>dep add</code>, <code>refinery</code>, <code>suspend</code>, or <code>agy-gc</code>.' +
             '<div style="margin-top:10px;"><button class="btn btn-sm btn-primary" id="fg-clear-filters" type="button">Clear Filters</button></div>' +
           '</div>';
         const clearBtn = document.getElementById('fg-clear-filters');
@@ -389,7 +428,7 @@
         '</div>' +
         '<div class="search-row" style="margin-top:12px;">' +
           '<label class="sr-only" for="fg-search">Search best practices and anti-patterns</label>' +
-          '<input class="input search-input" id="fg-search" type="search" placeholder="Search DO/DON\'T rules (e.g. hook, assignee, dep add, refinery, dolt, suspend, nudge, agy-gc)..." />' +
+          '<input class="input search-input" id="fg-search" type="search" placeholder="Search DO/DON\'T rules (e.g. wisp, dolt-gc, kilo, cloudflare, hook, dep add, refinery, suspend, agy-gc)..." />' +
         '</div>' +
         '<div class="pill-group" id="fg-categories" role="group" aria-label="Filter Field Guide Categories" style="margin-bottom:0;"></div>' +
       '</div>' +
