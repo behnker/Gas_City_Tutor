@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 430" width="980" height="430">
+  <rect width="980" height="430" fill="#fbf7f3"/>
+  <text x="36" y="42" font-family="Inter, system-ui, sans-serif" font-size="21" font-weight="600" fill="#1f1d1c">model-advisor: Conservative Constrained Thompson Sampling (CC-TS)</text>
+  <text x="36" y="65" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#5e5752">25-page research paper + Gas City pack: never downgrade model tier unless posterior credibility clears tolerance τ</text>
+
+  <!-- 4 Layers -->
+  <g transform="translate(36, 88)" font-family="Inter, system-ui, sans-serif">
+    <rect x="0" y="0" width="215" height="118" rx="6" fill="#f3ede6" stroke="#d8cfc6"/>
+    <text x="16" y="26" font-size="13.5" font-weight="600" fill="#1f1d1c">Layer 1: Beta Posteriors</text>
+    <text x="16" y="48" font-size="12" fill="#5e5752">Per-(agent, shape, tier) cell</text>
+    <text x="16" y="68" font-size="12" fill="#5e5752">Beta(α, β) + sibling pooling</text>
+    <text x="16" y="88" font-size="12" fill="#5e5752">Updated from bead closure &amp;</text>
+    <text x="16" y="105" font-size="12" fill="#5e5752">reviewer verdicts</text>
+
+    <rect x="235" y="0" width="225" height="118" rx="6" fill="#f3ede6" stroke="#722525" stroke-width="1.5"/>
+    <text x="251" y="26" font-size="13.5" font-weight="600" fill="#722525">Layer 2: Conservative Gate</text>
+    <text x="251" y="48" font-size="12" fill="#1f1d1c">95% Conformal / Wilson LCB:</text>
+    <text x="251" y="68" font-family="ui-monospace, monospace" font-size="12" fill="#722525">q_lo(a,s,t) &gt;= μ* - τ</text>
+    <text x="251" y="88" font-size="12" fill="#5e5752">Critical (τ=0): NEVER downgrade</text>
+    <text x="251" y="105" font-size="12" fill="#5e5752">Strict &lt;.02 · Mod &lt;.05 · Len &lt;.10</text>
+
+    <rect x="480" y="0" width="215" height="118" rx="6" fill="#f3ede6" stroke="#d8cfc6"/>
+    <text x="496" y="26" font-size="13.5" font-weight="600" fill="#1f1d1c">Layer 3: Asymmetric Loss</text>
+    <text x="496" y="48" font-size="12" fill="#5e5752">Scales cascade penalty by</text>
+    <text x="496" y="68" font-size="12" fill="#5e5752">downstream bead DAG N_dep:</text>
+    <text x="496" y="88" font-family="ui-monospace, monospace" font-size="11.5" fill="#1f1d1c">M = [∞, 20, 5, 1]</text>
+    <text x="496" y="105" font-size="12" fill="#5e5752">Broken ADR &gt;&gt; saved cents</text>
+
+    <rect x="715" y="0" width="193" height="118" rx="6" fill="#e9f2ec" stroke="#3a6b4c"/>
+    <text x="731" y="26" font-size="13.5" font-weight="600" fill="#274b34">Layer 4: Eval &amp; Audit</text>
+    <text x="731" y="48" font-size="12" fill="#274b34">Wide CI (&gt;0.10) schedules</text>
+    <text x="731" y="68" font-size="12" fill="#274b34">eval beads automatically.</text>
+    <text x="731" y="88" font-size="12" fill="#274b34">Every decision emits a</text>
+    <text x="731" y="105" font-size="12" font-weight="600" fill="#274b34">structured Reasons object!</text>
+  </g>
+
+  <!-- Empirical Findings & FreeRouter v2.1 Takeaway -->
+  <rect x="36" y="228" width="908" height="172" rx="6" fill="#fbf7f3" stroke="#d8cfc6"/>
+  <text x="56" y="256" font-family="Inter, system-ui, sans-serif" font-size="14.5" font-weight="600" fill="#1f1d1c">Paper Results (335 Production Dispatches + 96 Held-Out Eval Fixtures) &amp; Synergy with gc-free-router</text>
+  <text x="56" y="282" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#1f1d1c">• 79.8% cost reduction vs. Opus-default ($2.03 vs. $10.05) while keeping quality within bootstrap CI of Opus (+3.12 pp vs. Static's +9.38 pp drop).</text>
+  <text x="56" y="306" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#1f1d1c">• Live Dry-Run on Our Host (./bin/advisor auto-apply): Swept 6 Gas City roles (mayor, polecat, witness, refinery, deacon, boot) safely — refused</text>
+  <text x="68" y="326" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#5e5752">premature downgrade under thin evidence ("conservative bias is the design contract").</text>
+  <text x="56" y="354" font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="600" fill="#3a6b4c">★ Key Upgrade for gc-free-router v2.1: Pair FreeRouter's real-time $0/subscription quota engine with CC-TS's tolerance classes (Critical τ=0</text>
+  <text x="68" y="374" font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="600" fill="#3a6b4c">never downgrades security/architecture beads to small free models!) + structured Reasons rationale strings in the audit cockpit.</text>
+</svg>

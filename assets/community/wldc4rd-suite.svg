@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 400" width="980" height="400">
+  <rect width="980" height="400" fill="#fbf7f3"/>
+  <text x="36" y="42" font-family="Inter, system-ui, sans-serif" font-size="20" font-weight="600" fill="#1f1d1c">Wldc4rd Operator Pack Suite: Cairn (Obsidian Memory) · Mattermost (Live Chat) · gc-debug</text>
+  <text x="36" y="65" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#5e5752">All 3 MIT-licensed · All 3 passed gc lint: ok · 81/81 combined hermetic unit tests passing on our host</text>
+
+  <!-- Card 1: Cairn -->
+  <rect x="36" y="92" width="300" height="275" rx="6" fill="#f3ede6" stroke="#3a6b4c" stroke-width="1.5"/>
+  <text x="54" y="120" font-family="Inter, system-ui, sans-serif" font-size="15" font-weight="600" fill="#1f1d1c">1. cairn-pack (v0.2.0)</text>
+  <text x="54" y="140" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#3a6b4c">gc lint: ok · 56/56 tests OK</text>
+  <line x1="54" y1="152" x2="318" y2="152" stroke="#d8cfc6"/>
+  <text x="54" y="176" font-family="Inter, system-ui, sans-serif" font-size="12.5" fill="#1f1d1c">• Plain Markdown Obsidian vault:</text>
+  <text x="64" y="195" font-family="ui-monospace, monospace" font-size="11" fill="#5e5752">Agent → City → Nation brains</text>
+  <text x="54" y="218" font-family="Inter, system-ui, sans-serif" font-size="12.5" fill="#1f1d1c">• Humans co-edit notes in Obsidian!</text>
+  <text x="54" y="241" font-family="Inter, system-ui, sans-serif" font-size="12.5" fill="#1f1d1c">• Cures "context anxiety": real</text>
+  <text x="64" y="259" font-family="Inter, system-ui, sans-serif" font-size="12.5" fill="#1f1d1c">context-gauge + notepad + diary</text>
+  <text x="54" y="286" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#722525">• Default-OFF (--reviewed-by mayor)</text>
+  <text x="54" y="305" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#722525">• Secret-lint &amp; symlink confinement</text>
+  <text x="54" y="342" font-family="Inter, system-ui, sans-serif" font-size="11.5" font-weight="600" fill="#274b34">★ Awesome for non-technical users!</text>
+
+  <!-- Card 2: gc-mattermost-pack -->
+  <rect x="352" y="92" width="300" height="275" rx="6" fill="#f3ede6" stroke="#d8cfc6"/>
+  <text x="370" y="120" font-family="Inter, system-ui, sans-serif" font-size="15" font-weight="600" fill="#1f1d1c">2. gc-mattermost-pack</text>
+  <text x="370" y="140" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#3a6b4c">gc lint: ok · 25/25 tests OK</text>
+  <line x1="370" y1="152" x2="634" y2="152" stroke="#d8cfc6"/>
+  <text x="370" y="176" font-family="Inter, system-ui, sans-serif" font-size="12.5" fill="#1f1d1c">• Self-hosted real-time chat lane</text>
+  <text x="370" y="198" font-family="Inter, system-ui, sans-serif" font-size="12.5" fill="#1f1d1c">• Per-agent API-provisioned bot</text>
+  <text x="370" y="220" font-family="Inter, system-ui, sans-serif" font-size="12.5" fill="#1f1d1c">• WebSocket wake → gc session nudge</text>
+  <text x="370" y="246" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#722525">• Model security posture:</text>
+  <text x="380" y="266" font-family="Inter, system-ui, sans-serif" font-size="11.5" fill="#5e5752">- 0600 off-vault bot tokens</text>
+  <text x="380" y="284" font-family="Inter, system-ui, sans-serif" font-size="11.5" fill="#5e5752">- Untrusted-content read envelope</text>
+  <text x="380" y="302" font-family="Inter, system-ui, sans-serif" font-size="11.5" fill="#5e5752">- Secret-lint + daily rate budgets</text>
+  <text x="370" y="342" font-family="Inter, system-ui, sans-serif" font-size="11.5" fill="#5e5752">Great team/Slack-alternative showcase</text>
+
+  <!-- Card 3: gc-debug -->
+  <rect x="668" y="92" width="276" height="275" rx="6" fill="#f3ede6" stroke="#d8cfc6"/>
+  <text x="686" y="120" font-family="Inter, system-ui, sans-serif" font-size="15" font-weight="600" fill="#1f1d1c">3. gc-debug (v0.1)</text>
+  <text x="686" y="140" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#3a6b4c">gc lint: ok · pure skill pack</text>
+  <line x1="686" y1="152" x2="926" y2="152" stroke="#d8cfc6"/>
+  <text x="686" y="176" font-family="Inter, system-ui, sans-serif" font-size="12.5" fill="#1f1d1c">• Teaches agents stack RCA across:</text>
+  <text x="696" y="195" font-family="ui-monospace, monospace" font-size="11" fill="#5e5752">gc → bd → dolt → gms → vitess</text>
+  <text x="686" y="220" font-family="Inter, system-ui, sans-serif" font-size="12.5" fill="#1f1d1c">• Capture-state-first safety floor</text>
+  <text x="686" y="242" font-family="Inter, system-ui, sans-serif" font-size="12.5" fill="#1f1d1c">• Skeptic "challenge the diagnosis"</text>
+  <text x="686" y="264" font-family="Inter, system-ui, sans-serif" font-size="12.5" fill="#1f1d1c">• 2 real OOM &amp; Dolt CPU worked</text>
+  <text x="696" y="282" font-family="Inter, system-ui, sans-serif" font-size="12.5" fill="#1f1d1c">case studies</text>
+  <text x="686" y="342" font-family="Inter, system-ui, sans-serif" font-size="11.5" fill="#5e5752">Ideal for GCT Troubleshooting Guide!</text>
+</svg>

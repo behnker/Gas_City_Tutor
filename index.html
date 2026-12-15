@@ -3,10 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Gas_City_Tutor — Zero-to-Mastery Gas City (gc) &amp; Antigravity (agy) Interactive Tutor</title>
+  <title>Gas_City_Tutor v3.0 — Steampunk-Glassmorphic Gas City (gc) &amp; Antigravity (agy) Interactive Tutor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=Saira:wght@300;400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/styles.css" />
 </head>
-<body>
+<body class="mode-beginner">
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
@@ -14,64 +17,92 @@
         <div>
           <div class="brand-title">
             Gas_City_Tutor
-            <span class="tag tag-neon">v2.4 · Zero-to-Mastery</span>
+            <span class="gold-seal">v3.0 · Zero-to-Mastery</span>
           </div>
-          <div class="brand-sub">Learn Gas City (<code>gc</code>) &amp; Antigravity (<code>agy</code>) from First Principles to Production Orchestration</div>
+          <div class="brand-sub">Plain-English Beginner Story + Full Operator Workbench for Gas City (<code>gc</code>), Beads &amp; FreeRouter</div>
         </div>
       </div>
       <div class="status-strip">
-        <div class="metric-pill" id="pill-lessons"><span class="dot dot-neon"></span>Lessons: 0/14</div>
-        <div class="metric-pill" id="pill-missions"><span class="dot dot-carbon"></span>Sandbox: 0/5</div>
-        <div class="metric-pill" id="pill-quiz"><span class="dot dot-hydrogen"></span>Quiz: 0/12</div>
-        <div class="metric-pill" id="pill-labs"><span class="dot dot-amber"></span>Labs: 0/18</div>
+        <div class="mode-switch" role="group" aria-label="Experience Mode">
+          <button class="mode-switch-btn active" id="mode-beginner-btn" type="button" title="Calm 5-chapter beginner experience with plain-English guidance">Beginner Mode</button>
+          <button class="mode-switch-btn" id="mode-operator-btn" type="button" title="Unlock all 10 workbenches, 86+ CLI cards, quiz, labs &amp; operator commands">Operator Mode</button>
+        </div>
+        <button class="btn btn-sm" id="open-glossary-btn" type="button" title="Open searchable A–Z Plain-English Glossary (40+ terms)">Plain-English Glossary</button>
+        <button class="btn btn-sm" id="theme-toggle-btn" type="button" title="Switch between Steampunk Glass (dark) and Daylight Paper (light)">Daylight Paper</button>
+        <div class="metric-pill operator-metric" id="pill-lessons"><span class="dot dot-neon"></span>Lessons: 0/14</div>
+        <div class="metric-pill operator-metric" id="pill-missions"><span class="dot dot-carbon"></span>Sandbox: 0/5</div>
+        <div class="metric-pill operator-metric" id="pill-quiz"><span class="dot dot-hydrogen"></span>Quiz: 0/12</div>
+        <div class="metric-pill operator-metric" id="pill-labs"><span class="dot dot-amber"></span>Labs: 0/18</div>
         <button class="btn btn-primary btn-sm" id="share-link-btn" type="button" title="Copy direct shareable URL to this lesson or workbench">Share Link</button>
-        <button class="btn btn-sm" id="reset-progress-btn" type="button" title="Reset all saved localStorage progress">Reset Progress</button>
+        <button class="btn btn-sm operator-metric" id="reset-progress-btn" type="button" title="Reset all saved localStorage progress">Reset</button>
       </div>
     </div>
     <nav class="nav-bar" role="tablist" aria-label="Tutor Sections">
       <button class="nav-tab active" data-tab="lessons" role="tab" aria-selected="true" type="button">
-        1. Learning Path <span class="tab-badge" id="badge-lessons">0/14</span>
+        <span class="tab-label-beg">1. Guided Story</span>
+        <span class="tab-label-op">1. Learning Path</span>
+        <span class="tab-badge" id="badge-lessons">0/14</span>
+      </button>
+      <button class="nav-tab" data-tab="ecosystem" role="tab" aria-selected="false" type="button">
+        <span class="tab-label-beg">2. Visuals &amp; Ecosystem</span>
+        <span class="tab-label-op">2. Visuals &amp; Ecosystem</span>
+        <span class="tab-badge" id="badge-ecosystem">27+18</span>
       </button>
       <button class="nav-tab" data-tab="playbooks" role="tab" aria-selected="false" type="button">
-        2. Playbook Wizard <span class="tab-badge" id="badge-playbooks">6 Goals</span>
-      </button>
-      <button class="nav-tab" data-tab="case-studies" role="tab" aria-selected="false" type="button">
-        3. Case Studies <span class="tab-badge" id="badge-case-studies">7 Builds</span>
+        <span class="tab-label-beg">3. What Do You Want to Build?</span>
+        <span class="tab-label-op">3. Playbook Wizard</span>
+        <span class="tab-badge" id="badge-playbooks">6 Goals</span>
       </button>
       <button class="nav-tab" data-tab="simulators" role="tab" aria-selected="false" type="button">
-        4. Visual Simulators <span class="tab-badge" id="badge-simulators">5 Sims</span>
+        <span class="tab-label-beg">4. Try It Safely</span>
+        <span class="tab-label-op">4. Visual Simulators</span>
+        <span class="tab-badge" id="badge-simulators">5 Sims</span>
       </button>
-      <button class="nav-tab" data-tab="terminal" role="tab" aria-selected="false" type="button">
-        5. Terminal Sandbox <span class="tab-badge" id="badge-terminal">0/5</span>
+      <button class="nav-tab" data-tab="case-studies" role="tab" aria-selected="false" type="button">
+        <span class="tab-label-beg">5. Real Case Studies</span>
+        <span class="tab-label-op">5. Case Studies</span>
+        <span class="tab-badge" id="badge-case-studies">7 Builds</span>
       </button>
-      <button class="nav-tab" data-tab="field-guide" role="tab" aria-selected="false" type="button">
-        6. Best Practices <span class="tab-badge" id="badge-field-guide">22</span>
+      <button class="nav-tab nav-tab-operator" data-tab="terminal" role="tab" aria-selected="false" type="button">
+        <span>6. Terminal Sandbox</span>
+        <span class="tab-badge" id="badge-terminal">0/5</span>
       </button>
-      <button class="nav-tab" data-tab="cli" role="tab" aria-selected="false" type="button">
-        7. gc CLI &amp; Builder <span class="tab-badge" id="badge-cli">86</span>
+      <button class="nav-tab nav-tab-operator" data-tab="field-guide" role="tab" aria-selected="false" type="button">
+        <span>7. Best Practices</span>
+        <span class="tab-badge" id="badge-field-guide">22</span>
       </button>
-      <button class="nav-tab" data-tab="quiz" role="tab" aria-selected="false" type="button">
-        8. Mastery Quiz <span class="tab-badge" id="badge-quiz">0/12</span>
+      <button class="nav-tab nav-tab-operator" data-tab="cli" role="tab" aria-selected="false" type="button">
+        <span>8. gc CLI &amp; Builder</span>
+        <span class="tab-badge" id="badge-cli">86</span>
       </button>
-      <button class="nav-tab" data-tab="labs" role="tab" aria-selected="false" type="button">
-        9. Hands-On Labs <span class="tab-badge" id="badge-labs">0/18</span>
+      <button class="nav-tab nav-tab-operator" data-tab="quiz" role="tab" aria-selected="false" type="button">
+        <span>9. Mastery Quiz</span>
+        <span class="tab-badge" id="badge-quiz">0/12</span>
+      </button>
+      <button class="nav-tab nav-tab-operator" data-tab="labs" role="tab" aria-selected="false" type="button">
+        <span>10. Hands-On Labs</span>
+        <span class="tab-badge" id="badge-labs">0/18</span>
+      </button>
+      <button class="unlock-operator-btn" id="unlock-operator-tabs-btn" type="button" title="Show Terminal Sandbox, Best Practices, 86+ CLI Reference, Quiz &amp; Hands-On Labs">
+        + Unlock All 10 Tabs (Operator Mode)
       </button>
     </nav>
   </header>
 
   <main>
-    <section class="hero">
+    <section class="hero glass-panel">
       <div>
-        <h1>From Complete Beginner to Gas City (<code>gc</code>) Master</h1>
+        <h1>Meet Your Autonomous Software Town — From First Idea to Production Orchestration</h1>
         <p>
-          New to Gas City? Start with <strong>Track 1: Foundations</strong> to learn the Steam Engine mental model, try commands safely in the <strong>Terminal Sandbox</strong>, and use the <strong>Playbook Wizard</strong> to build full applications, ship features, run deep research, and automate tasks.
+          Brand new to Gas City? Click any <strong style="color:var(--amber);">gold-underlined word</strong> for a plain-English tooltip + real-world analogy, start in <strong>Track 1: Foundations</strong>, browse <strong>27 Community Visualizers &amp; 18 Official Registry Packs</strong>, or practice safely in your browser for <code>$0</code>.
         </p>
         <div class="hero-quick-actions">
           <button class="btn btn-primary btn-sm" id="hero-start-zero" type="button">Start from Zero (Lesson 01)</button>
-          <button class="btn btn-carbon btn-sm" id="hero-open-wizard" type="button">What Do You Want to Build?</button>
-          <button class="btn btn-sm" id="hero-open-cases" type="button">Case Studies &amp; Results</button>
+          <button class="btn btn-sm" id="hero-open-ecosystem" type="button">Explore Visuals &amp; 18 Registry Packs</button>
+          <button class="btn btn-sm" id="hero-open-wizard" type="button">What Do You Want to Build?</button>
+          <button class="btn btn-sm" id="hero-open-simulators" type="button">Try Visual Simulators</button>
           <button class="btn btn-sm" id="hero-open-terminal" type="button">Practice in Terminal Sandbox</button>
-          <button class="btn btn-sm" id="hero-open-simulators" type="button">Explore Visual Simulators</button>
+          <button class="btn btn-sm" id="hero-open-cases" type="button">Real Case Studies</button>
         </div>
       </div>
       <div class="progress-box">
@@ -82,49 +113,55 @@
         <div class="progress-track" aria-hidden="true">
           <div class="progress-fill" id="overall-fill"></div>
         </div>
-        <div style="margin-top:8px;font-size:0.74rem;color:var(--text-2);" id="overall-detail">
-          Complete lessons, sandbox missions, quiz scenarios, and hands-on labs.
+        <div style="margin-top:8px;font-size:0.75rem;color:var(--text-2);" id="overall-detail">
+          Complete lessons, micro-practices, sandbox missions, quiz scenarios, and hands-on labs.
         </div>
       </div>
     </section>
 
     <!-- TAB 1: PROGRESSIVE LEARNING PATH -->
     <section id="panel-lessons" class="view-panel active" role="tabpanel">
+      <div id="brass-conveyor-mount"></div>
       <div class="track-strip" id="track-strip" aria-label="Learning Tracks"></div>
       <div class="lessons-grid">
-        <aside class="lesson-sidebar" id="lesson-sidebar" aria-label="Curriculum Lesson List"></aside>
-        <article class="lesson-card" id="lesson-content"></article>
+        <aside class="lesson-sidebar glass-panel" id="lesson-sidebar" aria-label="Curriculum Lesson List"></aside>
+        <article class="lesson-card glass-panel" id="lesson-content"></article>
       </div>
     </section>
 
-    <!-- TAB 2: PLAYBOOK WIZARD -->
+    <!-- TAB 2: VISUALS & ECOSYSTEM (27 EVALUATED RESOURCES + 18 REGISTRY PACKS) -->
+    <section id="panel-ecosystem" class="view-panel" role="tabpanel">
+      <div id="ecosystem-root"></div>
+    </section>
+
+    <!-- TAB 3: PLAYBOOK WIZARD -->
     <section id="panel-playbooks" class="view-panel" role="tabpanel">
       <div id="playbooks-root"></div>
     </section>
 
-    <!-- TAB 3: CASE STUDIES & RESULTS SHOWCASE -->
+    <!-- TAB 4: CASE STUDIES & RESULTS SHOWCASE -->
     <section id="panel-case-studies" class="view-panel" role="tabpanel">
       <div id="case-studies-root"></div>
     </section>
 
-    <!-- TAB 4: VISUAL MENTAL-MODEL SIMULATORS -->
+    <!-- TAB 5: VISUAL MENTAL-MODEL SIMULATORS -->
     <section id="panel-simulators" class="view-panel" role="tabpanel">
       <div id="simulators-root"></div>
     </section>
 
-    <!-- TAB 4: INTERACTIVE TERMINAL SANDBOX -->
+    <!-- TAB 6: INTERACTIVE TERMINAL SANDBOX -->
     <section id="panel-terminal" class="view-panel" role="tabpanel">
       <div id="terminal-root"></div>
     </section>
 
-    <!-- TAB 5: BEST PRACTICES & ANTI-PATTERNS FIELD GUIDE -->
+    <!-- TAB 7: BEST PRACTICES & ANTI-PATTERNS FIELD GUIDE -->
     <section id="panel-field-guide" class="view-panel" role="tabpanel">
       <div id="field-guide-root"></div>
     </section>
 
-    <!-- TAB 6: GC CLI CHEAT SHEET & WORKFLOW BUILDER -->
+    <!-- TAB 8: GC CLI CHEAT SHEET & WORKFLOW BUILDER -->
     <section id="panel-cli" class="view-panel" role="tabpanel">
-      <div class="builder-card" style="margin-bottom:20px;">
+      <div class="builder-card glass-panel" style="margin-bottom:20px;">
         <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
           <div>
             <div class="lesson-kicker">Interactive Workflow Command Builder</div>
@@ -175,7 +212,7 @@
         <pre><code id="builder-output"></code></pre>
       </div>
 
-      <div class="builder-card" style="margin-bottom:20px;">
+      <div class="builder-card glass-panel" style="margin-bottom:20px;">
         <div class="lesson-kicker">WSL2 + Antigravity Setup Quick-Reference</div>
         <h2 style="margin:0 0 10px;font-size:1.12rem;">WSL2 &amp; <code>agy-gc</code> Carbon / Neon / Hydrogen Essentials</h2>
         <div class="grid-3">
@@ -196,17 +233,17 @@
 
       <div class="search-row">
         <label class="sr-only" for="cli-search">Search gc commands</label>
-        <input class="input search-input" id="cli-search" type="search" placeholder="Search 86+ gc, tutor govern &amp; freerouter commands, flags, formulas, orders, converge, convoy, dolt, agy-gc..." />
+        <input class="input search-input" id="cli-search" type="search" placeholder="Search 86+ gc, pack registry, tutor govern &amp; freerouter commands, flags, formulas, orders, converge, convoy, dolt..." />
         <span class="metric-pill" id="cli-count-label">Showing commands</span>
       </div>
       <div class="pill-group" id="cli-categories" role="group" aria-label="Filter CLI categories"></div>
       <div class="cmd-grid" id="cli-grid"></div>
     </section>
 
-    <!-- TAB 7: MASTERY SCENARIO QUIZ -->
+    <!-- TAB 9: MASTERY SCENARIO QUIZ -->
     <section id="panel-quiz" class="view-panel" role="tabpanel">
       <div class="quiz-shell">
-        <div class="quiz-card">
+        <div class="quiz-card glass-panel">
           <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;">
             <div>
               <div class="lesson-kicker">Progressive Scenario Mastery Quiz</div>
@@ -225,16 +262,56 @@
       </div>
     </section>
 
-    <!-- TAB 8: GUIDED HANDS-ON LABS -->
+    <!-- TAB 10: GUIDED HANDS-ON LABS -->
     <section id="panel-labs" class="view-panel" role="tabpanel">
       <div id="labs-container"></div>
     </section>
   </main>
 
+  <!-- FLOATING GOLD-TRIMMED JARGON TOOLTIP POPOVER -->
+  <div class="jargon-popover" id="jargon-popover" role="dialog" aria-label="Plain-English Jargon Definition"></div>
+
+  <!-- SEARCHABLE A-Z PLAIN-ENGLISH GLOSSARY MODAL -->
+  <div class="modal-backdrop" id="glossary-modal" role="dialog" aria-modal="true" aria-labelledby="glossary-modal-title">
+    <div class="modal-panel glass-panel">
+      <div class="modal-header">
+        <div>
+          <div class="lesson-kicker" style="margin:0;">Zero-Jargon Dictionary · 40 Plain-English Entries</div>
+          <h2 id="glossary-modal-title" style="margin:2px 0 0;font-size:1.2rem;">Gas City, Beads, FreeRouter &amp; AI Plain-English Glossary</h2>
+        </div>
+        <button class="btn btn-sm" id="close-glossary-btn" type="button">Close (Esc)</button>
+      </div>
+      <div class="modal-body">
+        <div class="search-row" style="margin-bottom:10px;">
+          <label class="sr-only" for="glossary-search">Search glossary terms</label>
+          <input class="input search-input" id="glossary-search" type="search" placeholder="Search any term or acronym (Mayor, Polecat, Bead, Wisp, Dolt, WSL, Zero-Train, Critical τ=0, Reef, Cairn, AST, OIDC...)" />
+          <span class="metric-pill" id="glossary-count">40 terms</span>
+        </div>
+        <div class="pill-group" id="glossary-categories"></div>
+        <div class="glossary-grid" id="glossary-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VISUAL LIGHTBOX MODAL FOR ARTWORK & SCREENSHOTS -->
+  <div class="modal-backdrop" id="visual-lightbox-modal" role="dialog" aria-modal="true" aria-label="Enlarged Visual Preview">
+    <div class="modal-panel glass-panel" style="width:min(1120px,100%);">
+      <div class="modal-header">
+        <strong id="lightbox-caption" style="font-size:0.95rem;">Visual Preview</strong>
+        <button class="btn btn-sm" id="close-lightbox-btn" type="button">Close (Esc)</button>
+      </div>
+      <div class="modal-body" style="text-align:center;background:#040810;">
+        <img id="lightbox-img" src="assets/gas-city-lexicon.jpg" alt="Visual preview" style="max-width:100%;max-height:74vh;border-radius:8px;" />
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="js/utils.js"></script>
+  <script src="js/glossary.js"></script>
   <script src="js/curriculum.js"></script>
+  <script src="js/ecosystem.js"></script>
   <script src="js/playbooks.js"></script>
   <script src="js/field-guide.js"></script>
   <script src="js/simulators.js"></script>

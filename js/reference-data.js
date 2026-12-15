@@ -717,8 +717,24 @@
       cat: 'Auto-Governance (gc tutor)',
       title: 'Serve Offline Web Tutor & Query Terminal Field Guide',
       cmd: 'gc tutor serve --hash "#lesson=multi-repo-governance" --open && gc tutor guide --list',
-      desc: 'Launches the zero-dependency interactive `Gas_City_Tutor` v2.4 web workbench locally over HTTP (`--print-url` for headless preview) or queries `/llms.txt` topics straight from the terminal.',
+      desc: 'Launches the interactive `Gas_City_Tutor` v3.0 web workbench locally over HTTP (`--print-url` for headless preview) or queries `/llms.txt` topics straight from the terminal.',
       tags: ['tutor', 'serve', 'guide', 'llms.txt', 'pack', 'offline', 'multi-repo']
+    },
+    {
+      id: 'pack-registry-search',
+      cat: 'Packs & Registry',
+      title: 'Search & Inspect the Official Gas City Pack Registry',
+      cmd: 'gc pack registry search "bmad" && gc pack registry show bmad',
+      desc: 'Queries `https://registry.gascity.com/` for official Build Factories (`bmad`, `gstack`, `compound-engineering`, `superpowers`), `oversight-rig`, `runtime-cloudflare`, and community packs.',
+      tags: ['pack', 'registry', 'search', 'show', 'bmad', 'gstack', 'compound-engineering', 'superpowers', 'oversight-rig']
+    },
+    {
+      id: 'pack-registry-publish',
+      cat: 'Packs & Registry',
+      title: 'Publish Tagged Owner Pack Release via GitHub App + OIDC',
+      cmd: 'gc lint . && gc pack registry publish',
+      desc: 'Publishes a tagged release of your `[pack] name = "<owner>/<pack>"` repository to `https://registry.gascity.com/publish` using SHA-256 pinning and GitHub Actions OIDC identity.',
+      tags: ['pack', 'registry', 'publish', 'oidc', 'lint', 'release']
     }
   ];
 
@@ -1075,7 +1091,7 @@
       case 'multi-repo-governance':
         return [
           '# =========================================================================',
-          '# Multi-Repo Mayor & Zero-Prompt Auto-Governance (Gas_City_Tutor v2.4 PackV2)',
+          '# Multi-Repo Mayor & Zero-Prompt Auto-Governance (Gas_City_Tutor v3.0 PackV2)',
           '# Target Rig: ' + rig + ' | Goal: ' + safeTask,
           '# =========================================================================',
           '',

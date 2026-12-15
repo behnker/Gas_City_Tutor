@@ -380,37 +380,15 @@
       });
     }
 
-    function renderCards() {
-      const list = filterItems(searchQuery, activeCategory);
-      const countEl = document.getElementById('fg-count-label');
-      if (countEl) {
-        countEl.textContent = 'Showing ' + list.length + ' of ' + ITEMS.length + ' practices';
+    function annotateFieldGuideHtml(rawHtml) {
+      if (window.GCT && window.GCT.GLOSSARY && typeof window.GCT.GLOSSARY.annotateProseHtml === 'function') {
+        return window.GCT.GLOSSARY.annotateProseHtml(rawHtml);
       }
-      const grid = document.getElementById('fg-cards');
-      if (!grid) return;
+      return rawHtml;
+    }
 
-      if (list.length === 0) {
-        grid.innerHTML =
-          '<div class="callout callout-warn">' +
-            '<strong>No practices matched "' + escapeHtml(searchQuery) + '"</strong> in category <code>' + escapeHtml(activeCategory) + '</code>. ' +
-            'Try searching for <code>hook</code>, <code>wisp</code>, <code>dolt-gc</code>, <code>kilo</code>, <code>cloudflare</code>, <code>dep add</code>, <code>refinery</code>, <code>suspend</code>, or <code>agy-gc</code>.' +
-            '<div style="margin-top:10px;"><button class="btn btn-sm btn-primary" id="fg-clear-filters" type="button">Clear Filters</button></div>' +
-          '</div>';
-        const clearBtn = document.getElementById('fg-clear-filters');
-        if (clearBtn) {
-          clearBtn.addEventListener('click', function () {
-            searchQuery = '';
-            activeCategory = 'All';
-            const inputEl = document.getElementById('fg-search');
-            if (inputEl) inputEl.value = '';
-            renderCategoryPills();
-            renderCards();
-          });
-        }
-        return;
-      }
-
-      grid.innerHTML = list.map(function (item, idx) {
+    function buildCardsHtml(list) {
+      return annotateFieldGuideHtml(list.map(function (item, idx) {
         const sevClass = item.severity === 'Critical' ? 'tag-danger' : 'tag-amber';
         const safeDoCode = escapeHtml(item.doCode);
         const safeDontCode = escapeHtml(item.dontCode);
@@ -452,16 +430,54 @@
             '</div>' +
           '</article>'
         );
-      }).join('');
+      }).join(''));
     }
 
+    function renderCards() {
+      const list = filterItems(searchQuery, activeCategory);
+      const countEl = document.getElementById('fg-count-label');
+      if (countEl) {
+        countEl.textContent = 'Showing ' + list.length + ' of ' + ITEMS.length + ' practices';
+      }
+      const grid = document.getElementById('fg-cards');
+      if (!grid) return;
+
+      if (list.length === 0) {
+        grid.innerHTML =
+          '<div class="callout callout-warn">' +
+            '<strong>No practices matched "' + escapeHtml(searchQuery) + '"</strong> in category <code>' + escapeHtml(activeCategory) + '</code>. ' +
+            'Try searching for <code>hook</code>, <code>wisp</code>, <code>dolt-gc</code>, <code>kilo</code>, <code>cloudflare</code>, <code>dep add</code>, <code>refinery</code>, <code>suspend</code>, or <code>agy-gc</code>.' +
+            '<div style="margin-top:10px;"><button class="btn btn-sm btn-primary" id="fg-clear-filters" type="button">Clear Filters</button></div>' +
+          '</div>';
+        const clearBtn = document.getElementById('fg-clear-filters');
+        if (clearBtn) {
+          clearBtn.addEventListener('click', function () {
+            searchQuery = '';
+            activeCategory = 'All';
+            const inputEl = document.getElementById('fg-search');
+            if (inputEl) inputEl.value = '';
+            renderCategoryPills();
+            renderCards();
+          });
+        }
+        return;
+      }
+
+      grid.innerHTML = buildCardsHtml(list);
+
+      if (window.GCT && window.GCT.GLOSSARY && typeof window.GCT.GLOSSARY.enhanceContainer === 'function') {
+        window.GCT.GLOSSARY.enhanceContainer(grid);
+      }
+    }
+
+    const initialList = filterItems(searchQuery, activeCategory);
     containerEl.innerHTML =
       '<div class="card" style="margin-bottom:16px;">' +
         '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px;">' +
           '<div>' +
             '<div class="lesson-kicker">Production Field Guide</div>' +
             '<h2 style="margin:0 0 4px;font-size:1.3rem;">Gas City Best Practices &amp; Anti-Patterns (DO vs DON\'T)</h2>' +
-            '<p style="margin:0;color:var(--text-2);font-size:0.89rem;">Battle-tested operational rules across pool dispatch, DAG dependencies, formulas, Dolt health, security, and WSL2 <code>agy-gc</code> setups.</p>' +
+            '<p style="margin:0;color:var(--text-2);font-size:0.89rem;">' + annotateFieldGuideHtml('Battle-tested operational rules across pool dispatch, DAG dependencies, formulas, Dolt health, security, and WSL2 <code>agy-gc</code> setups.') + '</p>' +
           '</div>' +
           '<span class="metric-pill" id="fg-count-label">Showing ' + ITEMS.length + ' of ' + ITEMS.length + ' practices</span>' +
         '</div>' +
@@ -471,7 +487,7 @@
         '</div>' +
         '<div class="pill-group" id="fg-categories" role="group" aria-label="Filter Field Guide Categories" style="margin-bottom:0;"></div>' +
       '</div>' +
-      '<div id="fg-cards"></div>';
+      '<div id="fg-cards">' + buildCardsHtml(initialList) + '</div>';
 
     const searchInput = document.getElementById('fg-search');
     if (searchInput) {

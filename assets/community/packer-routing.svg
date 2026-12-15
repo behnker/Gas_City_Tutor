@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 390" width="980" height="390">
+  <rect width="980" height="390" fill="#fbf7f3"/>
+  <text x="36" y="42" font-family="Inter, system-ui, sans-serif" font-size="20" font-weight="600" fill="#1f1d1c">duncan4123/packer + Core Gas City Commit a3e8122 (#3617 — Already in Our gc 1.5.1!)</text>
+  <text x="36" y="65" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#5e5752">How one shared worker pool safely serves multiple packs/workspaces via trigger-bead metadata binding</text>
+
+  <rect x="36" y="92" width="270" height="262" rx="6" fill="#f3ede6" stroke="#d8cfc6"/>
+  <text x="54" y="120" font-family="Inter, system-ui, sans-serif" font-size="14" font-weight="600" fill="#1f1d1c">1. Trigger Bead Metadata</text>
+  <text x="54" y="146" font-family="ui-monospace, monospace" font-size="12" fill="#722525">gc.pack = "tutor"</text>
+  <text x="54" y="168" font-family="ui-monospace, monospace" font-size="12" fill="#722525">gc.pack_root = "packs/tutor"</text>
+  <text x="54" y="190" font-family="ui-monospace, monospace" font-size="12" fill="#5e5752">gc.pack_workspace = "feat-ui"</text>
+  <line x1="54" y1="208" x2="288" y2="208" stroke="#d8cfc6"/>
+  <text x="54" y="232" font-family="Inter, system-ui, sans-serif" font-size="12.5" fill="#1f1d1c">packrouter creates child beads</text>
+  <text x="54" y="252" font-family="Inter, system-ui, sans-serif" font-size="12.5" fill="#1f1d1c">&amp; slings to shared pool:</text>
+  <text x="54" y="276" font-family="ui-monospace, monospace" font-size="11.5" fill="#3a6b4c">gc sling &lt;rig&gt;/packer.packsmith</text>
+  <text x="54" y="294" font-family="ui-monospace, monospace" font-size="11.5" fill="#3a6b4c">  &lt;bead&gt; --on mol-packer-work</text>
+  <text x="54" y="328" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#5e5752">Verified: gc lint packer → ok</text>
+
+  <text x="320" y="225" font-family="Inter, system-ui, sans-serif" font-size="20" fill="#6f6761">→</text>
+
+  <rect x="348" y="92" width="295" height="262" rx="6" fill="#e9f2ec" stroke="#3a6b4c" stroke-width="1.5"/>
+  <text x="366" y="120" font-family="Inter, system-ui, sans-serif" font-size="14" font-weight="600" fill="#274b34">2. Core gc Commit a3e8122 (#3617)</text>
+  <text x="366" y="144" font-family="Inter, system-ui, sans-serif" font-size="12.5" fill="#1f1d1c">Binds trigger bead to pool session bead:</text>
+  <text x="366" y="168" font-family="ui-monospace, monospace" font-size="11.5" fill="#274b34">• gc.trigger_bead_id</text>
+  <text x="366" y="188" font-family="ui-monospace, monospace" font-size="11.5" fill="#274b34">• gc.trigger_bead_store_ref</text>
+  <text x="366" y="208" font-family="ui-monospace, monospace" font-size="11.5" fill="#274b34">• GC_TRIGGER_BEAD_ID (pre_start)</text>
+  <line x1="366" y1="224" x2="625" y2="224" stroke="#b9d1c1"/>
+  <text x="366" y="248" font-family="Inter, system-ui, sans-serif" font-size="12.5" fill="#1f1d1c">Auto-derives per-pack work_dir:</text>
+  <text x="366" y="270" font-family="ui-monospace, monospace" font-size="11" fill="#1f1d1c">.gc/workspaces/&lt;rig&gt;/packs/&lt;pack&gt;</text>
+  <text x="366" y="298" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#274b34">✓ Rebinds cleanly when asleep worker</text>
+  <text x="366" y="316" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#274b34">  picks up a different pack's bead!</text>
+  <text x="366" y="336" font-family="Inter, system-ui, sans-serif" font-size="12" font-weight="600" fill="#274b34">✓ Verified compiled into our gc 1.5.1!</text>
+
+  <text x="656" y="225" font-family="Inter, system-ui, sans-serif" font-size="20" fill="#6f6761">→</text>
+
+  <rect x="684" y="92" width="260" height="262" rx="6" fill="#f3ede6" stroke="#d8cfc6"/>
+  <text x="702" y="120" font-family="Inter, system-ui, sans-serif" font-size="14" font-weight="600" fill="#1f1d1c">3. Three-Stage Safe Landing</text>
+  <text x="702" y="150" font-family="Inter, system-ui, sans-serif" font-size="12.5" font-weight="600" fill="#1f1d1c">Stage A: Sparse jj Workspace</text>
+  <text x="702" y="168" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#5e5752">Packsmith edits 1 pack in isolation</text>
+  <text x="702" y="202" font-family="Inter, system-ui, sans-serif" font-size="12.5" font-weight="600" fill="#1f1d1c">Stage B: default@ Live Test</text>
+  <text x="702" y="220" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#5e5752">Integrate &amp; test inside running city</text>
+  <text x="702" y="254" font-family="Inter, system-ui, sans-serif" font-size="12.5" font-weight="600" fill="#1f1d1c">Stage C: Release to main@origin</text>
+  <text x="702" y="272" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#5e5752">gc lint &lt;pack&gt; + push only after test</text>
+  <text x="702" y="316" font-family="Inter, system-ui, sans-serif" font-size="11.5" fill="#722525">Note: Requires Jujutsu VCS (jj) +</text>
+  <text x="702" y="332" font-family="Inter, system-ui, sans-serif" font-size="11.5" fill="#722525">sibling jjw pack (advanced authors).</text>
+</svg>

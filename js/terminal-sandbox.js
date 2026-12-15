@@ -1633,7 +1633,7 @@
           '-----------  -------  ------  --------------------------------------------------',
           'gastown      2.0.0    2       builtin:gastown',
           'bd           2.0.0    2       builtin:bd',
-          'tutor        2.4.0    2       https://github.com/behnker/Gas_City_Tutor',
+          'tutor        3.0.0    2       https://github.com/behnker/Gas_City_Tutor',
           'freerouter   2.0.0    2       https://github.com/behnker/gc-free-router'
         ].join('\n');
         return makeResult(cityState, true, 'out', out);
@@ -1821,13 +1821,13 @@
           cityState,
           true,
           'out',
-          'Gas_City_Tutor v2.4 Field Guide Topics (`gc tutor guide <topic>`):\n' +
-          '  • quickstart · roles · formulas · playbooks · do-dont · cli · dolt · freerouter · governance'
+          'Gas_City_Tutor v3.0 Field Guide Topics (`gc tutor guide <topic>`):\n' +
+          '  • quickstart · roles · formulas · playbooks · do-dont · cli · dolt · freerouter · governance · registry'
         );
       }
 
       if (tAct === 'serve') {
-        return makeResult(cityState, true, 'ok', '✓ Gas_City_Tutor v2.4 PackV2 web workbench ready at http://127.0.0.1:8080/#lesson=multi-repo-governance');
+        return makeResult(cityState, true, 'ok', '✓ Gas_City_Tutor v3.0 PackV2 web workbench ready at http://127.0.0.1:8080/#lesson=multi-repo-governance');
       }
 
       if (tAct === 'test') {

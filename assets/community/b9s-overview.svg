@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 390" width="980" height="390">
+  <rect width="980" height="390" fill="#fbf7f3"/>
+  <text x="36" y="42" font-family="Inter, system-ui, sans-serif" font-size="20" font-weight="600" fill="#1f1d1c">vanderheijden86/b9s (v1.3.0 · Clean MIT · Sigstore + SBOM): k9s-Style TUI + Mobile/Desktop Web UI</text>
+  <text x="36" y="65" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#5e5752">Installed &amp; verified live on Gas_City_Tutor proxied-server Dolt rig · Zero-install live sandbox at demo.b9s.osen.co</text>
+
+  <rect x="36" y="92" width="300" height="265" rx="6" fill="#f3ede6" stroke="#d8cfc6"/>
+  <text x="54" y="120" font-family="Inter, system-ui, sans-serif" font-size="14.5" font-weight="600" fill="#1f1d1c">1. Terminal UI (b9s)</text>
+  <text x="54" y="146" font-family="Inter, system-ui, sans-serif" font-size="12.5" fill="#1f1d1c">• Modelled on k9s (:epic, :project, /)</text>
+  <text x="54" y="168" font-family="Inter, system-ui, sans-serif" font-size="12.5" fill="#1f1d1c">• Tree view (Epics → Features → Tasks)</text>
+  <text x="54" y="190" font-family="Inter, system-ui, sans-serif" font-size="12.5" fill="#1f1d1c">• Epic swimlane Kanban board (b)</text>
+  <text x="54" y="212" font-family="Inter, system-ui, sans-serif" font-size="12.5" fill="#1f1d1c">• 500ms Dolt hash live auto-follow (F)</text>
+  <text x="54" y="234" font-family="Inter, system-ui, sans-serif" font-size="12.5" fill="#1f1d1c">• b9s ctl branch &lt;id&gt; follows active</text>
+  <text x="66" y="252" font-family="Inter, system-ui, sans-serif" font-size="12.5" fill="#1f1d1c">agent claim in tmux automatically</text>
+  <text x="54" y="282" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#3a6b4c">✓ Native Gas City proxied-server Dolt!</text>
+
+  <rect x="352" y="92" width="300" height="265" rx="6" fill="#e9f2ec" stroke="#3a6b4c" stroke-width="1.5"/>
+  <text x="370" y="120" font-family="Inter, system-ui, sans-serif" font-size="14.5" font-weight="600" fill="#274b34">2. Phone / Tablet / Browser (b9s web)</text>
+  <text x="370" y="146" font-family="Inter, system-ui, sans-serif" font-size="12.5" fill="#1f1d1c">• Loopback 127.0.0.1:7979 + 90-day</text>
+  <text x="382" y="164" font-family="Inter, system-ui, sans-serif" font-size="12.5" fill="#1f1d1c">pairing cookie &amp; QR code (Tailscale)</text>
+  <text x="370" y="190" font-family="Inter, system-ui, sans-serif" font-size="12.5" fill="#1f1d1c">• Touch gestures on phone: swipe right</text>
+  <text x="382" y="208" font-family="Inter, system-ui, sans-serif" font-size="12.5" fill="#1f1d1c">to claim/start, swipe left to close!</text>
+  <text x="370" y="234" font-family="Inter, system-ui, sans-serif" font-size="12.5" fill="#1f1d1c">• Zero-install browser playground:</text>
+  <text x="382" y="254" font-family="ui-monospace, monospace" font-size="12" font-weight="600" fill="#274b34">https://demo.b9s.osen.co</text>
+  <text x="370" y="284" font-family="Inter, system-ui, sans-serif" font-size="12" font-weight="600" fill="#274b34">★ Huge win for GCT non-tech learners!</text>
+
+  <rect x="668" y="92" width="276" height="265" rx="6" fill="#f3ede6" stroke="#d8cfc6"/>
+  <text x="686" y="120" font-family="Inter, system-ui, sans-serif" font-size="14.5" font-weight="600" fill="#1f1d1c">3. Supply-Chain &amp; Security</text>
+  <text x="686" y="146" font-family="Inter, system-ui, sans-serif" font-size="12.5" fill="#1f1d1c">• Clean MIT + Sigstore provenance</text>
+  <text x="698" y="164" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#5e5752">attestation &amp; SBOM on releases</text>
+  <text x="686" y="190" font-family="Inter, system-ui, sans-serif" font-size="12.5" fill="#1f1d1c">• Refuses non-loopback Dolt password</text>
+  <text x="698" y="208" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#5e5752">exfiltration from untrusted repos</text>
+  <text x="686" y="234" font-family="Inter, system-ui, sans-serif" font-size="12.5" fill="#1f1d1c">• Official Beads docs entry merged</text>
+  <text x="698" y="252" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#5e5752">by csells (#7301)</text>
+  <text x="686" y="284" font-family="Inter, system-ui, sans-serif" font-size="11.5" fill="#722525">Note: Linux/macOS/WSL2 (no native Win)</text>
+</svg>

@@ -4,7 +4,7 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$ROOT_DIR"
 
-echo "==> Gas_City_Tutor v2 Smoke Test"
+echo "==> Gas_City_Tutor v3.0 Smoke Test"
 
 REQUIRED_FILES=(
   "index.html"
@@ -32,7 +32,9 @@ REQUIRED_FILES=(
   "skills/rig-governance/SKILL.md"
   "css/styles.css"
   "js/utils.js"
+  "js/glossary.js"
   "js/curriculum.js"
+  "js/ecosystem.js"
   "js/playbooks.js"
   "js/field-guide.js"
   "js/simulators.js"
@@ -40,6 +42,8 @@ REQUIRED_FILES=(
   "js/case-studies.js"
   "js/reference-data.js"
   "js/app.js"
+  "assets/gas-city-characters.jpg"
+  "assets/gas-city-lexicon.jpg"
 )
 
 for f in "${REQUIRED_FILES[@]}"; do
@@ -200,7 +204,9 @@ HTTP_CHECK_FILES=(
   "llms.txt"
   "css/styles.css"
   "js/utils.js"
+  "js/glossary.js"
   "js/curriculum.js"
+  "js/ecosystem.js"
   "js/playbooks.js"
   "js/field-guide.js"
   "js/simulators.js"
@@ -208,16 +214,20 @@ HTTP_CHECK_FILES=(
   "js/case-studies.js"
   "js/reference-data.js"
   "js/app.js"
+  "assets/gas-city-characters.jpg"
+  "assets/gas-city-lexicon.jpg"
+  "assets/community/reef-diorama.svg"
+  "assets/community/gascity-registry-18-packs.svg"
 )
 
 for f in "${HTTP_CHECK_FILES[@]}"; do
-  CONTENT="$(curl -fsS "http://127.0.0.1:${PORT}/${f}")"
-  if [ -z "$CONTENT" ]; then
-    echo "FAIL: empty response for http://127.0.0.1:${PORT}/${f}" >&2
+  HTTP_CODE="$(curl -fsS -o /dev/null -w '%{http_code}' "http://127.0.0.1:${PORT}/${f}")"
+  if [ "$HTTP_CODE" != "200" ]; then
+    echo "FAIL: HTTP ${HTTP_CODE} for http://127.0.0.1:${PORT}/${f}" >&2
     exit 1
   fi
 done
-echo "PASS: Served index.html, /llms.txt, css/styles.css, and all 9 modular JS files over HTTP 200"
+echo "PASS: Served index.html, /llms.txt, css/styles.css, all 11 modular JS files, and visual assets over HTTP 200"
 
 node - "$ROOT_DIR" <<'NODE_EOF'
 const fs = require('fs');
@@ -229,14 +239,28 @@ const rootDir = process.argv[2];
 const html = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
 const css = fs.readFileSync(path.join(rootDir, 'css/styles.css'), 'utf8');
 const packToml = fs.readFileSync(path.join(rootDir, 'pack.toml'), 'utf8');
-assert(/version\s*=\s*"2\.4\.0"/.test(packToml), 'pack.toml must declare version = "2.4.0"');
-assert(html.includes('v2.4'), 'index.html header badge must reflect v2.4');
+const wranglerToml = fs.readFileSync(path.join(rootDir, 'wrangler.toml'), 'utf8');
+const workflowYml = fs.readFileSync(path.join(rootDir, '.github/workflows/ci-and-deploy.yml'), 'utf8');
 
-// 1. Zero external dependencies check
+assert(/version\s*=\s*"3\.0\.0"/.test(packToml), 'pack.toml must declare version = "3.0.0"');
+assert(html.includes('v3.0'), 'index.html header badge must reflect v3.0');
+
+// 1. Steampunk-Glassmorphic CSS tokens, Staging & External Script Security Check
 assert(!/<script[^>]+src=["']https?:\/\//i.test(html), 'index.html must not load external scripts');
-assert(!/<link[^>]+href=["']https?:\/\//i.test(html), 'index.html must not load external stylesheets');
-assert(!/@import\s+url\(["']?https?:\/\//i.test(css), 'styles.css must not import external fonts/CSS');
-console.log('PASS: Zero external CDN/script/stylesheet dependencies');
+const extLinks = html.match(/<link[^>]+href=["']https?:\/\/[^"']+["'][^>]*>/gi) || [];
+extLinks.forEach(l => {
+  assert(
+    /https:\/\/fonts\.(googleapis|gstatic)\.com/i.test(l),
+    `Unexpected external <link> in index.html (only Google Fonts allowed): ${l}`
+  );
+});
+assert(!/@import\s+url\(["']?https?:\/\//i.test(css), 'styles.css must not @import external CSS');
+['--gc-navy-900', '--gc-navy-880', '--gc-navy-820', '--gc-gold-300', '--gc-gold-400', '--gc-gold-600', '--gc-gradient-gold', '--gc-product-beads', '.glass-panel', '[data-theme="light"]', 'backdrop-filter: blur(14px)'].forEach(tok => {
+  assert(css.includes(tok), `css/styles.css missing required Steampunk-Glassmorphic token/selector: ${tok}`);
+});
+assert(/cp -r index\.html llms\.txt _headers css js assets \.cloudflare-dist\//.test(wranglerToml), 'wrangler.toml must stage assets into .cloudflare-dist/');
+assert(/cp -r index\.html llms\.txt _headers css js assets _site\//.test(workflowYml), 'ci-and-deploy.yml must stage assets into _site/');
+console.log('PASS: Steampunk-Glassmorphic CSS tokens, Daylight Paper theme, Google Fonts triad, and Cloudflare/Pages asset staging verified');
 
 // 2. Discover local script load order from index.html
 const scriptPaths = [];
@@ -404,9 +428,10 @@ function bootApp(storage) {
     addEventListener() {},
     execCommand() { return true; }
   };
+  document.documentElement = makeElement('html', 'html', document);
   document.body = makeElement('body', 'body', document);
 
-  const tabNames = ['lessons', 'playbooks', 'case-studies', 'simulators', 'terminal', 'field-guide', 'cli', 'quiz', 'labs'];
+  const tabNames = ['lessons', 'ecosystem', 'playbooks', 'case-studies', 'simulators', 'terminal', 'field-guide', 'cli', 'quiz', 'labs'];
   const navTabs = tabNames.map(t => {
     const el = makeElement('', 'button', document);
     el.setAttribute('data-tab', t);
@@ -419,18 +444,22 @@ function bootApp(storage) {
   });
 
   [
+    'mode-beginner-btn', 'mode-operator-btn', 'unlock-operator-tabs-btn',
+    'theme-toggle-btn', 'open-glossary-btn', 'close-glossary-btn',
+    'jargon-popover', 'glossary-modal', 'glossary-search', 'glossary-categories', 'glossary-grid', 'glossary-count',
+    'visual-lightbox-modal', 'lightbox-img', 'lightbox-caption', 'close-lightbox-btn',
     'pill-lessons', 'pill-missions', 'pill-quiz', 'pill-labs',
-    'badge-lessons', 'badge-playbooks', 'badge-case-studies', 'badge-simulators', 'badge-terminal',
+    'badge-lessons', 'badge-ecosystem', 'badge-playbooks', 'badge-case-studies', 'badge-simulators', 'badge-terminal',
     'badge-field-guide', 'badge-cli', 'badge-quiz', 'badge-labs',
     'overall-pct', 'overall-fill', 'overall-detail',
-    'track-strip', 'lesson-sidebar', 'lesson-content',
-    'playbooks-root', 'case-studies-root', 'simulators-root', 'terminal-root', 'field-guide-root',
+    'brass-conveyor-mount', 'track-strip', 'lesson-sidebar', 'lesson-content',
+    'ecosystem-root', 'playbooks-root', 'case-studies-root', 'simulators-root', 'terminal-root', 'field-guide-root',
     'builder-template', 'builder-rig', 'builder-agent', 'builder-formula', 'builder-task',
     'builder-output', 'builder-copy-btn',
     'cli-search', 'cli-count-label', 'cli-categories', 'cli-grid',
     'quiz-score-pill', 'quiz-retake-btn', 'quiz-dots', 'quiz-body', 'quiz-summary',
-    'labs-container', 'reset-progress-btn', 'toast',
-    'hero-start-zero', 'hero-open-wizard', 'hero-open-terminal', 'hero-open-simulators'
+    'labs-container', 'reset-progress-btn', 'share-link-btn', 'toast',
+    'hero-start-zero', 'hero-open-ecosystem', 'hero-open-wizard', 'hero-open-cases', 'hero-open-terminal', 'hero-open-simulators'
   ].forEach(id => document.getElementById(id));
 
   byId['builder-template'].value = 'sling-formula';
@@ -694,9 +723,121 @@ assert.strictEqual(reloaded.api.getState().activeTab, 'cli', '#cli=converge hash
 reloaded.api.applyHashRoute('#quiz=5');
 assert.strictEqual(reloaded.api.getState().activeTab, 'quiz', '#quiz=5 hash must switch to quiz tab');
 assert.strictEqual(reloaded.api.getState().quizCurrent, 4, '#quiz=5 hash must jump to 0-based index 4');
-console.log('PASS: Shareable #hash URL deep-linking (#case-studies, #lesson=beads, #cli=converge, #quiz=5) verified');
 
-console.log('ALL GAS_CITY_TUTOR V2 SMOKE TESTS PASSED');
+reloaded.api.applyHashRoute('#ecosystem');
+assert.strictEqual(reloaded.api.getState().activeTab, 'ecosystem', '#ecosystem hash must switch to ecosystem tab');
+assert.strictEqual(reloaded.api.buildCurrentHash(), '#ecosystem', 'buildCurrentHash() should reflect #ecosystem');
+
+reloaded.api.applyHashRoute('#tab=cli');
+assert.strictEqual(reloaded.api.getState().activeTab, 'cli', '#tab=cli hash must switch to cli tab');
+
+reloaded.api.applyHashRoute('#tab=ecosystem');
+assert.strictEqual(reloaded.api.getState().activeTab, 'ecosystem', '#tab=ecosystem hash must switch to ecosystem tab');
+console.log('PASS: Shareable #hash URL deep-linking (#case-studies, #ecosystem, #tab=cli, #tab=ecosystem, #lesson=beads, #cli=converge, #quiz=5) verified');
+
+// 10. Verify v3.0 Beginner/Operator Mode, Daylight Paper Theme, 36+ Jargon Glossary, Visuals & Ecosystem, Brass Conveyor & Micro-Practices
+const freshV3 = bootApp(createMockStorage());
+assert.strictEqual(freshV3.api.getState().experienceMode, 'beginner', 'Brand-new users must default to experienceMode="beginner"');
+assert.strictEqual(freshV3.api.getState().activeTrackId, 'foundations', 'Brand-new Beginner Mode must default activeTrackId to "foundations"');
+assert(freshV3.document.body.classList.contains('mode-beginner'), 'document.body must carry mode-beginner class on initial load');
+assert(freshV3.byId['track-strip'].innerHTML.includes('data-track-jump="all"'), '#track-strip must expose the "All 14 Lessons" track filter chip');
+
+freshV3.byId['mode-operator-btn'].click();
+assert.strictEqual(freshV3.api.getState().experienceMode, 'operator', 'Clicking #mode-operator-btn must switch to operator mode');
+assert(freshV3.document.body.classList.contains('mode-operator'), 'document.body must carry mode-operator class in Operator Mode');
+
+freshV3.byId['theme-toggle-btn'].click();
+assert.strictEqual(freshV3.api.getTheme(), 'light', 'Clicking #theme-toggle-btn must toggle Daylight Paper light theme');
+assert.strictEqual(freshV3.document.documentElement.getAttribute('data-theme'), 'light', 'html[data-theme="light"] must be set');
+
+// Verify Glossary (36+ required terms + inline jargon tooltips + code-block purity)
+assert(freshV3.api.GLOSSARY && Array.isArray(freshV3.api.GLOSSARY.TERMS), 'GLOSSARY.TERMS must be exposed');
+assert(freshV3.api.GLOSSARY.TERMS.length >= 36, `Expected >= 36 glossary terms, got ${freshV3.api.GLOSSARY.TERMS.length}`);
+[
+  'Mayor', 'Polecat', 'Witness', 'Refinery', 'Deacon', 'Dog',
+  'Rig', 'Bead', 'Wisp', 'Sling', 'Convoy', 'Formula', 'Molecule', 'Hook',
+  'Dolt', 'Worktree', 'PackV2', 'Registry', 'WSL', 'Ubuntu', 'tmux',
+  'FreeRouter', 'Waterfall', 'Neurons', 'TPM', 'Zero-Train', 'Critical τ=0',
+  'The Reef', 'Cairn', 'Wasteland', 'Human Gate', 'Build Factory',
+  'AST', 'MCP', 'OIDC', 'Prompt Injection'
+].forEach(term => {
+  const entry = freshV3.api.GLOSSARY.lookupTerm(term);
+  assert(entry && entry.plain && entry.analogy, `Missing required glossary term or plain/analogy fields: ${term}`);
+});
+
+const annotatedSample = freshV3.api.GLOSSARY.annotateProseHtml('<p>The Mayor dispatches a Polecat with <code>gc sling Polecat Bead</code>.</p>');
+assert(annotatedSample.includes('class="jargon-term" data-jargon="Mayor"'), 'Prose outside <code> must wrap Mayor as .jargon-term');
+assert(annotatedSample.includes('<code>gc sling Polecat Bead</code>'), '<code> blocks must remain 100% untouched by jargon wrapping');
+['lesson-content', 'ecosystem-root', 'case-studies-root', 'field-guide-root'].forEach(cid => {
+  assert(freshV3.byId[cid].innerHTML.includes('class="jargon-term"'), `#${cid} must render inline clickable .jargon-term tooltips`);
+});
+freshV3.api.GLOSSARY.openPopoverForTerm('Bead');
+assert(freshV3.byId['jargon-popover'].innerHTML.includes('What it is:') && freshV3.byId['jargon-popover'].innerHTML.includes('Everyday analogy:'), '#jargon-popover must render plain-English definition and analogy');
+
+// Verify Brass Conveyor, OS Setup Picker & 14 Inline 30-Second Micro-Practices
+['1. You', '2. The Mayor', '3. Polecat Helper', '4. Refinery Gate', '5. Dog Sweeps Wisps'].forEach(stageLabel => {
+  assert(freshV3.byId['brass-conveyor-mount'].innerHTML.includes(stageLabel), `Brass Conveyor strip missing stage: ${stageLabel}`);
+});
+assert.strictEqual(Object.keys(freshV3.api.MICRO_PRACTICES || {}).length, 14, 'All 14 lessons must define a 30-second Inline Micro-Practice');
+assert(freshV3.byId['lesson-content'].innerHTML.includes('id="lesson-micro-practice"'), 'Every rendered lesson must include #lesson-micro-practice');
+const qsLesson = freshV3.api.LESSONS.find(l => l.id === 'quickstart');
+const qsMount = freshV3.document.createElement('div');
+freshV3.GCT.CURRICULUM.renderLessonWidget(qsMount, qsLesson, freshV3.api.appApi);
+assert(qsMount.innerHTML.includes('Windows 10/11 (Ubuntu WSL2)') && qsMount.innerHTML.includes('Mac (Homebrew)') && qsMount.innerHTML.includes('$0 Browser Tour'), 'Track 1 quickstart widget must render Windows/Ubuntu, Mac, and $0 Browser Tour OS picker');
+
+// Verify Visuals & Ecosystem Showcase (4 categories + 18 Official Registry Packs + license hygiene)
+assert(freshV3.api.ECOSYSTEM && Array.isArray(freshV3.api.ECOSYSTEM.RESOURCES) && Array.isArray(freshV3.api.ECOSYSTEM.REGISTRY_PACKS), 'ECOSYSTEM must expose RESOURCES and REGISTRY_PACKS');
+assert.strictEqual(freshV3.api.ECOSYSTEM.REGISTRY_PACKS.length, 18, `Expected all 18 official registry.gascity.com packs, got ${freshV3.api.ECOSYSTEM.REGISTRY_PACKS.length}`);
+['https://demo.b9s.osen.co/', 'https://jsgerman-oss.github.io/blackrim-personas/', 'https://registry.gascity.com/', 'gc pack registry search', 'gc pack registry publish'].forEach(tok => {
+  assert(freshV3.byId['ecosystem-root'].innerHTML.includes(tok), `#ecosystem-root missing expected ecosystem highlight: ${tok}`);
+});
+
+// Verify every assets/... image referenced in index.html & js/*.js exists on disk and is non-empty, and zero beadstui / beads-turbo files exist in assets/
+const assetCheckSources = ['index.html', ...fs.readdirSync(path.join(rootDir, 'js')).filter(f => f.endsWith('.js')).map(f => path.join('js', f))];
+const referencedAssets = new Set();
+const assetRe = /\bassets\/[A-Za-z0-9_./-]+\.(?:jpg|jpeg|png|svg|webp|gif)\b/g;
+for (const rel of assetCheckSources) {
+  const txt = fs.readFileSync(path.join(rootDir, rel), 'utf8');
+  let am;
+  while ((am = assetRe.exec(txt)) !== null) {
+    referencedAssets.add(am[0]);
+  }
+}
+assert(referencedAssets.size >= 17, `Expected >= 17 referenced visual assets across HTML/JS, found ${referencedAssets.size}`);
+for (const assetRel of referencedAssets) {
+  const fullAssetPath = path.join(rootDir, assetRel);
+  assert(fs.existsSync(fullAssetPath), `Referenced asset missing on disk: ${assetRel}`);
+  const st = fs.statSync(fullAssetPath);
+  assert(st.isFile() && st.size > 0, `Referenced asset is empty: ${assetRel}`);
+}
+function walkAssets(dir) {
+  for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
+    const p = path.join(dir, ent.name);
+    assert(!/beadstui|beads-turbo/i.test(ent.name), `License hygiene violation: non-MIT asset found under assets/: ${p}`);
+    if (ent.isDirectory()) walkAssets(p);
+  }
+}
+walkAssets(path.join(rootDir, 'assets'));
+
+// Verify external https:// URL syntax across HTML, JS, README.md, llms.txt & pack.toml
+const urlScanFiles = ['index.html', 'README.md', 'llms.txt', 'pack.toml', ...fs.readdirSync(path.join(rootDir, 'js')).filter(f => f.endsWith('.js')).map(f => path.join('js', f))];
+const urlRe = /https:\/\/[A-Za-z0-9._~:/?#[\]@!$&'()*+,;=%-]+/g;
+let checkedUrlCount = 0;
+for (const rel of urlScanFiles) {
+  const txt = fs.readFileSync(path.join(rootDir, rel), 'utf8');
+  const matches = txt.match(urlRe) || [];
+  for (const rawUrl of matches) {
+    const cleanUrl = rawUrl.replace(/[.,;:)'>"\]]+$/, '');
+    if (cleanUrl.includes('<') || cleanUrl.includes('${') || cleanUrl.includes('...')) continue;
+    const parsed = new URL(cleanUrl);
+    assert(parsed.protocol === 'https:' && parsed.hostname.includes('.'), `Malformed URL in ${rel}: ${cleanUrl}`);
+    checkedUrlCount += 1;
+  }
+}
+assert(checkedUrlCount >= 30, `Expected >= 30 validated external URLs, checked ${checkedUrlCount}`);
+console.log(`PASS: v3.0 Beginner/Operator Mode, Daylight Paper theme, ${freshV3.api.GLOSSARY.TERMS.length}-term Glossary, 14 Micro-Practices, ${referencedAssets.size} verified disk assets, 18 Registry packs, and ${checkedUrlCount} validated URLs`);
+
+console.log('ALL GAS_CITY_TUTOR V3.0 SMOKE TESTS PASSED');
 NODE_EOF
 
 # 10. Guard against stale/placeholder 404 GitHub or pages.dev links across the Tutor

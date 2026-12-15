@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 420" width="980" height="420">
+  <rect width="980" height="420" fill="#fbf7f3"/>
+  <text x="36" y="42" font-family="Inter, system-ui, sans-serif" font-size="21" font-weight="600" fill="#1f1d1c">blackrim-personas: Dynamic Principal-Engineer Role Equip &amp; Warm Cache Lifecycle</text>
+  <text x="36" y="65" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#5e5752">Part 3 of the Blackrim Dispatch Triad (Tier: model-advisor · Provider: provider-forge · Role: blackrim-personas)</text>
+
+  <!-- Lifecycle Pipeline -->
+  <g transform="translate(36, 90)" font-family="Inter, system-ui, sans-serif">
+    <rect x="0" y="0" width="135" height="62" rx="5" fill="#f3ede6" stroke="#d8cfc6"/>
+    <text x="67" y="26" text-anchor="middle" font-size="13" font-weight="600" fill="#1f1d1c">1. Equip</text>
+    <text x="67" y="45" text-anchor="middle" font-size="11" fill="#5e5752">Match bead text</text>
+
+    <text x="146" y="36" font-size="16" fill="#6f6761">→</text>
+
+    <rect x="160" y="0" width="145" height="62" rx="5" fill="#f3ede6" stroke="#d8cfc6"/>
+    <text x="232" y="26" text-anchor="middle" font-size="13" font-weight="600" fill="#1f1d1c">2. Materialize</text>
+    <text x="232" y="45" text-anchor="middle" font-size="11" fill="#5e5752">Load playbook + bar</text>
+
+    <text x="316" y="36" font-size="16" fill="#6f6761">→</text>
+
+    <rect x="330" y="0" width="135" height="62" rx="5" fill="#e9f2ec" stroke="#3a6b4c" stroke-width="1.5"/>
+    <text x="397" y="26" text-anchor="middle" font-size="13" font-weight="600" fill="#274b34">3. Execute</text>
+    <text x="397" y="45" text-anchor="middle" font-size="11" fill="#3a6b4c">Polecat wears role</text>
+
+    <text x="476" y="36" font-size="16" fill="#6f6761">→</text>
+
+    <rect x="490" y="0" width="145" height="62" rx="5" fill="#f3ede6" stroke="#d8cfc6"/>
+    <text x="562" y="26" text-anchor="middle" font-size="13" font-weight="600" fill="#1f1d1c">4. Dematerialize</text>
+    <text x="562" y="45" text-anchor="middle" font-size="11" fill="#5e5752">Release on close</text>
+
+    <text x="646" y="36" font-size="16" fill="#6f6761">→</text>
+
+    <rect x="660" y="0" width="125" height="62" rx="5" fill="#f7efe2" stroke="#b57c2c"/>
+    <text x="722" y="26" text-anchor="middle" font-size="13" font-weight="600" fill="#6b4714">5. Warm TTL</text>
+    <text x="722" y="45" text-anchor="middle" font-size="11" fill="#6b4714">30m idle / 2h cap</text>
+
+    <text x="794" y="36" font-size="16" fill="#6f6761">→</text>
+
+    <rect x="808" y="0" width="98" height="62" rx="5" fill="#f3ede6" stroke="#d8cfc6"/>
+    <text x="857" y="26" text-anchor="middle" font-size="13" font-weight="600" fill="#5e5752">6. Age Out</text>
+    <text x="857" y="45" text-anchor="middle" font-size="11" fill="#6f6761">Evict cleanly</text>
+  </g>
+
+  <!-- Left: 10 Principal Roster -->
+  <rect x="36" y="176" width="440" height="214" rx="6" fill="#f3ede6" stroke="#d8cfc6"/>
+  <text x="54" y="202" font-family="Inter, system-ui, sans-serif" font-size="14" font-weight="600" fill="#1f1d1c">10 Principal-Engineer Personas (registry ok: 10/10)</text>
+  <g font-family="ui-monospace, monospace" font-size="12" fill="#1f1d1c">
+    <text x="54" y="228">• principal-backend-engineer*</text>
+    <text x="54" y="250">• principal-frontend-engineer</text>
+    <text x="54" y="272">• principal-systems-engineer</text>
+    <text x="54" y="294">• principal-security-engineer</text>
+    <text x="54" y="316">• principal-data-engineer</text>
+    <text x="275" y="228">• principal-platform-engineer</text>
+    <text x="275" y="250">• principal-api-designer</text>
+    <text x="275" y="272">• principal-test-engineer</text>
+    <text x="275" y="294">• principal-refactoring-eng.</text>
+    <text x="275" y="316">• principal-docs-engineer</text>
+  </g>
+  <text x="54" y="352" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#5e5752">Each persona defines: mindset, playbook, trigger keywords, verification bar.</text>
+  <text x="54" y="372" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#5e5752">Pure Python stdlib · MIT License · Live showcase site on GitHub Pages.</text>
+
+  <!-- Right: Live Match Tests Run on Our Host -->
+  <rect x="500" y="176" width="444" height="214" rx="6" fill="#fbf7f3" stroke="#d8cfc6"/>
+  <text x="518" y="202" font-family="Inter, system-ui, sans-serif" font-size="14" font-weight="600" fill="#1f1d1c">Live Host Test: ./bin/personas match</text>
+  <text x="518" y="230" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#5e5752">1. "Threat modeling &amp; secret storage audit for Cloudflare tokens"</text>
+  <text x="530" y="250" font-family="ui-monospace, monospace" font-size="12.5" font-weight="600" fill="#3a6b4c">→ principal-security-engineer (score 4.25)</text>
+  <text x="518" y="280" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#5e5752">2. "Redesign tutor UI with warm paper typography &amp; tooltips"</text>
+  <text x="530" y="300" font-family="ui-monospace, monospace" font-size="12.5" font-weight="600" fill="#3a6b4c">→ principal-frontend-engineer (score 1.00)</text>
+  <text x="518" y="330" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#5e5752">3. "Zero-budget LLM quota router with Dolt SQL persistence"</text>
+  <text x="530" y="350" font-family="ui-monospace, monospace" font-size="12.5" font-weight="600" fill="#3a6b4c">→ principal-backend-engineer  (score 1.00)</text>
+</svg>

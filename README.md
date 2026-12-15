@@ -1,17 +1,27 @@
-# Gas_City_Tutor (v2.4 — Multi-Repo Auto-Governance & 11-Provider `gc-free-router` Edition)
+# Gas_City_Tutor (v3.0 — Steampunk-Glassmorphic Beginner & Operator Edition + 18-Pack Registry Showcase)
 
 - **Live Web App:** <https://gas-city-tutor.ralph-behnke91.workers.dev>
 - **Live AI `/llms.txt`:** <https://gas-city-tutor.ralph-behnke91.workers.dev/llms.txt>
-- **GitHub Repository & Gas City Pack:** <https://github.com/behnker/Gas_City_Tutor>
+- **GitHub Repository & Gas City Pack (`v3.0.0`):** <https://github.com/behnker/Gas_City_Tutor>
 - **Companion `$0` Token Router Pack:** <https://github.com/behnker/gc-free-router> (`gc import add https://github.com/behnker/gc-free-router --name freerouter`)
 
-An interactive, zero-dependency web tutor, playbook generator, visual mental-model simulator, simulated `gc` terminal sandbox, and **importable Gas City PackV2 (`gc tutor`)** for mastering **Gas City (`gc`)** + **Antigravity (`agy`)** multi-agent orchestration.
+An interactive Steampunk-Glassmorphic web tutor (with **Daylight Paper** theme toggle, **Beginner Mode vs. Operator Mode** progressive disclosure, **40 clickable Plain-English Jargon Tooltips + Searchable A–Z Glossary**, **Visuals & Ecosystem Showcase** covering 27 evaluated community tools + all 18 Official `registry.gascity.com` packs, visual mental-model simulators, simulated `gc` terminal sandbox) and **importable Gas City PackV2 (`gc tutor`)** for mastering **Gas City (`gc`)** + **Antigravity (`agy`)** multi-agent orchestration.
 
-Built specifically to take learners who **know nothing about Gas City** all the way to confidently orchestrating multi-agent builds for **full applications, new features, deep research, and recurring/event-driven task automation** — accessible as a hosted web app, an AI-readable `/llms.txt` reference, or an offline CLI pack inside any Gas City workspace.
+Built specifically to welcome complete newcomers **without overwhelming jargon** while unlocking the full 10-workbench operator cockpit on demand — accessible as a hosted web app, an AI-readable `/llms.txt` reference, or an offline CLI pack inside any Gas City workspace.
 
 ---
 
-## What's Inside (9 Interactive Workbenches)
+## What's New in v3.0.0 (10 Interactive Workbenches)
+
+- **Authentic Gas City Steampunk-Glassmorphic + Focused Burnished-Gold Design System (`--gc-*` tokens):** Deep midnight navy blueprint canvas (`#050912`), frosted `.glass-panel` surfaces (`blur(14px)`), restrained burnished brass-gold focal accents (`#d7b35d`), `Space Grotesk` / `Saira` / `IBM Plex Mono` typography, and 1-click **Steampunk Glass / Daylight Paper** theme toggle (`gascity:theme`).
+- **Beginner Mode vs. Operator Mode Progressive Disclosure:** Newcomers start in a calm 5-chapter **Beginner Mode** focused on **Track 1: Foundations** (with an `"All 14 Lessons"` chip right beside it), while 1 click on **Operator Mode** unlocks all 10 tabs, header telemetry pills, 88 CLI cards, Mastery Quiz, and 18 Hands-On Lab steps.
+- **40 Clickable Plain-English Jargon Tooltips & Searchable Glossary (`js/glossary.js`):** Click any gold-underlined word across lessons, ecosystem cards, case studies, or the field guide to open a frosted gold-trimmed popover with *What it is*, *Everyday analogy*, and *CLI example* — or open the header **Plain-English Glossary** anytime.
+- **Brass-Conveyor Visual Strip, Character Cast, OS Setup Picker & 30-Second Micro-Practices:** Interactive 5-station conveyor (`You → Mayor → Polecat → Refinery → Dog`), expandable **Cast of Roles & Glassmorphic Lexicon** artwork, **Windows 10/11 (Ubuntu WSL2) vs. Mac vs. `$0` Browser Tour** setup picker, and an interactive **30-Second Inline Micro-Practice** at the bottom of every lesson.
+- **New Workbench — Visuals & Ecosystem (`js/ecosystem.js` · `#ecosystem`):** Filterable visual showcase of all **27 evaluated resources** (`gc dashboard` & `/reef`, `beads-desk`, `b9s` + live `demo.b9s.osen.co` playground, `gc-free-router` v2.1, `telegram-pack`, `mardi-gras`, `beadstui`, `beads-turbo.el`, `t3bridge`, `ast-lens`, `model-advisor`, `provider-forge`, `blackrim-personas`, `cairn-pack` Obsidian memory, `gc-mattermost-pack`, `gc-debug`, `Sengi.run` private-CI footnote, `packer`/`a3e8122`, `wasteland`) **plus all 18 Official `registry.gascity.com` Packs** (`bmad`, `gstack`, `compound-engineering`, `superpowers`, `oversight-rig`, `pr-pipeline`, `runtime-cloudflare`, etc.)!
+
+---
+
+## Inside All 10 Interactive Workbenches
 
 1. **Progressive Learning Path (4 Tracks · 14 Interactive Lessons)**
    - **Track 1 — Foundations (Start from Zero):**
@@ -113,9 +123,9 @@ Once imported, users and agents immediately get **PackV2 Auto-Governance + Tutor
 ## Shareable Deep-Links & `/llms.txt`
 
 - **Direct URL `#hash` Deep-Links** (or click **Share Link** in the top bar):
-  - `#lesson=welcome`, `#lesson=beads`, `#track=applied`
-  - `#playbooks`, `#case-studies`, `#simulators`, `#terminal`, `#field-guide`
-  - `#cli=converge`, `#quiz=5`, `#labs`
+  - `#lesson=welcome`, `#lesson=beads`, `#track=applied`, `#track=all`
+  - `#ecosystem` (or `#tab=ecosystem`), `#playbooks`, `#case-studies`, `#simulators`, `#terminal`, `#field-guide`
+  - `#cli=registry` (or `#tab=cli`), `#quiz=5`, `#labs`
 - **AI & Agent Reference (`/llms.txt`)**: Served at `/llms.txt` so Mayors, Polecats, and external LLM assistants can fetch the complete Gas City operational contract in one HTTP request.
 
 ---
@@ -155,13 +165,14 @@ bash smoke-test.sh
 
 ```text
 Gas_City_Tutor/
-├── index.html               # App shell, 9-workbench navigation, Share Link & script loader
-├── llms.txt                 # AI/agent plain-text Zero-to-Mastery Gas City reference
-├── pack.toml                # Gas City PackV2 manifest (exposes `gc tutor` + skill)
-├── wrangler.toml            # Cloudflare Pages zero-build deployment config
-├── _headers                 # Cloudflare Pages security & /llms.txt CORS headers
+├── index.html               # App shell, Beginner/Operator switch, 10-tab nav, Glossary & Lightbox modals
+├── llms.txt                 # AI/agent plain-text Zero-to-Mastery Gas City v3.0 reference
+├── pack.toml                # Gas City PackV2 manifest v3.0.0 (exposes `gc tutor` + skills)
+├── wrangler.toml            # Cloudflare Workers Static Assets staging config (includes `assets/`)
+├── _headers                 # Cloudflare security & /llms.txt CORS headers
+├── assets/                  # Clean MIT / first-party character, lexicon & community visual previews
 ├── .github/workflows/
-│   └── ci-and-deploy.yml    # GitHub Actions smoke-test gate + GitHub/Cloudflare Pages deploy
+│   └── ci-and-deploy.yml    # GitHub Actions smoke-test gate + GitHub/Cloudflare deploy (stages `assets/`)
 ├── commands/
 │   ├── serve/               # `gc tutor serve` (local HTTP server + deep-link launcher)
 │   ├── guide/               # `gc tutor guide` (terminal topic lookup over llms.txt)
@@ -177,17 +188,19 @@ Gas_City_Tutor/
 │   ├── best-practices/      # `tutor.best-practices` operational skill
 │   └── rig-governance/      # `tutor.rig-governance` multi-repo Mayor & governance skill
 ├── css/
-│   └── styles.css           # Dark Gas City design system (Carbon / Neon / Hydrogen palette)
+│   └── styles.css           # Official Gas City Steampunk-Glassmorphic (`--gc-*`) + Daylight Paper CSS
 ├── js/
 │   ├── utils.js             # Escaping, inline-code formatting, toast & delegated clipboard helper
-│   ├── curriculum.js        # 4 progressive tracks, 14 Zero-to-Mastery lessons & 14 widgets
+│   ├── glossary.js          # 40 Plain-English Jargon Tooltips, HTML/DOM prose annotator & A–Z modal
+│   ├── curriculum.js        # 4 progressive tracks, 14 lessons, OS Setup Picker & 14 30s Micro-Practices
+│   ├── ecosystem.js         # Visuals & Ecosystem showcase (27 evaluated tools + 18 Registry packs)
 │   ├── playbooks.js         # Interactive 6-mission "What do you want to accomplish?" Playbook Wizard
 │   ├── case-studies.js      # 7 real-world Gas City Case Studies, Results Metrics & Showcases
 │   ├── field-guide.js       # 22 DO vs. DON'T Best Practices & Anti-Patterns cards
 │   ├── simulators.js        # 5 Visual Simulators (Lifecycle, DAG, Recommender, Build-to-Cleanup & 11-Vendor Waterfall)
 │   ├── terminal-sandbox.js  # Stateful virtual Gas City + tutor/freerouter CLI parser, terminal UI & 5 missions
-│   ├── reference-data.js    # 86 gc/tutor/freerouter CLI cards, 11 workflow templates, 12 quiz Qs & 6 live labs
-│   └── app.js               # Main state controller, #hash deep-linking & localStorage v2
-├── smoke-test.sh            # HTTP + PackV2 + Node.js VM runtime verification suite
+│   ├── reference-data.js    # 88 gc/registry/tutor/freerouter CLI cards, 11 workflow templates, 12 quiz Qs & 6 labs
+│   └── app.js               # Main controller, Beginner/Operator mode, Brass-Conveyor, theme & #hash routing
+├── smoke-test.sh            # HTTP + PackV2 + asset integrity + Node.js VM v3.0 verification suite
 └── README.md                # Hosting, PackV2 (`gc tutor`), architecture & local run guide
 ```

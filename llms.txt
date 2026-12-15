@@ -1,8 +1,8 @@
-# Gas_City_Tutor — Gas City (gc) & Antigravity (agy) Zero-to-Mastery Reference
+# Gas_City_Tutor (v3.0.0) — Gas City (gc) & Antigravity (agy) Zero-to-Mastery Reference
 
-> Gas_City_Tutor is a zero-dependency interactive web tutor, playbook generator, visual mental-model simulator, simulated `gc` terminal sandbox, and Gas City PackV2 knowledge pack for mastering **Gas City (`gc`)** + **Antigravity (`agy`)** multi-agent software orchestration — from first `gc init` to orchestrating full applications, safe features, zero-branch deep research, and recurring/event-driven automation.
+> Gas_City_Tutor v3.0.0 is an interactive Steampunk-Glassmorphic web tutor (with Daylight Paper theme, Beginner/Operator progressive disclosure, 40 clickable Plain-English Jargon Tooltips, and a 27-Resource + 18-Official-Registry-Pack Visuals & Ecosystem showcase), playbook generator, visual mental-model simulator, simulated `gc` terminal sandbox, and Gas City PackV2 knowledge pack for mastering **Gas City (`gc`)** + **Antigravity (`agy`)** multi-agent software orchestration.
 
-This file follows the `/llms.txt` convention so both web AI agents fetching `/llms.txt` and operators running `gc tutor guide <topic>` receive authoritative, copy-ready `gc` instructions aligned with the `Gas_City_Tutor` curriculum (`js/curriculum.js`, `js/playbooks.js`, `js/field-guide.js`, `js/reference-data.js`).
+This file follows the `/llms.txt` convention so both web AI agents fetching `/llms.txt` and operators running `gc tutor guide <topic>` receive authoritative, copy-ready `gc` instructions aligned with the `Gas_City_Tutor` v3.0 curriculum (`js/curriculum.js`, `js/glossary.js`, `js/ecosystem.js`, `js/playbooks.js`, `js/field-guide.js`, `js/reference-data.js`).
 
 ## Quickstart: First 15 Minutes
 
@@ -405,12 +405,34 @@ When scaling one Gas City across **5–15 GitHub repositories** under `~/project
    gc tutor auto-park --apply  # Suspends idle non-HQ rigs (0 in_progress & 0 ready beads -> 0 patrol burn)
    ```
 
+## Official Pack Registry (registry.gascity.com — 18 Packs) & Community Visualizers
+
+Gas City's official Pack Registry (`https://registry.gascity.com/`) and verified community ecosystem give both non-technical beginners and terminal operators rich visual surfaces, token savers, and 1-command Build Factories:
+
+- **Browser & Mobile Visualizers:**
+  - **Built-in `gc dashboard` & `/reef` (`http://127.0.0.1:8372/` and `/reef`):** Warm-paper Reading Room + 2D living aquarium where Rigs are reefs, active sessions swim as fish (floating to the top waterline when needing a Human Gate), and Beads drift as priority-sized morsels.
+  - **`beads-desk` (`npm install -g @seungyeop-lee/beads-desk && bd-desk start --open`):** Browser Human-Gate (`Needs human`) inbox, ranked bottlenecks, 5-stage Epic dependency graph, and inline Mermaid/diff previews.
+  - **`b9s` + `b9s web` (`https://demo.b9s.osen.co/`):** Omni-device TUI + desktop/mobile browser UI with phone touch gestures and native Gas City `proxied-server` Dolt polling.
+  - **`gc-free-router` v2.1 (`http://127.0.0.1:4010/v1`):** 11-vendor `$0` token waterfall with `Zero-Train` privacy seals, 9,500-Neuron Cloudflare cap, and `Critical τ=0` quality locks.
+  - **`telegram-pack` (`codejunkienick/telegram-pack`):** 1:1 Telegram Mayor approvals, quoted-forward prompt-injection defense, and offline `$0` `whisper.cpp` voice transcription.
+- **Terminal, IDE, Cost Savers & Co-Editable Memory:**
+  - **`mardi-gras` (`mg` v0.36.0 — 100% clean MIT):** Native `:8372` Gas City Roster, Convoys, Mail & Sling TUI (`Ctrl+G`) with Parade lanes and `mg --theme light`.
+  - **`ast-lens` (`jsgerman-oss/ast-lens`):** 65–97% structural AST prompt compression + comment prompt-injection sanitiser (requires `sudo apt-get install -y python3-venv` on Ubuntu 24.04 WSL).
+  - **`model-advisor` (`jsgerman-oss/model-advisor`):** Conservative Constrained Thompson Sampling (CC-TS) cutting tier costs 79.8% with `Critical τ=0` no-downgrade locks and plain-English `reasons` rationales.
+  - **`blackrim-personas` (`https://jsgerman-oss.github.io/blackrim-personas/`):** 10 Principal-Engineer Specialist Hats equipped deterministically by Polecats at `$0` pickup.
+  - **`cairn-pack` (`Wldc4rd/cairn-pack`):** Co-editable Obsidian Markdown vault memory (`Agent → City → Nation`) + `context-gauge`.
+- **18 Official & Community Packs on `https://registry.gascity.com/` (`gc pack registry search` / `publish`):**
+  - **Turn-Key Build Factories (6):** `bmad`, `gstack`, `compound-engineering`, `superpowers`, `tommy-ca/pstack`, `wespd/cacc-twin-team`
+  - **Multi-Rig Scale & PRs (6):** `oversight-rig` (always-on per-rig `project-lead`), `pr-pipeline`, `cass`, `contributing-to-gascity`, `gastown`, `gascity`
+  - **Cloud & Chat Adapters (6):** `runtime-cloudflare`, `github`, `discord`, `slack-mini`, `slack-channel`, `slack-full`
+  - **Multi-City Federation:** `gastownhall/wasteland` (`wl browse`, `wl serve` on `http://localhost:8999`) & `duncan4123/packer` (`a3e8122` trigger-bead shared-pool routing).
+
 ## Using Gas_City_Tutor as a Gas City Pack
 
-`Gas_City_Tutor` v2.4.0 ships as a **Gas City PackV2 pack (`tutor`)** (`pack.toml` with `schema = 2`), bundling the web tutor, `/llms.txt` CLI guide, **reusable Auto-Governance commands**, `template-fragments/rig-governance.template.md`, `doctor/rig-governance/run.sh`, and shared skills `tutor.best-practices` + `tutor.rig-governance`:
+`Gas_City_Tutor` v3.0.0 ships as a **Gas City PackV2 pack (`tutor`)** (`pack.toml` with `schema = 2`), bundling the Steampunk-Glassmorphic web tutor, `/llms.txt` CLI guide, **reusable Auto-Governance commands**, `template-fragments/rig-governance.template.md`, `doctor/rig-governance/run.sh`, and shared skills `tutor.best-practices` + `tutor.rig-governance`:
 
 ```bash
-# Import Gas_City_Tutor v2.4.0 into any Gas City workspace
+# Import Gas_City_Tutor v3.0.0 into any Gas City workspace
 gc import add https://github.com/behnker/Gas_City_Tutor --name tutor
 
 # Enable Zero-Prompt City Auto-Governance, onboard rigs & auto-park idle repos
@@ -437,12 +459,12 @@ Agents in any city importing this pack gain access to both `tutor.best-practices
 
 ### Shareable Web Deep-Links (`#hash` Routes)
 Every workbench, lesson, track, CLI search query, and quiz question in the hosted web app supports shareable `#hash` URLs (and the topbar **Share Link** button copies the exact URL):
-- Workbenches: `#lessons`, `#playbooks`, `#case-studies`, `#simulators`, `#terminal`, `#field-guide`, `#cli`, `#quiz`, `#labs`
+- Workbenches: `#lessons`, `#ecosystem` (or `#tab=ecosystem`), `#playbooks`, `#case-studies`, `#simulators`, `#terminal`, `#field-guide`, `#cli` (or `#tab=cli`), `#quiz`, `#labs`
 - Specific lesson: `#lesson=<lessonId>` (e.g. `#lesson=welcome`, `#lesson=beads`, `#lesson=formulas`, `#lesson=research-automation`)
-- Learning track: `#track=<trackId>` (`#track=foundations`, `#track=primitives`, `#track=applied`, `#track=operations`)
-- Pre-filtered CLI search: `#cli=<query>` (e.g. `#cli=order`, `#cli=converge`, `#cli=hook`)
+- Learning track: `#track=<trackId>` (`#track=foundations`, `#track=primitives`, `#track=applied`, `#track=operations`, `#track=all`)
+- Pre-filtered CLI search: `#cli=<query>` (e.g. `#cli=registry`, `#cli=order`, `#cli=converge`, `#cli=hook`)
 - Direct quiz question: `#quiz=<1..12>` (e.g. `#quiz=5`)
 
 ### Cloud Hosting & Machine Consumption
-- **Static Web App:** Zero-build deployment via Cloudflare Pages (`wrangler.toml`, `_headers`) or GitHub Pages (`.github/workflows/ci-and-deploy.yml`).
+- **Static Web App:** Zero-build deployment via Cloudflare Workers Static Assets (`wrangler.toml` staging `index.html llms.txt _headers css js assets` into `.cloudflare-dist/`, `_headers`) or GitHub Pages (`.github/workflows/ci-and-deploy.yml`).
 - **Machine-Readable Reference:** Served at `/llms.txt` with `Content-Type: text/plain; charset=utf-8` and `Access-Control-Allow-Origin: *` via `_headers`.

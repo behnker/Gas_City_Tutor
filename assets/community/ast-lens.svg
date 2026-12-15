@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 390" width="980" height="390">
+  <rect width="980" height="390" fill="#fbf7f3"/>
+  <text x="36" y="42" font-family="Inter, system-ui, sans-serif" font-size="20" font-weight="600" fill="#1f1d1c">jsgerman-oss/ast-lens: Outline-First Reading &amp; Compile-Gated Surgery (31-Page Paper)</text>
+  <text x="36" y="65" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#5e5752">Cuts the "Read Tax" by ~75–97% before prompts even hit FreeRouter or paid LLM tiers — savings stack multiplicatively!</text>
+
+  <rect x="36" y="92" width="440" height="265" rx="6" fill="#f3ede6" stroke="#d8cfc6"/>
+  <text x="56" y="120" font-family="Inter, system-ui, sans-serif" font-size="14.5" font-weight="600" fill="#1f1d1c">1. Read Side: Unified Markdown Outline Emitter</text>
+  <text x="56" y="146" font-family="Inter, system-ui, sans-serif" font-size="12.5" fill="#1f1d1c">• Triggered automatically on files &gt;= 200 LoC (PreToolUse hook)</text>
+  <text x="56" y="168" font-family="Inter, system-ui, sans-serif" font-size="12.5" fill="#1f1d1c">• Targets &lt;= 300 tokens with line-span anchors (L60–L78)</text>
+  <text x="56" y="190" font-family="Inter, system-ui, sans-serif" font-size="12.5" fill="#1f1d1c">• Prompt-injection sanitiser ([sanitised] on SYSTEM:/ChatML)</text>
+  <text x="56" y="212" font-family="Inter, system-ui, sans-serif" font-size="12.5" fill="#1f1d1c">• Warm p50 latency: 37–41 ms · Go, Python, JS, TS backends</text>
+  <rect x="56" y="232" width="400" height="106" rx="4" fill="#fbf7f3" stroke="#3a6b4c"/>
+  <text x="68" y="254" font-family="Inter, system-ui, sans-serif" font-size="12.5" font-weight="600" fill="#274b34">Live Test on Our Machine (gc lint: ok):</text>
+  <text x="68" y="276" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#1f1d1c">✓ Supports .go, .py, .ts/.tsx, .js/.mjs/.cjs (EXT_LANG)</text>
+  <text x="68" y="296" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#1f1d1c">✓ Verified Alg 1 graceful passthrough (exit 0, 0-byte fallback)</text>
+  <text x="68" y="320" font-family="Inter, system-ui, sans-serif" font-size="11.5" fill="#722525">Ubuntu WSL note: setup.sh needs python3-venv for tree-sitter</text>
+
+  <rect x="504" y="92" width="440" height="265" rx="6" fill="#f3ede6" stroke="#d8cfc6"/>
+  <text x="524" y="120" font-family="Inter, system-ui, sans-serif" font-size="14.5" font-weight="600" fill="#1f1d1c">2. Write Side: Plan / Execute! + Compile Gate</text>
+  <text x="524" y="146" font-family="Inter, system-ui, sans-serif" font-size="12.5" fill="#1f1d1c">• Plan command emits stateless Markdown diff + content hash</text>
+  <text x="524" y="168" font-family="Inter, system-ui, sans-serif" font-size="12.5" fill="#1f1d1c">• Bang (!) command tests in tempfs via native syntax + LSP</text>
+  <text x="524" y="190" font-family="Inter, system-ui, sans-serif" font-size="12.5" fill="#1f1d1c">• False-Negative-Only Contract: 0.0% FN across 80 valid diffs</text>
+  <text x="524" y="218" font-family="Inter, system-ui, sans-serif" font-size="12.5" font-weight="600" fill="#3a6b4c">Why FreeRouter + ast-lens Stack Multiplicatively:</text>
+  <text x="524" y="240" font-family="Inter, system-ui, sans-serif" font-size="12.5" fill="#5e5752">Free tiers (Groq, Cloudflare 10k Neurons, Google) throttle on</text>
+  <text x="524" y="260" font-family="Inter, system-ui, sans-serif" font-size="12.5" fill="#5e5752">tokens-per-minute (TPM). Shrinking a 2,700-line file read from</text>
+  <text x="524" y="280" font-family="Inter, system-ui, sans-serif" font-size="12.5" fill="#5e5752">27,000 tokens to 300 tokens stretches daily free quotas ~10–50x!</text>
+</svg>

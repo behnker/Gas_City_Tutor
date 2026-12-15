@@ -167,7 +167,7 @@
       defaultGoal: 'Onboard multiple private & OSS GitHub repos under one Mayor with automatic git/secret guards and 0-idle-burn auto-parking',
       tags: ['gc tutor govern', 'gc tutor onboard-rig', 'gc tutor auto-park', '2+1 Terminals', '[prefix] Routing'],
       whyItWorks:
-        'Importing `Gas_City_Tutor` v2.4 (`gc import add https://github.com/behnker/Gas_City_Tutor --name tutor`) and running `gc tutor govern --enable` encodes multi-repo hygiene straight into `city.toml`, `template-fragments/rig-governance.template.md`, and per-rig Git hooks. A single Carbon Mayor decomposes `[prefix]` prompts into isolated rig-scoped beads without cross-repo context bloat, `gc tutor onboard-rig` attaches repos `--start-suspended` with `.git/info/exclude` + pre-commit API-key guards + privacy-matched capability rings, and `gc tutor auto-park --apply` suspends idle rigs so dormant projects burn zero tokens.',
+        'Importing `Gas_City_Tutor` v3.0 (`gc import add https://github.com/behnker/Gas_City_Tutor --name tutor`) and running `gc tutor govern --enable` encodes multi-repo hygiene straight into `city.toml`, `template-fragments/rig-governance.template.md`, and per-rig Git hooks. A single Carbon Mayor decomposes `[prefix]` prompts into isolated rig-scoped beads without cross-repo context bloat, `gc tutor onboard-rig` attaches repos `--start-suspended` with `.git/info/exclude` + pre-commit API-key guards + privacy-matched capability rings, and `gc tutor auto-park --apply` suspends idle rigs so dormant projects burn zero tokens.',
       bestPractices: [
         'Run `gc tutor govern --enable && gc reload --soft` once per city to install `rig-governance` in `[agent_defaults] append_fragments`, cap `order:*` wisp TTL at `1h`, enable `[maintenance.dolt]`, and backfill git/secret guards across all existing rigs.',
         'Operate from the 2+1 Terminal Pattern: 1 Mayor terminal (`gc session attach gastown.mayor`), 1 plain shell for hidden-input secret entry (`gc freerouter add-key`, `wrangler`, `git push`), and at most 1 optional single-repo deep-focus session.',
@@ -952,7 +952,7 @@
         '# Goal: ' + goalSummary,
         '# =====================================================================',
         '',
-        '# 1. Import Gas_City_Tutor v2.4 PackV2 & apply the 4-Point City Auto-Governance Tune-Up',
+        '# 1. Import Gas_City_Tutor v3.0 PackV2 & apply the 4-Point City Auto-Governance Tune-Up',
         'gc import add https://github.com/behnker/Gas_City_Tutor --name tutor',
         'gc tutor govern --dry-run',
         'gc tutor govern --enable && gc reload --soft',

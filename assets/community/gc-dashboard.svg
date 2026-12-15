@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 560" width="980" height="560">
+  <rect width="980" height="560" fill="#fbf7f3"/>
+  <!-- Browser bar -->
+  <rect width="980" height="40" fill="#f1ebe4"/>
+  <line x1="0" y1="40" x2="980" y2="40" stroke="#d8cfc6" stroke-width="1"/>
+  <rect x="18" y="10" width="20" height="20" rx="4" fill="#fbf7f3" stroke="#d8cfc6"/>
+  <text x="28" y="25" text-anchor="middle" font-family="Charter, Georgia, serif" font-weight="700" font-size="13" fill="#722525">1</text>
+  <text x="48" y="25" font-family="Inter, system-ui, sans-serif" font-size="12" font-weight="500" fill="#1f1d1c">gas city · ds-research</text>
+  <rect x="220" y="9" width="380" height="22" rx="4" fill="#fbf7f3" stroke="#d8cfc6"/>
+  <text x="232" y="24" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11.5" fill="#5e5752">http://127.0.0.1:8372/  (Live Embedded gc 1.5.1 Supervisor)</text>
+  <text x="955" y="25" text-anchor="end" font-family="Inter, system-ui, sans-serif" font-size="11" fill="#6f6761">Theme: Warm Paper · DESIGN.md</text>
+
+  <!-- Left Editorial Nav (no cards, pure typographic rhythm) -->
+  <text x="44" y="88" font-family="Inter, system-ui, sans-serif" font-size="11" font-weight="600" letter-spacing="0.06em" fill="#6f6761">GAS-CITY · LIVE</text>
+  <text x="44" y="122" font-family="Inter, system-ui, sans-serif" font-size="14" font-weight="600" fill="#1f1d1c">Home</text>
+  <text x="165" y="122" text-anchor="end" font-family="Inter, system-ui, sans-serif" font-size="12" font-weight="700" fill="#722525">● 1</text>
+  <text x="44" y="150" font-family="Inter, system-ui, sans-serif" font-size="14" fill="#5e5752">Agents</text>
+  <text x="165" y="150" text-anchor="end" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#6f6761">3</text>
+  <text x="44" y="178" font-family="Inter, system-ui, sans-serif" font-size="14" fill="#5e5752">Beads</text>
+  <text x="165" y="178" text-anchor="end" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#6f6761">12</text>
+  <text x="44" y="206" font-family="Inter, system-ui, sans-serif" font-size="14" fill="#5e5752">Runs</text>
+  <text x="44" y="234" font-family="Inter, system-ui, sans-serif" font-size="14" fill="#5e5752">Mail</text>
+  <text x="165" y="234" text-anchor="end" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#6f6761">0</text>
+  <text x="44" y="262" font-family="Inter, system-ui, sans-serif" font-size="14" fill="#5e5752">Activity</text>
+  <text x="44" y="290" font-family="Inter, system-ui, sans-serif" font-size="14" fill="#5e5752">Health</text>
+  <line x1="44" y1="312" x2="165" y2="312" stroke="#e2dad1" stroke-width="1"/>
+  <text x="44" y="338" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#5e5752">/reef  (Aquarium)</text>
+
+  <line x1="196" y1="64" x2="196" y2="528" stroke="#e2dad1" stroke-width="1"/>
+
+  <!-- Main Spread ("The Reading Room": flat page, one maroon mark, tabular figures) -->
+  <text x="236" y="102" font-family="Inter, system-ui, sans-serif" font-size="32" font-weight="600" letter-spacing="-0.02em" fill="#1f1d1c">Home</text>
+  <text x="236" y="128" font-family="Inter, system-ui, sans-serif" font-size="14" fill="#5e5752">gas-city · gc 1.5.1 · Dolt 2.8.0 · Beads 1.3.4 · uptime 17h 12m · 0 unread mail</text>
+
+  <!-- Single Maroon Mark per viewport (The One Mark Rule) -->
+  <text x="236" y="176" font-family="Inter, system-ui, sans-serif" font-size="11" font-weight="600" letter-spacing="0.06em" fill="#722525">NEEDS ATTENTION (THE ONE MARK RULE)</text>
+  <text x="236" y="202" font-family="Inter, system-ui, sans-serif" font-size="15" font-weight="600" fill="#722525">▲ Store health warning: .beads/dolt ratio is 2.74 MB/row (1.48 GB across 539 live rows; threshold 1.00 MB/row)</text>
+  <text x="254" y="224" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#5e5752">Action: compact historical wisp commits during idle maintenance window (gc maintenance dolt-gc).</text>
+
+  <line x1="236" y1="252" x2="936" y2="252" stroke="#e2dad1" stroke-width="1"/>
+
+  <!-- Workers Active -->
+  <text x="236" y="286" font-family="Inter, system-ui, sans-serif" font-size="20" font-weight="600" fill="#1f1d1c">Sessions &amp; Rigs at Rest</text>
+  <text x="236" y="310" font-family="Inter, system-ui, sans-serif" font-size="14" fill="#5e5752">3 city control sessions running · 2 of 3 project rigs parked (0 idle worker token burn)</text>
+
+  <!-- Tabular rows (no cards, hairline separation) -->
+  <text x="236" y="344" font-family="Inter, system-ui, sans-serif" font-size="11" font-weight="600" letter-spacing="0.05em" fill="#6f6761">RIG / SCOPE</text>
+  <text x="450" y="344" font-family="Inter, system-ui, sans-serif" font-size="11" font-weight="600" letter-spacing="0.05em" fill="#6f6761">STATE</text>
+  <text x="610" y="344" font-family="Inter, system-ui, sans-serif" font-size="11" font-weight="600" letter-spacing="0.05em" fill="#6f6761">AGENTS</text>
+  <text x="730" y="344" font-family="Inter, system-ui, sans-serif" font-size="11" font-weight="600" letter-spacing="0.05em" fill="#6f6761">BRANCH / NOTES</text>
+  <line x1="236" y1="354" x2="936" y2="354" stroke="#d8cfc6" stroke-width="1"/>
+
+  <text x="236" y="380" font-family="Inter, system-ui, sans-serif" font-size="14" font-weight="500" fill="#1f1d1c">city · gastown.mayor</text>
+  <text x="450" y="380" font-family="Inter, system-ui, sans-serif" font-size="14" fill="#3a6b4c">● Running (calm)</text>
+  <text x="610" y="380" font-family="ui-monospace, monospace" font-size="13.5" fill="#1f1d1c"> 3 / 17</text>
+  <text x="730" y="380" font-family="Inter, system-ui, sans-serif" font-size="13.5" fill="#5e5752">Global coordinator + patrol</text>
+
+  <text x="236" y="410" font-family="Inter, system-ui, sans-serif" font-size="14" font-weight="500" fill="#1f1d1c">Gas_City_Tutor</text>
+  <text x="450" y="410" font-family="Inter, system-ui, sans-serif" font-size="14" fill="#5e5752">○ Suspended (parked)</text>
+  <text x="610" y="410" font-family="ui-monospace, monospace" font-size="13.5" fill="#5e5752"> 0 /  8</text>
+  <text x="730" y="410" font-family="Inter, system-ui, sans-serif" font-size="13.5" fill="#5e5752">main · v2.4.0 live on Workers</text>
+
+  <text x="236" y="440" font-family="Inter, system-ui, sans-serif" font-size="14" font-weight="500" fill="#1f1d1c">gc-free-router (gfr)</text>
+  <text x="450" y="440" font-family="Inter, system-ui, sans-serif" font-size="14" fill="#5e5752">○ Suspended (parked)</text>
+  <text x="610" y="440" font-family="ui-monospace, monospace" font-size="13.5" fill="#5e5752"> 0 /  8</text>
+  <text x="730" y="440" font-family="Inter, system-ui, sans-serif" font-size="13.5" fill="#5e5752">main · daemon live on :4010</text>
+
+  <text x="236" y="470" font-family="Inter, system-ui, sans-serif" font-size="14" font-weight="500" fill="#1f1d1c">hello-world</text>
+  <text x="450" y="470" font-family="Inter, system-ui, sans-serif" font-size="14" fill="#3a6b4c">● Active (0 workers)</text>
+  <text x="610" y="470" font-family="ui-monospace, monospace" font-size="13.5" fill="#1f1d1c"> 0 /  8</text>
+  <text x="730" y="470" font-family="Inter, system-ui, sans-serif" font-size="13.5" fill="#5e5752">main · No workers active now</text>
+
+  <line x1="236" y1="496" x2="936" y2="496" stroke="#e2dad1" stroke-width="1"/>
+  <text x="236" y="522" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#6f6761">Live telemetry captured from http://127.0.0.1:8372/v0/city/gas-city/status &amp; /rigs · Editorial "Reading Room" design tokens</text>
+</svg>

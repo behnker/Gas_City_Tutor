@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 350" width="980" height="350">
+  <rect width="980" height="350" fill="#fbf7f3"/>
+  <text x="36" y="42" font-family="Inter, system-ui, sans-serif" font-size="20" font-weight="600" fill="#1f1d1c">Sengi.run Evaluation: Commercial GitHub Actions Runner Cost vs. Security Boundary</text>
+  <text x="36" y="65" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#5e5752">Saves 50–83% on heavy PRIVATE-repo CI minutes ($0.001–$0.003/min), but unnecessary for public repos &amp; zero impact on LLM tokens</text>
+
+  <rect x="36" y="90" width="440" height="228" rx="6" fill="#f3ede6" stroke="#d8cfc6"/>
+  <text x="56" y="118" font-family="Inter, system-ui, sans-serif" font-size="14.5" font-weight="600" fill="#274b34">When Sengi.run Helps (Heavy Private CI)</text>
+  <text x="56" y="146" font-family="Inter, system-ui, sans-serif" font-size="12.5" fill="#1f1d1c">• Polecat fleets opening 20+ PRs/day on PRIVATE repos</text>
+  <text x="68" y="164" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#5e5752">can burn through GitHub's 2,000 free monthly CI minutes.</text>
+  <text x="56" y="190" font-family="Inter, system-ui, sans-serif" font-size="12.5" fill="#1f1d1c">• 3,000 free credits/mo (no card); $0.001/min Basic 2-vCPU</text>
+  <text x="68" y="208" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#5e5752">vs. ~$0.006/min standard GitHub private Linux runners.</text>
+  <text x="56" y="234" font-family="Inter, system-ui, sans-serif" font-size="12.5" fill="#1f1d1c">• Ephemeral Ubuntu 24.04 x64 VMs wiped after every job.</text>
+  <text x="56" y="260" font-family="Inter, system-ui, sans-serif" font-size="12.5" fill="#1f1d1c">• 1-line workflow switch: runs-on: sengi-basic-2-ubuntu-2404</text>
+
+  <rect x="504" y="90" width="440" height="228" rx="6" fill="#f3ede6" stroke="#722525" stroke-width="1.5"/>
+  <text x="524" y="118" font-family="Inter, system-ui, sans-serif" font-size="14.5" font-weight="600" fill="#722525">Critical Caveats to Teach in Gas City Tutor</text>
+  <text x="524" y="146" font-family="Inter, system-ui, sans-serif" font-size="12.5" fill="#1f1d1c">1. Public repos are ALREADY $0 unlimited on GitHub Actions!</text>
+  <text x="536" y="164" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#5e5752">(Open-source learners &amp; $0 quickstart users need nothing.)</text>
+  <text x="524" y="190" font-family="Inter, system-ui, sans-serif" font-size="12.5" fill="#1f1d1c">2. CI minutes != LLM tokens: does not reduce AI model spend.</text>
+  <text x="524" y="216" font-family="Inter, system-ui, sans-serif" font-size="12.5" fill="#1f1d1c">3. Third-party runner trust boundary: split CI workflows!</text>
+  <text x="536" y="236" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#722525">Run compile/test matrices on third-party runners, but keep</text>
+  <text x="536" y="254" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#722525">production deploy secrets &amp; OIDC release jobs on GitHub</text>
+  <text x="536" y="272" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#722525">or self-owned runners.</text>
+</svg>

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 390" width="960" height="390">
+  <rect width="960" height="390" fill="#fbf7f3"/>
+  <text x="36" y="42" font-family="Inter, system-ui, sans-serif" font-size="20" font-weight="600" fill="#1f1d1c">Architectural Synergy: provider-forge (CLI Metadata) × gc-free-router (Live Quota &amp; Proxy)</text>
+  <text x="36" y="65" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#5e5752">Why PR #59 pointed to owner-published Registry packs — and how combining both patterns unlocks full Gas City routing</text>
+
+  <!-- Left box: provider-forge -->
+  <rect x="36" y="90" width="420" height="265" rx="6" fill="#f3ede6" stroke="#d8cfc6"/>
+  <text x="56" y="120" font-family="Inter, system-ui, sans-serif" font-size="15" font-weight="600" fill="#1f1d1c">jsgerman-oss/provider-forge (v0.1.0)</text>
+  <text x="56" y="142" font-family="Inter, system-ui, sans-serif" font-size="12.5" fill="#5e5752">Static TOML catalog for native CLI agent sessions</text>
+  <line x1="56" y1="154" x2="436" y2="154" stroke="#d8cfc6"/>
+  <text x="56" y="180" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#1f1d1c">✓ Maps (provider, model) → Gas City run_target</text>
+  <text x="56" y="204" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#1f1d1c">✓ Uses bead metadata: gc.run_target / gc.provider</text>
+  <text x="56" y="228" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#1f1d1c">✓ forge doctor verifies local claude &amp; codex CLIs</text>
+  <text x="56" y="252" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#1f1d1c">✓ Emits static [[tier]] roster for model-advisor</text>
+  <text x="56" y="284" font-family="Inter, system-ui, sans-serif" font-size="12.5" fill="#722525">✗ Only 2 live providers (7 scaffolded); static costs</text>
+  <text x="56" y="306" font-family="Inter, system-ui, sans-serif" font-size="12.5" fill="#722525">✗ No live 5h/daily quota tracking or $0 waterfall</text>
+  <text x="56" y="328" font-family="Inter, system-ui, sans-serif" font-size="12.5" fill="#722525">✗ No trainsOnData privacy flags or live audit log</text>
+
+  <!-- Right box: gc-free-router -->
+  <rect x="504" y="90" width="420" height="265" rx="6" fill="#f3ede6" stroke="#3a6b4c" stroke-width="1.5"/>
+  <text x="524" y="120" font-family="Inter, system-ui, sans-serif" font-size="15" font-weight="600" fill="#1f1d1c">behnker/gc-free-router (v2.0.0 → v2.1)</text>
+  <text x="524" y="142" font-family="Inter, system-ui, sans-serif" font-size="12.5" fill="#3a6b4c">Live Quota Engine + 11-Provider $0/Paid Proxy (:4010)</text>
+  <line x1="524" y1="154" x2="904" y2="154" stroke="#d8cfc6"/>
+  <text x="524" y="180" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#1f1d1c">✓ 11 API/free providers + 3 live subscriptions (agy/claude/codex)</text>
+  <text x="524" y="204" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#1f1d1c">✓ Real-time quota &amp; reset timers (Neurons, 429, 5h/7d windows)</text>
+  <text x="524" y="228" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#1f1d1c">✓ Explicit trainsOnData privacy locks &amp; per-project policies</text>
+  <text x="524" y="252" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#1f1d1c">✓ Live in-flight &amp; historical Project × Job × Model audit</text>
+  <rect x="524" y="272" width="380" height="66" rx="4" fill="#fbf7f3" stroke="#3a6b4c"/>
+  <text x="536" y="294" font-family="Inter, system-ui, sans-serif" font-size="12.5" font-weight="600" fill="#3a6b4c">★ Adopt from provider-forge into FreeRouter v2.1 &amp; GCT:</text>
+  <text x="536" y="314" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#1f1d1c">1. Emit gc.run_target / gc.provider / gc.model bead metadata</text>
+  <text x="536" y="330" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#1f1d1c">2. Publish behnker/tutor &amp; behnker/freerouter on registry.gascity.com</text>
+</svg>

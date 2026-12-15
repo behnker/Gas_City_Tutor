@@ -2031,7 +2031,7 @@
               '<h2 style="margin:0 0 4px;font-size:1.3rem;">See How Gas City Thinks, Ships &amp; Optimizes Tokens Under the Hood</h2>' +
               '<p style="margin:0;color:var(--text-2);font-size:0.89rem;">Step through the 6-stage Steam Engine loop, wire live <code>"X needs Y"</code> bead graphs, pick Formulas &amp; Tiers, trace the 7-stage <strong>Build → Deploy → Wisp/Dolt Cleanup</strong> lifecycle, and test <strong>11-Provider <code>$0</code> Free-Token Failover (<code>gc-free-router</code> v1.2)</strong>.</p>' +
             '</div>' +
-            '<button class="btn btn-sm" id="sim-jump-terminal" type="button">Try Commands in Terminal Sandbox →</button>' +
+            '<button class="btn btn-primary btn-sm" id="sim-jump-terminal" type="button">Open Interactive Terminal Sandbox →</button>' +
           '</div>' +
           '<div class="pill-group" role="tablist" aria-label="Visual Simulators" style="margin-bottom:0;">' +
             '<button class="pill-btn ' + (simState.activeSubTab === 'lifecycle' ? 'active' : '') + '" data-sim-subtab="lifecycle" role="tab" aria-selected="' + (simState.activeSubTab === 'lifecycle') + '" type="button">1. Steam Engine Lifecycle</button>' +

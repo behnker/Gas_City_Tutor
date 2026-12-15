@@ -5,6 +5,7 @@
 
   const STORAGE_KEY = 'gas_city_tutor_state_v2';
   const LEGACY_STORAGE_KEY = 'gas_city_tutor_state_v1';
+  const THEME_STORAGE_KEY = 'gascity:theme';
 
   const utils = window.GCT.utils;
   const escapeHtml = utils.escapeHtml;
@@ -12,8 +13,36 @@
   const showToast = utils.showToast;
   const copyText = utils.copyText;
 
+  function getGlossary() {
+    return window.GCT.GLOSSARY || {
+      TERMS: [],
+      annotateProseHtml: function (s) { return s; },
+      enhanceContainer: function () {},
+      initGlossaryBindings: function () {}
+    };
+  }
+
+  function formatProseWithJargon(text) {
+    const base = formatInlineCode(text || '');
+    const g = getGlossary();
+    return typeof g.annotateProseHtml === 'function' ? g.annotateProseHtml(base) : base;
+  }
+
   function getCurriculum() {
-    return window.GCT.CURRICULUM || { TRACKS: [], LESSONS: [], renderLessonWidget: function () {} };
+    return window.GCT.CURRICULUM || {
+      TRACKS: [],
+      LESSONS: [],
+      MICRO_PRACTICES: {},
+      renderLessonWidget: function () {}
+    };
+  }
+
+  function getEcosystem() {
+    return window.GCT.ECOSYSTEM || {
+      RESOURCES: [],
+      REGISTRY_PACKS: [],
+      mountEcosystem: function () {}
+    };
   }
 
   function getReference() {
@@ -46,15 +75,53 @@
     return window.GCT.TERMINAL || { MISSIONS: [], mountTerminalSandbox: function () {} };
   }
 
+  const CONVEYOR_STAGES = [
+    {
+      num: 'Station 1',
+      short: '1. You',
+      sub: 'Describe your goal in plain English',
+      detail: 'You tell the town what you want to build, fix, research, or automate — no need to micromanage files or juggle ten separate AI chat windows.'
+    },
+    {
+      num: 'Station 2',
+      short: '2. The Mayor',
+      sub: 'Mints glowing task Beads & wires the plan',
+      detail: 'Your Mayor breaks big ideas into permanent task Beads on the Dolt ledger, wires "X needs Y" order, and pulls the Sling dispatch lever.'
+    },
+    {
+      num: 'Station 3',
+      short: '3. Polecat Helper',
+      sub: 'Equips a Specialist Hat in a clean Worktree',
+      detail: 'An available Polecat wakes up via Hook, equips a domain Specialist Hat (like Security or Frontend), writes & tests code in an isolated folder, and pushes.'
+    },
+    {
+      num: 'Station 4',
+      short: '4. Refinery Gate',
+      sub: 'Tests & lands code safely onto main',
+      detail: 'Refinery lines up finished branches one at a time, re-runs your smoke tests, merges cleanly onto main, and stamps the permanent Capability Ledger.'
+    },
+    {
+      num: 'Station 5',
+      short: '5. Dog Sweeps Wisps',
+      sub: 'Vents temporary steam & parks idle Rigs at $0',
+      detail: 'Lightweight Dog helpers sweep expired temporary patrol Wisps (`dolt-gc`) and park idle Rigs (`auto-park`) so your town rests at $0.00 idle token burn.'
+    }
+  ];
+
   function defaultState() {
     const lessons = getCurriculum().LESSONS;
     const firstId = lessons.length > 0 ? lessons[0].id : 'welcome';
     return {
+      experienceMode: 'beginner',
       activeTab: 'lessons',
-      activeTrackId: 'all',
+      activeTrackId: 'foundations',
       activeLessonId: firstId,
       completedLessons: [],
       completedMissions: [],
+      completedMicroPractices: [],
+      microPracticeAnswers: {},
+      conveyorStageIdx: 0,
+      showConveyorArtwork: false,
       quizCurrent: 0,
       quizAnswers: {},
       quizBestScore: 0,
@@ -70,9 +137,13 @@
       if (!raw) return base;
       const parsed = JSON.parse(raw);
       return Object.assign(base, parsed || {}, {
+        experienceMode: (parsed && parsed.experienceMode === 'operator') ? 'operator' : 'beginner',
+        activeTrackId: (parsed && typeof parsed.activeTrackId === 'string' && parsed.activeTrackId) ? parsed.activeTrackId : 'foundations',
         completedLessons: Array.isArray(parsed && parsed.completedLessons) ? parsed.completedLessons : [],
         completedMissions: Array.isArray(parsed && parsed.completedMissions) ? parsed.completedMissions : [],
+        completedMicroPractices: Array.isArray(parsed && parsed.completedMicroPractices) ? parsed.completedMicroPractices : [],
         completedLabs: Array.isArray(parsed && parsed.completedLabs) ? parsed.completedLabs : [],
+        microPracticeAnswers: (parsed && typeof parsed.microPracticeAnswers === 'object' && parsed.microPracticeAnswers) ? parsed.microPracticeAnswers : {},
         quizAnswers: (parsed && typeof parsed.quizAnswers === 'object' && parsed.quizAnswers) ? parsed.quizAnswers : {}
       });
     } catch (err) {
@@ -82,6 +153,7 @@
 
   const VALID_TABS = [
     'lessons',
+    'ecosystem',
     'playbooks',
     'case-studies',
     'simulators',
@@ -93,10 +165,78 @@
   ];
 
   let state = loadState();
+  let currentTheme = 'dark';
   let activeCliCat = 'All';
   let cliQuery = '';
   let isApplyingHashRoute = false;
   let lastSyncedHash = '';
+
+  /* ---------------- THEME: STEAMPUNK GLASS (DARK) / DAYLIGHT PAPER (LIGHT) ---------------- */
+  function loadTheme() {
+    try {
+      const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+      return saved === 'light' ? 'light' : 'dark';
+    } catch (err) {
+      return 'dark';
+    }
+  }
+
+  function applyTheme(theme) {
+    currentTheme = theme === 'light' ? 'light' : 'dark';
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, currentTheme);
+    } catch (err) {
+      // Ignore storage restriction
+    }
+    if (document.documentElement && typeof document.documentElement.setAttribute === 'function') {
+      document.documentElement.setAttribute('data-theme', currentTheme);
+    }
+    if (document.body && typeof document.body.setAttribute === 'function') {
+      document.body.setAttribute('data-theme', currentTheme);
+    }
+    const toggleBtn = document.getElementById('theme-toggle-btn');
+    if (toggleBtn) {
+      toggleBtn.textContent = currentTheme === 'light' ? 'Steampunk Glass' : 'Daylight Paper';
+      toggleBtn.setAttribute('aria-pressed', currentTheme === 'light' ? 'true' : 'false');
+    }
+  }
+
+  /* ---------------- PROGRESSIVE DISCLOSURE: BEGINNER VS OPERATOR MODE ---------------- */
+  function applyExperienceModeUI() {
+    const isOperator = state.experienceMode === 'operator';
+    if (document.body && document.body.classList) {
+      document.body.classList.toggle('mode-beginner', !isOperator);
+      document.body.classList.toggle('mode-operator', isOperator);
+    }
+    const begBtn = document.getElementById('mode-beginner-btn');
+    const opBtn = document.getElementById('mode-operator-btn');
+    if (begBtn) {
+      begBtn.classList.toggle('active', !isOperator);
+      begBtn.setAttribute('aria-pressed', !isOperator ? 'true' : 'false');
+    }
+    if (opBtn) {
+      opBtn.classList.toggle('active', isOperator);
+      opBtn.setAttribute('aria-pressed', isOperator ? 'true' : 'false');
+    }
+  }
+
+  function setExperienceMode(mode, opts) {
+    state.experienceMode = mode === 'operator' ? 'operator' : 'beginner';
+    if (state.experienceMode === 'operator' && state.activeTrackId === 'foundations' && !(opts && opts.keepTrack)) {
+      state.activeTrackId = 'all';
+    }
+    saveState();
+    applyExperienceModeUI();
+    renderTrackStrip();
+    renderLessonSidebar();
+    if (!(opts && opts.silent)) {
+      showToast(
+        state.experienceMode === 'operator'
+          ? 'Operator Mode unlocked: All 10 workbenches & 88 CLI cards visible'
+          : 'Beginner Mode active: Calm 5-chapter view'
+      );
+    }
+  }
 
   function safeDecodeURIComponent(str) {
     try {
@@ -123,6 +263,13 @@
     const key = cleaned.slice(0, eqIdx).trim().toLowerCase();
     const val = safeDecodeURIComponent(cleaned.slice(eqIdx + 1)).trim();
 
+    if (key === 'tab') {
+      const targetTab = val.toLowerCase();
+      if (VALID_TABS.includes(targetTab)) {
+        return { tab: targetTab };
+      }
+      return null;
+    }
     if (key === 'lesson') {
       return val ? { tab: 'lessons', lessonId: val } : { tab: 'lessons' };
     }
@@ -179,6 +326,13 @@
     }
   }
 
+  function syncTrackForLesson(lesson) {
+    if (!lesson) return;
+    if (state.activeTrackId && state.activeTrackId !== 'all' && lesson.trackId !== state.activeTrackId) {
+      state.activeTrackId = lesson.trackId;
+    }
+  }
+
   function applyHashRoute(hashStr) {
     const route = parseHashRoute(hashStr);
     if (!route) return false;
@@ -190,7 +344,9 @@
         const found = lessons.find(function (l) { return l.id === route.lessonId; });
         if (found) {
           state.activeLessonId = found.id;
+          syncTrackForLesson(found);
           saveState();
+          renderBrassConveyor();
           renderTrackStrip();
           renderLessonSidebar();
           renderLessonContent();
@@ -198,14 +354,24 @@
         setActiveTab('lessons', { skipHashSync: true });
       } else if (route.trackId) {
         const lessons = getCurriculum().LESSONS || [];
-        const firstInTrack = lessons.find(function (l) { return l.trackId === route.trackId; });
-        if (firstInTrack) {
-          state.activeTrackId = route.trackId;
-          state.activeLessonId = firstInTrack.id;
+        if (route.trackId === 'all') {
+          state.activeTrackId = 'all';
           saveState();
+          renderBrassConveyor();
           renderTrackStrip();
           renderLessonSidebar();
           renderLessonContent();
+        } else {
+          const firstInTrack = lessons.find(function (l) { return l.trackId === route.trackId; });
+          if (firstInTrack) {
+            state.activeTrackId = route.trackId;
+            state.activeLessonId = firstInTrack.id;
+            saveState();
+            renderBrassConveyor();
+            renderTrackStrip();
+            renderLessonSidebar();
+            renderLessonContent();
+          }
         }
         setActiveTab('lessons', { skipHashSync: true });
       } else if (route.tab === 'cli' && typeof route.cliQuery === 'string') {
@@ -289,10 +455,12 @@
     document.getElementById('pill-labs').innerHTML = '<span class="dot dot-amber"></span>Labs: ' + labsDone + '/' + totalLabs;
 
     document.getElementById('badge-lessons').textContent = lessonsDone + '/' + lessons.length;
+    const ecoBadge = document.getElementById('badge-ecosystem');
+    if (ecoBadge) ecoBadge.textContent = '27+18';
     const pbBadge = document.getElementById('badge-playbooks');
-    if (pbBadge) pbBadge.textContent = (playbooks.length || 4) + ' Goals';
+    if (pbBadge) pbBadge.textContent = (playbooks.length || 6) + ' Goals';
     const csBadge = document.getElementById('badge-case-studies');
-    if (csBadge) csBadge.textContent = (caseStudies.length || 6) + ' Builds';
+    if (csBadge) csBadge.textContent = (caseStudies.length || 7) + ' Builds';
     const simBadge = document.getElementById('badge-simulators');
     if (simBadge) simBadge.textContent = '5 Sims';
     const termBadge = document.getElementById('badge-terminal');
@@ -329,9 +497,13 @@
 
   const appApi = {
     getState: function () { return state; },
+    setExperienceMode: setExperienceMode,
     navigateToTab: function (tabId, lessonId) {
       if (lessonId) {
+        const found = (getCurriculum().LESSONS || []).find(function (l) { return l.id === lessonId; });
         state.activeLessonId = lessonId;
+        if (found) syncTrackForLesson(found);
+        renderBrassConveyor();
         renderTrackStrip();
         renderLessonSidebar();
         renderLessonContent();
@@ -351,6 +523,77 @@
     utils: utils
   };
 
+  /* ---------------- STEAMPUNK BRASS-CONVEYOR VISUAL STRIP ---------------- */
+  function renderBrassConveyor() {
+    const mount = document.getElementById('brass-conveyor-mount');
+    if (!mount) return;
+    const idx = Math.max(0, Math.min(CONVEYOR_STAGES.length - 1, state.conveyorStageIdx || 0));
+    const activeStage = CONVEYOR_STAGES[idx];
+
+    mount.innerHTML =
+      '<div class="conveyor-vitrine">' +
+        '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">' +
+          '<div>' +
+            '<div class="lesson-kicker" style="margin:0;">How Gas City Works in 10 Seconds · Brass Bead Conveyor</div>' +
+            '<strong style="font-family:var(--display);font-size:0.98rem;">1. You → 2. The Mayor → 3. Polecat Helper → 4. Refinery Gate → 5. Dog Sweeps Wisps</strong>' +
+          '</div>' +
+          '<button class="btn btn-sm" id="toggle-conveyor-artwork" type="button">' +
+            (state.showConveyorArtwork ? 'Hide Character &amp; Icon Sheets' : 'Cast of Roles &amp; Glass Lexicon') +
+          '</button>' +
+        '</div>' +
+        '<div class="conveyor-rail" role="tablist" aria-label="Gas City 5-Station Brass Conveyor">' +
+          CONVEYOR_STAGES.map(function (st, i) {
+            const isAct = i === idx;
+            return (
+              '<button class="conveyor-stage ' + (isAct ? 'active' : '') + '" data-conveyor-stage="' + i + '" type="button">' +
+                '<div class="conveyor-step-num">' +
+                  '<span>' + escapeHtml(st.num) + '</span>' +
+                  (isAct ? '<span class="bead-orb" title="Active glowing Bead"></span>' : '') +
+                '</div>' +
+                '<div class="conveyor-stage-title">' + escapeHtml(st.short) + '</div>' +
+                '<div class="conveyor-stage-sub">' + escapeHtml(st.sub) + '</div>' +
+              '</button>'
+            );
+          }).join('') +
+        '</div>' +
+        '<div style="font-size:0.86rem;color:var(--text-1);padding:8px 11px;border-radius:6px;background:rgba(5,9,18,0.42);border:1px solid var(--border);">' +
+          '<strong style="color:var(--amber);">' + escapeHtml(activeStage.short) + ':</strong> ' +
+          formatProseWithJargon(activeStage.detail) +
+        '</div>' +
+        (state.showConveyorArtwork
+          ? (
+            '<div class="visual-aid-grid">' +
+              '<figure class="visual-figure">' +
+                '<img src="assets/gas-city-characters.jpg" alt="Gas City Cast of Roles: Mayor, Polecat with Specialist Hats, Witness, Refinery, Deacon &amp; Dog, and Beads vs. Wisps" data-lightbox-src="assets/gas-city-characters.jpg" data-lightbox-caption="Cast of Roles — Mayor, Polecat (with Specialist Hats), Witness, Refinery, Deacon &amp; Dog, and Beads vs. Wisps" />' +
+                '<figcaption><strong>Cast of Roles Visual Guide:</strong> Click image to zoom — meet the Mayor, Polecat (with Specialist Hats), Witness, Refinery, Deacon &amp; Dog, and permanent Beads vs. steam Wisps.</figcaption>' +
+              '</figure>' +
+              '<figure class="visual-figure">' +
+                '<img src="assets/gas-city-lexicon.jpg" alt="Gas City Steampunk Glassmorphic 8-Icon Lexicon" data-lightbox-src="assets/gas-city-lexicon.jpg" data-lightbox-caption="Steampunk-Glassmorphic 8-Icon Lexicon" />' +
+                '<figcaption><strong>Steampunk-Glassmorphic 8-Icon Lexicon:</strong> Click image to zoom — chamfered smoked-glass tiles with glowing emerald Beads and focused brass-gold seals.</figcaption>' +
+              '</figure>' +
+            '</div>'
+          )
+          : '') +
+      '</div>';
+
+    mount.querySelectorAll('[data-conveyor-stage]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        state.conveyorStageIdx = Number(btn.getAttribute('data-conveyor-stage')) || 0;
+        saveState();
+        renderBrassConveyor();
+      });
+    });
+
+    const artBtn = document.getElementById('toggle-conveyor-artwork');
+    if (artBtn) {
+      artBtn.addEventListener('click', function () {
+        state.showConveyorArtwork = !state.showConveyorArtwork;
+        saveState();
+        renderBrassConveyor();
+      });
+    }
+  }
+
   /* ---------------- TRACKS & LESSONS ---------------- */
   function renderTrackStrip() {
     const wrap = document.getElementById('track-strip');
@@ -364,12 +607,13 @@
     }
 
     const activeLesson = lessons.find(function (l) { return l.id === state.activeLessonId; }) || lessons[0];
-    const currentTrackId = activeLesson ? activeLesson.trackId : tracks[0].id;
+    const selectedFilter = state.activeTrackId || (activeLesson ? activeLesson.trackId : tracks[0].id);
+    const totalDone = lessons.filter(function (l) { return state.completedLessons.includes(l.id); }).length;
 
-    wrap.innerHTML = tracks.map(function (t) {
+    const trackCardsHtml = tracks.map(function (t) {
       const trackLessons = lessons.filter(function (l) { return l.trackId === t.id; });
       const doneCount = trackLessons.filter(function (l) { return state.completedLessons.includes(l.id); }).length;
-      const isActive = currentTrackId === t.id;
+      const isActive = selectedFilter === t.id || (selectedFilter === 'all' && activeLesson && activeLesson.trackId === t.id);
       return (
         '<button class="track-card ' + (isActive ? 'active' : '') + '" data-track-jump="' + escapeHtml(t.id) + '" type="button">' +
           '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:5px;">' +
@@ -378,24 +622,46 @@
               doneCount + '/' + trackLessons.length + ' · ' + escapeHtml(t.badge || '') +
             '</span>' +
           '</div>' +
-          '<div style="font-weight:700;font-size:0.93rem;margin-bottom:4px;">' + escapeHtml(t.title) + '</div>' +
-          '<div style="font-size:0.78rem;color:var(--text-2);">' + escapeHtml(t.desc || '') + '</div>' +
+          '<div style="font-weight:700;font-size:0.92rem;margin-bottom:4px;">' + escapeHtml(t.title) + '</div>' +
+          '<div style="font-size:0.77rem;color:var(--text-2);">' + escapeHtml(t.desc || '') + '</div>' +
         '</button>'
       );
     }).join('');
 
+    const allLessonsCardHtml =
+      '<button class="track-card ' + (selectedFilter === 'all' ? 'active' : '') + '" data-track-jump="all" type="button">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:5px;">' +
+          '<span class="lesson-kicker" style="margin:0;">Full Curriculum</span>' +
+          '<span class="tag ' + (totalDone === lessons.length && lessons.length > 0 ? 'tag-hydrogen' : 'tag-amber') + '">' +
+            totalDone + '/' + lessons.length + ' · All Tracks' +
+          '</span>' +
+        '</div>' +
+        '<div style="font-weight:700;font-size:0.92rem;margin-bottom:4px;">All ' + lessons.length + ' Lessons</div>' +
+        '<div style="font-size:0.77rem;color:var(--text-2);">Browse every Beginner, Core, Builder &amp; Operator lesson in one sidebar list.</div>' +
+      '</button>';
+
+    wrap.innerHTML = trackCardsHtml + allLessonsCardHtml;
+
     wrap.querySelectorAll('[data-track-jump]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         const tid = btn.getAttribute('data-track-jump');
-        const firstInTrack = lessons.find(function (l) { return l.trackId === tid; });
-        if (firstInTrack) {
-          state.activeLessonId = firstInTrack.id;
+        if (tid === 'all') {
+          state.activeTrackId = 'all';
           saveState();
           renderTrackStrip();
           renderLessonSidebar();
-          renderLessonContent();
-          syncUrlHash();
+          return;
         }
+        state.activeTrackId = tid;
+        const firstInTrack = lessons.find(function (l) { return l.trackId === tid; });
+        if (firstInTrack) {
+          state.activeLessonId = firstInTrack.id;
+        }
+        saveState();
+        renderTrackStrip();
+        renderLessonSidebar();
+        renderLessonContent();
+        syncUrlHash();
       });
     });
   }
@@ -407,26 +673,39 @@
     const tracks = curr.TRACKS || [];
     const lessons = curr.LESSONS || [];
 
+    const activeFilter = state.activeTrackId || 'all';
+    const visibleTracks = (activeFilter !== 'all' && tracks.some(function (t) { return t.id === activeFilter; }))
+      ? tracks.filter(function (t) { return t.id === activeFilter; })
+      : tracks;
+
     if (tracks.length > 0) {
-      container.innerHTML = tracks.map(function (track) {
-        const group = lessons.filter(function (l) { return l.trackId === track.id; });
-        return (
-          '<div class="sidebar-track-heading">' + escapeHtml(track.num + ' · ' + track.title) + '</div>' +
-          group.map(function (lesson) {
-            const isDone = state.completedLessons.includes(lesson.id);
-            const isActive = state.activeLessonId === lesson.id;
-            return (
-              '<button class="lesson-nav-btn ' + (isActive ? 'active' : '') + '" data-lesson-id="' + escapeHtml(lesson.id) + '" type="button">' +
-                '<div class="lesson-nav-meta">' +
-                  '<span class="lesson-nav-title">' + escapeHtml(lesson.num) + '. ' + escapeHtml(lesson.title) + '</span>' +
-                  '<span class="lesson-nav-sub">' + escapeHtml(lesson.subtitle || '') + '</span>' +
-                '</div>' +
-                '<span class="check-pill ' + (isDone ? 'done' : '') + '">' + (isDone ? 'DONE' : (lesson.estMinutes ? lesson.estMinutes + 'm' : 'OPEN')) + '</span>' +
-              '</button>'
-            );
-          }).join('')
-        );
-      }).join('');
+      container.innerHTML =
+        visibleTracks.map(function (track) {
+          const group = lessons.filter(function (l) { return l.trackId === track.id; });
+          return (
+            '<div class="sidebar-track-heading">' + escapeHtml(track.num + ' · ' + track.title) + '</div>' +
+            group.map(function (lesson) {
+              const isDone = state.completedLessons.includes(lesson.id);
+              const isActive = state.activeLessonId === lesson.id;
+              return (
+                '<button class="lesson-nav-btn ' + (isActive ? 'active' : '') + '" data-lesson-id="' + escapeHtml(lesson.id) + '" type="button">' +
+                  '<div class="lesson-nav-meta">' +
+                    '<span class="lesson-nav-title">' + escapeHtml(lesson.num) + '. ' + escapeHtml(lesson.title) + '</span>' +
+                    '<span class="lesson-nav-sub">' + escapeHtml(lesson.subtitle || '') + '</span>' +
+                  '</div>' +
+                  '<span class="check-pill ' + (isDone ? 'done' : '') + '">' + (isDone ? 'DONE' : (lesson.estMinutes ? lesson.estMinutes + 'm' : 'OPEN')) + '</span>' +
+                '</button>'
+              );
+            }).join('')
+          );
+        }).join('') +
+        (visibleTracks.length < tracks.length
+          ? (
+            '<div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border);">' +
+              '<button class="btn btn-sm" id="sidebar-show-all-tracks" type="button" style="width:100%;justify-content:center;">Show All ' + lessons.length + ' Lessons →</button>' +
+            '</div>'
+          )
+          : '');
     } else {
       container.innerHTML = lessons.map(function (lesson) {
         const isDone = state.completedLessons.includes(lesson.id);
@@ -453,6 +732,59 @@
         syncUrlHash();
       });
     });
+
+    const showAllBtn = container.querySelector('#sidebar-show-all-tracks');
+    if (showAllBtn) {
+      showAllBtn.addEventListener('click', function () {
+        state.activeTrackId = 'all';
+        saveState();
+        renderTrackStrip();
+        renderLessonSidebar();
+      });
+    }
+  }
+
+  function renderMicroPracticeHtml(lesson) {
+    const practices = getCurriculum().MICRO_PRACTICES || {};
+    const mp = practices[lesson.id];
+    if (!mp) return '';
+
+    const chosen = state.microPracticeAnswers ? state.microPracticeAnswers[lesson.id] : undefined;
+    const solved = state.completedMicroPractices && state.completedMicroPractices.includes(lesson.id);
+
+    return (
+      '<div class="micro-practice-card" id="lesson-micro-practice">' +
+        '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">' +
+          '<div class="lesson-kicker" style="margin:0;">30-Second Inline Micro-Practice · Instant Check</div>' +
+          '<span class="tag ' + (solved ? 'tag-hydrogen' : 'tag-amber') + '">' +
+            (solved ? '✓ Mastered' : 'Click an Answer Below') +
+          '</span>' +
+        '</div>' +
+        '<div style="font-weight:600;font-size:0.93rem;color:var(--text-0);">' + formatInlineCode(mp.prompt) + '</div>' +
+        '<div class="micro-practice-opts">' +
+          mp.options.map(function (opt, optIdx) {
+            let cls = 'micro-opt-btn';
+            if (chosen !== undefined) {
+              if (optIdx === mp.correct && (chosen === mp.correct || solved)) cls += ' correct';
+              else if (optIdx === chosen && chosen !== mp.correct) cls += ' wrong';
+            }
+            return (
+              '<button class="' + cls + '" data-micro-opt="' + optIdx + '" type="button">' +
+                formatInlineCode(opt) +
+              '</button>'
+            );
+          }).join('') +
+        '</div>' +
+        (chosen !== undefined
+          ? (
+            '<div style="margin-top:10px;font-size:0.84rem;color:' + (chosen === mp.correct ? 'var(--hydrogen)' : 'var(--danger)') + ';">' +
+              '<strong>' + (chosen === mp.correct ? '✓ Nice work! ' : 'Almost — try another choice: ') + '</strong>' +
+              (chosen === mp.correct ? formatInlineCode(mp.feedback) : 'Re-read the lesson callout above and click the right option.') +
+            '</div>'
+          )
+          : '') +
+      '</div>'
+    );
   }
 
   function renderLessonContent() {
@@ -475,7 +807,7 @@
     const track = (curr.TRACKS || []).find(function (t) { return t.id === lesson.trackId; });
 
     const whyHtml = lesson.whyItMatters
-      ? '<div class="why-box"><strong>Why this matters:</strong> ' + formatInlineCode(lesson.whyItMatters) + '</div>'
+      ? '<div class="why-box"><strong>Why this matters:</strong> ' + formatProseWithJargon(lesson.whyItMatters) + '</div>'
       : '';
 
     const takeawaysHtml = Array.isArray(lesson.keyTakeaways) && lesson.keyTakeaways.length > 0
@@ -484,7 +816,7 @@
           '<div class="lesson-kicker" style="margin-bottom:4px;">Key Takeaways</div>' +
           '<ul class="takeaways-list">' +
             lesson.keyTakeaways.map(function (item) {
-              return '<li>' + formatInlineCode(item) + '</li>';
+              return '<li>' + formatProseWithJargon(item) + '</li>';
             }).join('') +
           '</ul>' +
         '</div>'
@@ -511,7 +843,7 @@
         '</button>' +
       '</div>' +
       whyHtml +
-      '<p style="margin:0 0 14px;color:var(--text-1);font-size:0.95rem;">' + formatInlineCode(lesson.summary || '') + '</p>' +
+      '<p style="margin:0 0 14px;color:var(--text-1);font-size:0.96rem;">' + formatProseWithJargon(lesson.summary || '') + '</p>' +
       takeawaysHtml +
       '<div id="lesson-widget-mount"></div>' +
       '<div style="margin:16px 0;">' +
@@ -522,8 +854,9 @@
         '</div>' +
       '</div>' +
       '<div class="callout callout-' + escapeHtml(callout.type || 'info') + '">' +
-        '<strong>' + formatInlineCode(callout.title || 'Note') + ':</strong> ' + formatInlineCode(callout.text || '') +
+        '<strong>' + formatInlineCode(callout.title || 'Note') + ':</strong> ' + formatProseWithJargon(callout.text || '') +
       '</div>' +
+      renderMicroPracticeHtml(lesson) +
       '<div class="lesson-footer">' +
         '<button class="btn" id="lesson-prev" type="button" ' + (idx <= 0 ? 'disabled' : '') + '>← Previous Lesson</button>' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
@@ -538,6 +871,26 @@
     if (widgetMount && typeof curr.renderLessonWidget === 'function') {
       curr.renderLessonWidget(widgetMount, lesson, appApi);
     }
+
+    getGlossary().enhanceContainer(container);
+
+    container.querySelectorAll('[data-micro-opt]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        const optIdx = Number(btn.getAttribute('data-micro-opt'));
+        const mp = (curr.MICRO_PRACTICES || {})[lesson.id];
+        if (!mp) return;
+        state.microPracticeAnswers = state.microPracticeAnswers || {};
+        state.microPracticeAnswers[lesson.id] = optIdx;
+        if (optIdx === mp.correct) {
+          if (!state.completedMicroPractices.includes(lesson.id)) {
+            state.completedMicroPractices.push(lesson.id);
+          }
+          showToast('30s Micro-Practice Mastered!');
+        }
+        saveState();
+        renderLessonContent();
+      });
+    });
 
     document.getElementById('toggle-lesson-done').addEventListener('click', function () {
       if (state.completedLessons.includes(lesson.id)) {
@@ -567,7 +920,9 @@
     const prevBtn = document.getElementById('lesson-prev');
     if (prevBtn && idx > 0) {
       prevBtn.addEventListener('click', function () {
-        state.activeLessonId = lessons[idx - 1].id;
+        const prevLesson = lessons[idx - 1];
+        state.activeLessonId = prevLesson.id;
+        syncTrackForLesson(prevLesson);
         saveState();
         renderTrackStrip();
         renderLessonSidebar();
@@ -578,7 +933,9 @@
 
     document.getElementById('lesson-next').addEventListener('click', function () {
       if (idx < lessons.length - 1) {
-        state.activeLessonId = lessons[idx + 1].id;
+        const nextLesson = lessons[idx + 1];
+        state.activeLessonId = nextLesson.id;
+        syncTrackForLesson(nextLesson);
         saveState();
         renderTrackStrip();
         renderLessonSidebar();
@@ -667,13 +1024,13 @@
     if (!grid) return;
 
     if (list.length === 0) {
-      grid.innerHTML = '<div class="callout callout-warn" style="grid-column:1/-1;">No commands matched "<strong>' + escapeHtml(cliQuery) + '</strong>". Try searching for <code>init</code>, <code>hook</code>, <code>sling</code>, <code>order</code>, <code>converge</code>, <code>convoy</code>, <code>dolt</code>, or <code>agy-gc</code>.</div>';
+      grid.innerHTML = '<div class="callout callout-warn" style="grid-column:1/-1;">No commands matched "<strong>' + escapeHtml(cliQuery) + '</strong>". Try searching for <code>init</code>, <code>registry</code>, <code>hook</code>, <code>sling</code>, <code>order</code>, <code>converge</code>, <code>convoy</code>, <code>dolt</code>, or <code>agy-gc</code>.</div>';
       return;
     }
 
     grid.innerHTML = list.map(function (item) {
       return (
-        '<div class="cmd-card" data-cmd-id="' + escapeHtml(item.id) + '">' +
+        '<div class="cmd-card glass-panel" data-cmd-id="' + escapeHtml(item.id) + '">' +
           '<div class="cmd-card-head">' +
             '<h3>' + escapeHtml(item.title) + '</h3>' +
             '<span class="tag tag-neon">' + escapeHtml(item.cat) + '</span>' +
@@ -830,7 +1187,7 @@
     wrap.innerHTML = labs.map(function (lab) {
       const badgeCls = lab.level === 'Beginner' ? 'tag-hydrogen' : (lab.level === 'Operator' ? 'tag-amber' : 'tag-neon');
       return (
-        '<div class="lab-card">' +
+        '<div class="lab-card glass-panel">' +
           '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">' +
             '<div class="lesson-kicker" style="margin:0;">Guided Live-Terminal Exercise</div>' +
             (lab.level ? '<span class="tag ' + badgeCls + '">' + escapeHtml(lab.level) + '</span>' : '') +
@@ -885,6 +1242,11 @@
   }
 
   function mountRichViews() {
+    const ecoEl = document.getElementById('ecosystem-root');
+    if (ecoEl && typeof getEcosystem().mountEcosystem === 'function') {
+      getEcosystem().mountEcosystem(ecoEl, appApi);
+    }
+
     const playbooksEl = document.getElementById('playbooks-root');
     if (playbooksEl && typeof getPlaybooks().mountPlaybookWizard === 'function') {
       getPlaybooks().mountPlaybookWizard(playbooksEl, appApi);
@@ -927,6 +1289,37 @@
 
   function init() {
     bindGlobalCopyDelegation();
+    applyTheme(loadTheme());
+    applyExperienceModeUI();
+    getGlossary().initGlossaryBindings();
+
+    const themeBtn = document.getElementById('theme-toggle-btn');
+    if (themeBtn) {
+      themeBtn.addEventListener('click', function () {
+        applyTheme(currentTheme === 'light' ? 'dark' : 'light');
+      });
+    }
+
+    const begModeBtn = document.getElementById('mode-beginner-btn');
+    if (begModeBtn) {
+      begModeBtn.addEventListener('click', function () {
+        setExperienceMode('beginner');
+      });
+    }
+
+    const opModeBtn = document.getElementById('mode-operator-btn');
+    if (opModeBtn) {
+      opModeBtn.addEventListener('click', function () {
+        setExperienceMode('operator');
+      });
+    }
+
+    const unlockOpBtn = document.getElementById('unlock-operator-tabs-btn');
+    if (unlockOpBtn) {
+      unlockOpBtn.addEventListener('click', function () {
+        setExperienceMode('operator');
+      });
+    }
 
     document.querySelectorAll('.nav-tab').forEach(function (btn) {
       btn.addEventListener('click', function () {
@@ -938,14 +1331,21 @@
     if (heroZero) {
       heroZero.addEventListener('click', function () {
         const lessons = getCurriculum().LESSONS;
-        if (lessons.length > 0) state.activeLessonId = lessons[0].id;
+        if (lessons.length > 0) {
+          state.activeLessonId = lessons[0].id;
+          state.activeTrackId = 'foundations';
+        }
         saveState();
+        renderBrassConveyor();
         renderTrackStrip();
         renderLessonSidebar();
         renderLessonContent();
         setActiveTab('lessons');
       });
     }
+
+    const heroEco = document.getElementById('hero-open-ecosystem');
+    if (heroEco) heroEco.addEventListener('click', function () { setActiveTab('ecosystem'); });
 
     const heroWizard = document.getElementById('hero-open-wizard');
     if (heroWizard) heroWizard.addEventListener('click', function () { setActiveTab('playbooks'); });
@@ -1034,8 +1434,10 @@
       resetBtn.addEventListener('click', function () {
         state = defaultState();
         saveState();
+        applyExperienceModeUI();
         updateMetrics();
         setActiveTab(state.activeTab);
+        renderBrassConveyor();
         renderTrackStrip();
         renderLessonSidebar();
         renderLessonContent();
@@ -1053,6 +1455,7 @@
     mountRichViews();
     updateMetrics();
     setActiveTab(state.activeTab || 'lessons', { skipHashSync: true });
+    renderBrassConveyor();
     renderTrackStrip();
     renderLessonSidebar();
     renderLessonContent();
@@ -1082,8 +1485,12 @@
   // Expose comprehensive test handle for smoke-test.sh
   window.__GAS_CITY_TUTOR__ = {
     STORAGE_KEY: STORAGE_KEY,
+    THEME_STORAGE_KEY: THEME_STORAGE_KEY,
+    get GLOSSARY() { return getGlossary(); },
+    get ECOSYSTEM() { return getEcosystem(); },
     get TRACKS() { return getCurriculum().TRACKS; },
     get LESSONS() { return getCurriculum().LESSONS; },
+    get MICRO_PRACTICES() { return getCurriculum().MICRO_PRACTICES; },
     get PLAYBOOKS() { return getPlaybooks(); },
     get CASE_STUDIES() { return getCaseStudies(); },
     get FIELD_GUIDE() { return getFieldGuide(); },
@@ -1094,6 +1501,9 @@
     get QUIZ_QUESTIONS() { return getReference().QUIZ_QUESTIONS; },
     get GUIDED_LABS() { return getReference().GUIDED_LABS; },
     getState: function () { return state; },
+    getTheme: function () { return currentTheme; },
+    setTheme: applyTheme,
+    setExperienceMode: setExperienceMode,
     appApi: appApi,
     buildWorkflowSnippet: buildWorkflowSnippet,
     getFilteredCommands: getFilteredCommands,

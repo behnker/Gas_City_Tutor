@@ -684,7 +684,7 @@
         '2+1 Terminal Pattern & `[prefix]` Decomposition: Keep 1 Mayor terminal (`gc session attach gastown.mayor`), 1 plain shell for secrets/ops (`gc freerouter add-key`, `wrangler`, `git push`), and at most 1 optional single-repo deep-focus session. Tag multi-repo requests by `[prefix]` (e.g. `[gct]` vs `[gfr]`) so Mayor files separate rig-scoped beads and asks a 1-line check if ambiguous.',
         '5-Step Governed Rig Lifecycle (`gc tutor onboard-rig`): Clone/init under `~/projects/<repo>`, register `--include gastown --start-suspended` with an auto-unique `--prefix`, write `.beads/` + `.gc/` + `.agents/` + `.claude/` + `.gitignore` into `.git/info/exclude`, install `.git/hooks/pre-commit` blocking runtime paths & raw key prefixes (`gsk_`, `cfut_`, `sk-or-`, `nvapi-`, `AIzaSy`), and bind `freerouter-private` (private) vs `freerouter-coding` (public OSS).',
         'Wake -> Dispatch -> Auto-Park (`gc tutor auto-park`): Resume target rigs on demand (`gc rig resume <rig>`), sling work to pools without `--assignee`, and run `gc tutor auto-park --apply` (default `--dry-run`) to suspend idle non-HQ rigs (`0` `in_progress` & `0` `ready` beads) for **0 idle patrol token burn**.',
-        'Zero-Prompt City Tune-Up (`gc tutor govern --enable`): Encodes all 4 governance controls into `city.toml`, `template-fragments/rig-governance.template.md`, and per-rig git hooks once — audited continuously via `gc doctor` (`doctor/rig-governance/run.sh`).'
+        'Zero-Prompt City Tune-Up (`gc tutor govern --enable` + `oversight-rig`): Encodes all 4 governance controls into `city.toml`, `template-fragments/rig-governance.template.md`, and per-rig git hooks once (audited via `gc doctor`), and scales across 10+ active repos with the official `oversight-rig` pack (one per-rig `project-lead` escalating only cross-cutting decisions to Mayor).'
       ],
       command:
         '# 1. Import Gas_City_Tutor PackV2 & enable 4-point City Auto-Governance:\n' +
@@ -710,9 +710,11 @@
   const widgetState = {
     welcome: {
       mode: 'engine',
-      goal: 'apps'
+      goal: 'apps',
+      showVisualCast: false
     },
     quickstart: {
+      osTab: 'windows',
       stepIdx: 0,
       checked: { s0: true, s1: false, s2: false, s3: false, s4: false, s5: false }
     },
@@ -869,11 +871,28 @@
         '<div class="mini-card" style="background:var(--bg-1);">' +
           '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">' +
             '<strong>Engine Pattern for ' + escapeHtml(activeGoal.title) + '</strong>' +
-            '<button class="btn btn-sm btn-carbon" data-w01-open-wizard="1" type="button">Open Full Playbook Wizard →</button>' +
+            '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+              '<button class="btn btn-sm" data-w01-toggle-cast="1" type="button">' + (st.showVisualCast ? 'Hide Visual Character &amp; Icon Guide' : 'View Illustrated Cast of Roles &amp; Lexicon') + '</button>' +
+              '<button class="btn btn-sm btn-carbon" data-w01-open-wizard="1" type="button">Open Full Playbook Wizard →</button>' +
+            '</div>' +
           '</div>' +
           '<p style="margin-bottom:10px;color:var(--text-1);">' + formatInlineCode(activeGoal.recipe) + '</p>' +
           renderCopySnippet(activeGoal.cmd, 'Copy') +
         '</div>' +
+        (st.showVisualCast
+          ? (
+            '<div class="visual-aid-grid">' +
+              '<figure class="visual-figure">' +
+                '<img src="assets/gas-city-characters.jpg" alt="Cast of Roles: Mayor, Polecat with Specialist Hats, Witness, Refinery, Deacon &amp; Dog, and Beads vs. Wisps" data-lightbox-src="assets/gas-city-characters.jpg" data-lightbox-caption="Approved Cast of Roles — Click outside or press Esc to close" />' +
+                '<figcaption><strong>Meet the Cast of Roles:</strong> The Mayor, Polecat (with Specialist Hats), Witness, Refinery, Deacon &amp; Dog, plus permanent Beads vs. temporary steam Wisps.</figcaption>' +
+              '</figure>' +
+              '<figure class="visual-figure">' +
+                '<img src="assets/gas-city-lexicon.jpg" alt="Steampunk Glassmorphic 8-Icon Lexicon" data-lightbox-src="assets/gas-city-lexicon.jpg" data-lightbox-caption="Steampunk-Glassmorphic 8-Icon Lexicon" />' +
+                '<figcaption><strong>Steampunk-Glassmorphic Visual Lexicon:</strong> Chamfered smoked-glass tiles illustrating every core Gas City concept at a glance.</figcaption>' +
+              '</figure>' +
+            '</div>'
+          )
+          : '') +
       '</div>';
 
     containerEl.querySelectorAll('[data-w01-mode]').forEach(function (btn) {
@@ -894,11 +913,80 @@
         appApi.navigateToTab('playbooks');
       });
     }
+    const castBtn = containerEl.querySelector('[data-w01-toggle-cast]');
+    if (castBtn) {
+      castBtn.addEventListener('click', function () {
+        st.showVisualCast = !st.showVisualCast;
+        renderWelcomeWidget(containerEl, appApi);
+      });
+    }
   }
 
-  /* ---- Lesson 02 Widget: Interactive 6-Step First-15-Minutes Launch Stepper ---- */
-  function renderQuickstartWidget(containerEl) {
+  /* ---- Lesson 02 Widget: OS Setup Picker (Windows 10/11 WSL2 / Mac / $0 Browser Tour) + 6-Step Launch Stepper ---- */
+  function renderQuickstartWidget(containerEl, appApi) {
     const st = widgetState.quickstart;
+    st.osTab = st.osTab || 'windows';
+    let osBodyHtml = '';
+    if (st.osTab === 'windows') {
+      osBodyHtml =
+        '<div class="mini-card" style="background:var(--bg-1);margin-bottom:14px;">' +
+          '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">' +
+            '<strong>Windows 10 / 11 Setup: Run Gas City Inside Fast Ubuntu WSL2</strong>' +
+            '<span class="tag tag-hydrogen">Recommended for Windows PCs</span>' +
+          '</div>' +
+          '<p style="margin:0 0 8px;font-size:0.84rem;color:var(--text-1);">Gas City, <code>tmux</code>, and <code>Dolt</code> run inside Microsoft\'s built-in <strong>Ubuntu WSL2</strong> Linux workspace. Follow these 3 quick checks once:</p>' +
+          '<div class="grid-3" style="margin-bottom:10px;">' +
+            '<div class="mini-card">' +
+              '<h4>1. Check or Install Ubuntu</h4>' +
+              '<p>Open <strong>PowerShell</strong> and check <code>wsl -l -v</code>. If Ubuntu isn\'t listed yet, install it in 1 line and restart once.</p>' +
+            '</div>' +
+            '<div class="mini-card">' +
+              '<h4>2. Stay in Linux <code>~</code> (Not <code>/mnt/c</code>)</h4>' +
+              '<p>Open the <strong>Ubuntu</strong> app from Start Menu and run <code>cd ~</code> so files live on fast <code>ext4</code> (<code>/home/you</code>), never <code>/mnt/c/Users</code>.</p>' +
+            '</div>' +
+            '<div class="mini-card">' +
+              '<h4>3. Add Core Tools</h4>' +
+              '<p>Install <code>git</code>, <code>tmux</code>, <code>jq</code>, and <code>python3-venv</code> (used by packs like <code>ast-lens</code>), plus <code>gc</code> and <code>dolt</code>.</p>' +
+            '</div>' +
+          '</div>' +
+          renderCopySnippet(
+            '# Step A (in Windows PowerShell — skip if Ubuntu is already installed):\n' +
+            'wsl --status || wsl --install -d Ubuntu-24.04\n\n' +
+            '# Step B (inside the Ubuntu terminal app — verify native ext4 home):\n' +
+            'cd ~ && pwd && df -T .\n' +
+            'sudo apt-get update && sudo apt-get install -y git curl jq tmux python3-venv',
+            'Copy Windows/Ubuntu Prep'
+          ) +
+        '</div>';
+    } else if (st.osTab === 'mac') {
+      osBodyHtml =
+        '<div class="mini-card" style="background:var(--bg-1);margin-bottom:14px;">' +
+          '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">' +
+            '<strong>Mac Setup (Apple Silicon &amp; Intel): 1-Command Homebrew Install</strong>' +
+            '<span class="tag tag-neon">macOS Terminal</span>' +
+          '</div>' +
+          '<p style="margin:0 0 9px;font-size:0.84rem;color:var(--text-1);">Open <strong>Terminal.app</strong> (or iTerm2) and install Gas City + Dolt + tmux via Homebrew, then create your city HQ under <code>~/gas-city</code>:</p>' +
+          renderCopySnippet(
+            'brew install gascity dolt tmux jq\n' +
+            'mkdir -p ~/gas-city ~/projects && cd ~/gas-city',
+            'Copy Mac Install'
+          ) +
+        '</div>';
+    } else {
+      osBodyHtml =
+        '<div class="mini-card" style="background:var(--bg-1);margin-bottom:14px;">' +
+          '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">' +
+            '<strong>$0 Browser Tour — Learn &amp; Practice Right Now With Zero Installation!</strong>' +
+            '<span class="tag tag-amber">Works on Any Laptop, Tablet, or Phone</span>' +
+          '</div>' +
+          '<p style="margin:0 0 10px;font-size:0.85rem;color:var(--text-1);">Not ready to install terminal tools yet? Everything in this tutor works right in your browser for <code>$0</code> — practice real <code>gc</code> commands in our virtual city, browse visual dashboards, or click through a live Beads project online:</p>' +
+          '<div style="display:flex;flex-wrap:wrap;gap:8px;">' +
+            '<button class="btn btn-primary btn-sm" data-w02-jump="terminal" type="button">Practice in Browser Terminal Sandbox →</button>' +
+            '<button class="btn btn-sm" data-w02-jump="ecosystem" type="button">Browse Visuals &amp; 18 Registry Packs →</button>' +
+            '<a class="btn btn-sm" href="https://demo.b9s.osen.co/" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">Open Live b9s Beads Demo (0 Install) ↗</a>' +
+          '</div>' +
+        '</div>';
+    }
     const steps = [
       {
         key: 's0',
@@ -949,9 +1037,15 @@
     containerEl.innerHTML =
       '<div class="interactive-box">' +
         '<div class="interactive-title">' +
-          '<span>Interactive First-15-Minutes Bootstrap Checklist</span>' +
+          '<span>Choose Your Setup Path + First-15-Minutes Bootstrap Checklist</span>' +
           '<span class="tag ' + (doneCount === steps.length ? 'tag-hydrogen' : 'tag-amber') + '">' + doneCount + '/' + steps.length + ' Launch Steps Verified</span>' +
         '</div>' +
+        '<div class="pill-group" style="border-bottom:1px solid var(--border);padding-bottom:10px;">' +
+          '<button class="pill-btn ' + (st.osTab === 'windows' ? 'active' : '') + '" data-w02-os="windows" type="button">Windows 10/11 (Ubuntu WSL2)</button>' +
+          '<button class="pill-btn ' + (st.osTab === 'mac' ? 'active' : '') + '" data-w02-os="mac" type="button">Mac (Homebrew)</button>' +
+          '<button class="pill-btn ' + (st.osTab === 'browser' ? 'active' : '') + '" data-w02-os="browser" type="button">$0 Browser Tour (Zero Install)</button>' +
+        '</div>' +
+        osBodyHtml +
         '<div class="pill-group">' +
           steps.map(function (s, i) {
             const mark = st.checked[s.key] ? '✓ ' : '';
@@ -977,10 +1071,23 @@
         '</div>' +
       '</div>';
 
+    containerEl.querySelectorAll('[data-w02-os]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        st.osTab = btn.getAttribute('data-w02-os');
+        renderQuickstartWidget(containerEl, appApi);
+      });
+    });
+    containerEl.querySelectorAll('[data-w02-jump]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        if (appApi && typeof appApi.navigateToTab === 'function') {
+          appApi.navigateToTab(btn.getAttribute('data-w02-jump'));
+        }
+      });
+    });
     containerEl.querySelectorAll('[data-w02-step]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         st.stepIdx = Number(btn.getAttribute('data-w02-step'));
-        renderQuickstartWidget(containerEl);
+        renderQuickstartWidget(containerEl, appApi);
       });
     });
     const toggleBtn = containerEl.querySelector('[data-w02-toggle]');
@@ -991,7 +1098,7 @@
         if (st.checked[k] && st.stepIdx < steps.length - 1) {
           st.stepIdx += 1;
         }
-        renderQuickstartWidget(containerEl);
+        renderQuickstartWidget(containerEl, appApi);
       });
     }
   }
@@ -1077,6 +1184,18 @@
             );
           }).join('') +
         '</div>';
+    } else if (st.view === 'visuals') {
+      bodyHtml =
+        '<div class="visual-aid-grid">' +
+          '<figure class="visual-figure">' +
+            '<img src="assets/gas-city-characters.jpg" alt="Gas City Cast of Roles &amp; Specialist Hats" data-lightbox-src="assets/gas-city-characters.jpg" data-lightbox-caption="Cast of Roles — Mayor, Polecat (with Specialist Hats), Witness, Refinery, Deacon &amp; Dog" />' +
+            '<figcaption><strong>Illustrated Cast of Roles:</strong> Notice how one nimble <strong>Polecat</strong> equips domain <strong>Specialist Hats</strong> (like Security or Frontend via <code>blackrim-personas</code>) instead of idling 10 separate agents!</figcaption>' +
+          '</figure>' +
+          '<figure class="visual-figure">' +
+            '<img src="assets/gas-city-lexicon.jpg" alt="Steampunk-Glassmorphic 8-Icon Lexicon" data-lightbox-src="assets/gas-city-lexicon.jpg" data-lightbox-caption="Steampunk-Glassmorphic 8-Icon Lexicon" />' +
+            '<figcaption><strong>Steampunk-Glassmorphic Lexicon:</strong> Click either sheet to inspect at full resolution.</figcaption>' +
+          '</figure>' +
+        '</div>';
     } else {
       bodyHtml =
         '<div class="do-dont-grid">' +
@@ -1103,6 +1222,7 @@
           '<button class="pill-btn ' + (st.view === 'roles' ? 'active' : '') + '" data-w03-view="roles" type="button">1. 7 Gas Town Roles</button>' +
           '<button class="pill-btn ' + (st.view === 'tiers' ? 'active' : '') + '" data-w03-view="tiers" type="button">2. Carbon / Neon / Hydrogen Tiers</button>' +
           '<button class="pill-btn ' + (st.view === 'pools' ? 'active' : '') + '" data-w03-view="pools" type="button">3. Provider Pools vs. Polecat Worktrees</button>' +
+          '<button class="pill-btn ' + (st.view === 'visuals' ? 'active' : '') + '" data-w03-view="visuals" type="button">4. Illustrated Character &amp; Hat Guide</button>' +
         '</div>' +
         bodyHtml +
       '</div>';
@@ -2605,7 +2725,7 @@
     const enabledCount = tuningsMeta.filter(function (t) { return Boolean(st.tunings[t.key]); }).length;
 
     const bundleLines = [
-      '# 1. Import Gas_City_Tutor v2.4 PackV2 (bundles commands + skill + doctor + template-fragment)',
+      '# 1. Import Gas_City_Tutor v3.0 PackV2 (bundles commands + skill + doctor + template-fragment)',
       'gc import add https://github.com/behnker/Gas_City_Tutor --name tutor',
       'gc tutor govern --dry-run   # Safe tomllib preview'
     ];
@@ -2826,9 +2946,156 @@
     }
   }
 
+  /* ==========================================================================
+   * 4. 30-SECOND INLINE MICRO-PRACTICES (ALL 14 LESSONS)
+   * ========================================================================== */
+  const MICRO_PRACTICES = {
+    welcome: {
+      prompt: 'Your laptop battery dies mid-build while an AI helper is editing files. Why is zero planning lost when you reopen Gas City?',
+      options: [
+        'Because tasks and step progress live in permanent Beads in Dolt, not volatile chat history',
+        'Because you have to re-paste yesterday\'s chat transcript manually',
+        'Because only one single agent is ever allowed to run at once'
+      ],
+      correct: 0,
+      feedback: 'Spot on! Workers are replaceable craftspeople, while Beads in Dolt hold the durable memory and step state.'
+    },
+    quickstart: {
+      prompt: 'You attached a project with `gc rig add ~/projects/my-app` and slung a task, yet 0 workers spawned. What 1 command wakes the project bay?',
+      options: [
+        '`gc rig start my-app`',
+        '`gc rig resume my-app` (newly added Rigs can start dormant for safety!)',
+        'Delete `.beads/` and re-clone Git'
+      ],
+      correct: 1,
+      feedback: 'Exactly! Rigs use `gc rig resume <rig>` and `gc rig suspend <rig>` so attaching a repo never unleashes surprise token burn.'
+    },
+    agents: {
+      prompt: 'Four Polecats are building overlapping features in parallel branches. Which role lines up their branches, runs tests, and merges safely onto `main`?',
+      options: [
+        'The Dog (`gastown.dog`)',
+        'The Refinery (`<rig>/gastown.refinery`)',
+        'Boot (`gastown.boot`)'
+      ],
+      correct: 1,
+      feedback: 'Right! Refinery is each Rig\'s serialized quality & merge gatekeeper so parallel Polecats never collide on `main`.'
+    },
+    cities: {
+      prompt: 'Which background engine loop watches waiting unclaimed tasks (`scale_check`) and automatically spawns or drains worker sessions?',
+      options: [
+        'The Reconciler governor loop inside the Gas City controller',
+        'A manual cron job you must click every 60 seconds',
+        'GitHub Pages static hosting'
+      ],
+      correct: 0,
+      feedback: 'Yes! The Reconciler continuously reconciles desired config (`city.toml`) and open routed demand against live sessions.'
+    },
+    rigs: {
+      prompt: 'Where should you file a feature Bead for `billing-api` so prefix routing (`routes.jsonl`) and Rig workers find it cleanly?',
+      options: [
+        'Inside the `billing-api` Rig store (`gc bd create --rig billing-api ...`)',
+        'In a sticky note on `/mnt/c/Desktop`',
+        'Hardcoded inside `.git/hooks/pre-commit`'
+      ],
+      correct: 0,
+      feedback: 'Correct! Two-level storage keeps project tasks scoped to the Rig that owns the code while `routes.jsonl` resolves prefixes city-wide.'
+    },
+    beads: {
+      prompt: 'You want `deploy-ui` to wait until `build-api` finishes. What is the exact `"X needs Y"` dependency command?',
+      options: [
+        '`gc bd dep add build-api deploy-ui` (backwards!)',
+        '`gc bd dep add deploy-ui build-api` ("deploy-ui needs build-api"), then check `gc bd blocked`',
+        'Pre-assign both tasks with `--assignee=polecat-1`'
+      ],
+      correct: 1,
+      feedback: 'Nailed it! Always read `gc bd dep add X Y` out loud as "X needs Y", and never pre-set `--assignee` on pool work.'
+    },
+    formulas: {
+      prompt: 'You want 3 helpers to audit SQL performance and write findings WITHOUT creating any Git branches, commits, or PRs. Which Formula fits?',
+      options: [
+        '`mol-polecat-work`',
+        '`mol-polecat-report` (zero-branch read-only investigation saved to Bead notes)',
+        '`mol-do-work`'
+      ],
+      correct: 1,
+      feedback: 'Perfect! `mol-polecat-report` keeps Git history 100% untouched while recording structured evidence in Bead notes.'
+    },
+    convoys: {
+      prompt: 'Before fanning out 5 parallel Polecats on a brand-new app Convoy, what should land first to avoid merge conflicts?',
+      options: [
+        'Close 1 shared foundation/scaffold Bead first, then fan out parallel workers onto separate files',
+        'Have all 5 workers edit `package.json` and `index.html` at the exact same second',
+        'Disable all automated tests'
+      ],
+      correct: 0,
+      feedback: 'Textbook orchestration! Landing shared types/scaffold first lets parallel Convoy legs fly with zero rebase churn.'
+    },
+    'research-automation': {
+      prompt: 'You want a lightweight Dog helper to sweep stale test artifacts automatically every 30 minutes without human prompts. What primitive runs this?',
+      options: [
+        'An Automated Order (`orders/<name>.toml` managed via `gc order list` / `gc order check`)',
+        'Leaving a chat tab open overnight with your finger on Enter',
+        '`git commit --amend`'
+      ],
+      correct: 0,
+      feedback: 'Exactly! `gc order` pairs `cron`, `cooldown`, or `event` triggers with Formulas or deterministic scripts.'
+    },
+    comms: {
+      prompt: 'A Polecat just pushed its branch and wants to wake Refinery with a zero-token ping ("MERGE_READY"). Should it send Mail or a Nudge?',
+      options: [
+        '`gc session nudge <rig>/gastown.refinery "MERGE_READY"` (ephemeral, zero-ledger wake signal)',
+        'Send 50 unarchived `gc mail send` messages per hour',
+        'Raw `tmux send-keys` into random panes'
+      ],
+      correct: 0,
+      feedback: 'Right! Nudge first for routine wake signals; save `gc mail` for durable escalations and archive read mail immediately.'
+    },
+    'security-wsl': {
+      prompt: 'On Windows 10/11 WSL2, where must `~/gas-city` and `~/projects` live so Dolt SQL and Git Worktrees run fast without lock stalls?',
+      options: [
+        'On native Ubuntu Linux `ext4` (`/home/<you>/...`), NEVER `/mnt/c/...`',
+        'Inside `/mnt/c/Windows/System32`',
+        'On a FAT32 USB thumb drive'
+      ],
+      correct: 0,
+      feedback: 'Crucial rule! Native Linux `ext4` avoids 9P cross-OS filesystem latency and keeps `flock` + Dolt transactions instant.'
+    },
+    'dolt-ops': {
+      prompt: 'Built-in 30-second health orders generate ~3,000 temporary steam `wisps` per day. How do you keep Dolt snappy after builds?',
+      options: [
+        'Run `rm -rf .beads/dolt` (destroys your ledger!)',
+        'Set `delete_after_close = "1h"` on `order_tracking`, park idle Rigs (`gc rig suspend`), and run `gc maintenance dolt-gc`',
+        'Never close any Beads'
+      ],
+      correct: 1,
+      feedback: 'Spot on! Bounding `order_tracking` wisp retention to `1h` + `gc maintenance dolt-gc` keeps `gc status` and `gc doctor` sub-second.'
+    },
+    'free-token-economics': {
+      prompt: 'You are coding on a PRIVATE proprietary repository using `gc-free-router`. Which virtual ring guarantees zero prompts train public models?',
+      options: [
+        '`gc-free-private` (filters strictly to verified `Zero-Train` / `No (Private-Safe)` endpoints at `$0.00` spend)',
+        'Any free tier that logs prompts for public training',
+        'Hardcoding raw API keys inside `index.html`'
+      ],
+      correct: 0,
+      feedback: '100%! `gc-free-private` enforces `Zero-Train` privacy (`Cloudflare`, `Groq`, `NVIDIA NIM`, `OVHcloud`) while capping Cloudflare at 9,500 Neurons.'
+    },
+    'multi-repo-governance': {
+      prompt: 'You manage 8 repos with one Mayor. How do you ask Mayor for changes in `Gas_City_Tutor` and `gc-free-router` without mixing tasks?',
+      options: [
+        'Tag goals with `[gct]` and `[gfr]` in 1 Mayor terminal and let `gc tutor auto-park --apply` sleep idle Rigs afterward',
+        'Open 16 separate Mayor terminals in `/mnt/c`',
+        'Commit `.beads/` into every GitHub repo'
+      ],
+      correct: 0,
+      feedback: 'Master-level governance! Prefix decomposition + `gc tutor govern --enable` + `gc tutor auto-park` scales one Mayor across your whole portfolio.'
+    }
+  };
+
   root.GCT.CURRICULUM = {
     TRACKS: TRACKS,
     LESSONS: LESSONS,
+    MICRO_PRACTICES: MICRO_PRACTICES,
     renderLessonWidget: renderLessonWidget
   };
 })();

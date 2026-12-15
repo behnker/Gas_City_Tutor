@@ -1380,11 +1380,25 @@
       });
     }
 
+    function enhanceInspectorJargon(targetEl) {
+      if (window.GCT && window.GCT.GLOSSARY && typeof window.GCT.GLOSSARY.enhanceContainer === 'function') {
+        window.GCT.GLOSSARY.enhanceContainer(targetEl);
+      }
+    }
+
+    function annotateInspectorHtml(rawHtml) {
+      if (window.GCT && window.GCT.GLOSSARY && typeof window.GCT.GLOSSARY.annotateProseHtml === 'function') {
+        return window.GCT.GLOSSARY.annotateProseHtml(rawHtml);
+      }
+      return rawHtml;
+    }
+
     function updateInspectorOnly(filtered) {
       const list = filtered || filterStudies(searchQuery, activeCategory);
       const inspectorEl = findEl('cs-inspector');
       if (inspectorEl) {
-        inspectorEl.innerHTML = buildInspectorHtml(list);
+        inspectorEl.innerHTML = annotateInspectorHtml(buildInspectorHtml(list));
+        enhanceInspectorJargon(inspectorEl);
         bindInspectorEvents(inspectorEl, list);
       }
     }
@@ -1442,8 +1456,10 @@
         buildGalleryHtml(initialFiltered) +
       '</div>' +
       '<div id="cs-inspector">' +
-        buildInspectorHtml(initialFiltered) +
+        annotateInspectorHtml(buildInspectorHtml(initialFiltered)) +
       '</div>';
+
+    enhanceInspectorJargon(findEl('cs-inspector') || containerEl);
 
     const searchInput = findEl('cs-search');
     if (searchInput) {

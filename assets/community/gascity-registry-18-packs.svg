@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 450" width="980" height="450">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#050912"/>
+      <stop offset="55%" stop-color="#0a1422"/>
+      <stop offset="100%" stop-color="#070d17"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1a2739" stop-opacity="0.88"/>
+      <stop offset="100%" stop-color="#0c131e" stop-opacity="0.95"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f2d995"/>
+      <stop offset="55%" stop-color="#d7b35d"/>
+      <stop offset="100%" stop-color="#a97e37"/>
+    </linearGradient>
+  </defs>
+  <rect width="980" height="450" fill="url(#bg)"/>
+  <!-- Subtle architectural grid -->
+  <g stroke="#7caade" stroke-opacity="0.06" stroke-width="1">
+    <line x1="0" y1="90" x2="980" y2="90"/><line x1="0" y1="180" x2="980" y2="180"/>
+    <line x1="0" y1="270" x2="980" y2="270"/><line x1="0" y1="360" x2="980" y2="360"/>
+    <line x1="245" y1="0" x2="245" y2="450"/><line x1="490" y1="0" x2="490" y2="450"/><line x1="735" y1="0" x2="735" y2="450"/>
+  </g>
+
+  <text x="36" y="42" font-family="Space Grotesk, Inter, system-ui, sans-serif" font-size="21" font-weight="700" fill="#f8fbff">registry.gascity.com — 18 Official &amp; Community Packs + Steampunk Glassmorphic Tokens</text>
+  <text x="36" y="65" font-family="Saira, Inter, system-ui, sans-serif" font-size="13.5" fill="#b1c0d1">Deep Midnight Navy (#050912) · Smoked Glass Panels (blur 14px + chrome hairlines) · Focused Burnished Gold (#D7B35D)</text>
+
+  <!-- 4 Glassmorphic Category Panels -->
+  <g transform="translate(36, 90)" font-family="Saira, Inter, system-ui, sans-serif">
+    <!-- Panel 1 -->
+    <rect x="0" y="0" width="218" height="250" rx="8" fill="url(#glass)" stroke="#d7b35d" stroke-opacity="0.55" stroke-width="1.2"/>
+    <rect x="14" y="14" width="128" height="20" rx="10" fill="url(#gold)"/>
+    <text x="78" y="28" text-anchor="middle" font-size="10.5" font-weight="700" fill="#08111a">1. BUILD FACTORIES (6)</text>
+    <text x="16" y="56" font-size="12.5" font-weight="600" fill="#f2d995">• bmad (v0.1.1)</text>
+    <text x="24" y="72" font-size="11" fill="#b1c0d1">PRD → Arch → Epics → Review</text>
+    <text x="16" y="96" font-size="12.5" font-weight="600" fill="#f8fbff">• gstack (v0.1.1)</text>
+    <text x="24" y="112" font-size="11" fill="#b1c0d1">Garry Tan founder sprint</text>
+    <text x="16" y="136" font-size="12.5" font-weight="600" fill="#f8fbff">• compound-engineering</text>
+    <text x="24" y="152" font-size="11" fill="#b1c0d1">Every Inc. reviewer fanout</text>
+    <text x="16" y="176" font-size="12.5" font-weight="600" fill="#f8fbff">• superpowers (obra TDD)</text>
+    <text x="16" y="198" font-size="12.5" font-weight="600" fill="#a9ceff">• tommy-ca/pstack</text>
+    <text x="16" y="220" font-size="12.5" font-weight="600" fill="#a9ceff">• wespd/cacc-twin-team</text>
+    <text x="24" y="236" font-size="11" fill="#9aabbf">Claude Mayor + GPT workers</text>
+
+    <!-- Panel 2 -->
+    <rect x="230" y="0" width="218" height="250" rx="8" fill="url(#glass)" stroke="#ced7e2" stroke-opacity="0.22"/>
+    <text x="246" y="28" font-size="11" font-weight="700" letter-spacing="0.08em" fill="#a9ceff">2. SCALE &amp; PR QUALITY (4)</text>
+    <text x="246" y="56" font-size="12.5" font-weight="600" fill="#f2d995">• oversight-rig (v0.1.0)</text>
+    <text x="254" y="73" font-size="11" fill="#b1c0d1">Adds per-rig project-lead so</text>
+    <text x="254" y="88" font-size="11" fill="#b1c0d1">Mayor never bottlenecks!</text>
+    <text x="246" y="116" font-size="12.5" font-weight="600" fill="#f8fbff">• pr-pipeline (v0.1.0)</text>
+    <text x="254" y="132" font-size="11" fill="#b1c0d1">6 PR blast-radius &amp; ship mols</text>
+    <text x="246" y="160" font-size="12.5" font-weight="600" fill="#f8fbff">• cass (v0.1.1)</text>
+    <text x="254" y="176" font-size="11" fill="#b1c0d1">Agent Session Search overlay</text>
+    <text x="246" y="204" font-size="12.5" font-weight="600" fill="#f8fbff">• contributing-to-gascity</text>
+    <text x="254" y="220" font-size="11" fill="#b1c0d1">Self-audit + stops pre-push</text>
+
+    <!-- Panel 3 -->
+    <rect x="460" y="0" width="218" height="250" rx="8" fill="url(#glass)" stroke="#ced7e2" stroke-opacity="0.22"/>
+    <text x="476" y="28" font-size="11" font-weight="700" letter-spacing="0.08em" fill="#6db58a">3. CLOUD &amp; CHAT ADAPTERS (6)</text>
+    <text x="476" y="56" font-size="12.5" font-weight="600" fill="#6db58a">• runtime-cloudflare</text>
+    <text x="484" y="73" font-size="11" fill="#b1c0d1">Run GC agent sessions on</text>
+    <text x="484" y="88" font-size="11" fill="#b1c0d1">Cloudflare RPP v0 runtime!</text>
+    <text x="476" y="116" font-size="12.5" font-weight="600" fill="#f8fbff">• github (webhook intake)</text>
+    <text x="476" y="142" font-size="12.5" font-weight="600" fill="#f8fbff">• discord (bot &amp; prompts)</text>
+    <text x="476" y="168" font-size="12.5" font-weight="600" fill="#f8fbff">• slack-mini (light bridge)</text>
+    <text x="476" y="194" font-size="12.5" font-weight="600" fill="#f8fbff">• slack-channel (routing)</text>
+    <text x="476" y="220" font-size="12.5" font-weight="600" fill="#f8fbff">• slack-full (full adapter)</text>
+
+    <!-- Panel 4 -->
+    <rect x="690" y="0" width="218" height="250" rx="8" fill="url(#glass)" stroke="#ced7e2" stroke-opacity="0.22"/>
+    <text x="706" y="28" font-size="11" font-weight="700" letter-spacing="0.08em" fill="#f2d995">4. CORE &amp; PUBLISH PATH (2+2)</text>
+    <text x="706" y="56" font-size="12.5" font-weight="600" fill="#f8fbff">• gastown (v0.1.13)</text>
+    <text x="714" y="72" font-size="11" fill="#b1c0d1">Mayor/Polecat/Refinery core</text>
+    <text x="706" y="100" font-size="12.5" font-weight="600" fill="#f8fbff">• gascity (v0.1.7)</text>
+    <text x="714" y="116" font-size="11" fill="#b1c0d1">Planning &amp; implementation</text>
+    <line x1="706" y1="138" x2="892" y2="138" stroke="#ced7e2" stroke-opacity="0.2"/>
+    <text x="706" y="162" font-size="12" font-weight="700" fill="#f2d995">★ Publish Our Packs Next:</text>
+    <text x="706" y="184" font-family="IBM Plex Mono, monospace" font-size="11" fill="#6db58a">behnker/tutor</text>
+    <text x="706" y="204" font-family="IBM Plex Mono, monospace" font-size="11" fill="#6db58a">behnker/freerouter</text>
+    <text x="706" y="228" font-size="11" fill="#b1c0d1">via gc pack registry publish</text>
+  </g>
+
+  <!-- Bottom Glass Token Bar -->
+  <rect x="36" y="356" width="908" height="72" rx="8" fill="url(#glass)" stroke="#ced7e2" stroke-opacity="0.22"/>
+  <text x="56" y="382" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="600" fill="#f8fbff">Extracted Official CSS Tokens (registry.gascity.com &amp; gascity.com):</text>
+  <text x="56" y="406" font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#b1c0d1">--gc-navy-900:#050912 · .glass-panel{backdrop-filter:blur(14px); border:1px solid #ced7e22e} · --gc-gold-400:#d7b35d · Space Grotesk / Saira / IBM Plex Mono</text>
+</svg>

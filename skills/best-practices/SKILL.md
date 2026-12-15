@@ -215,7 +215,7 @@ Use this skill whenever coordinating, dispatching, executing, reviewing, or trou
 - **2+1 Terminal Architecture & `[prefix]` Decomposition:**
   - Run **1 Mayor terminal** (`gc session attach gastown.mayor`), **1 plain shell** for hidden-input secret entry (`gc freerouter add-key`, `wrangler`, `git push`), and at most **1 optional per-repo deep-focus session** — never open 10 Mayor terminals or edit 5 apps inline in one chat.
   - Prefix multi-repo prompts (`[gct] ...`, `[gfr] ...`) so Mayor maps prefixes via `gc rig list` / `.beads/routes.jsonl` into separate rig-scoped beads (`gc bd create --rig <rig>`), asking a 1-line check if ambiguous.
-- **PackV2 Auto-Governance Primitives (`tutor` v2.4.0):**
+- **PackV2 Auto-Governance Primitives (`tutor` v3.0.0):**
   - `gc tutor govern --enable` installs `template-fragments/rig-governance.template.md` (`"rig-governance"` in `[agent_defaults] append_fragments`), enforces `[beads.policies.order_tracking] delete_after_close = "1h"` + `[maintenance.dolt] enabled = true`, and backfills `.git/info/exclude` + pre-commit runtime/secret protection across every registered rig.
   - `gc tutor onboard-rig <path-or-git-url> [--private|--public]` registers repos `--include gastown --start-suspended` with unique `--prefix`, `.git/info/exclude` (`.beads/`, `.gc/`, `.agents/`, `.claude/`, `.gitignore`), `.git/hooks/pre-commit` (`gsk_`, `cfut_`, `sk-or-`, `nvapi-`, `AIzaSy`), and privacy-matched `freerouter-private` vs `freerouter-coding` bindings.
   - `gc tutor auto-park [--apply | --dry-run]` inspects active non-HQ rigs and suspends idle rigs (`0` `in_progress` & `0` `ready` beads) so dormant projects burn **0 patrol tokens** (see companion skill `tutor.rig-governance`).

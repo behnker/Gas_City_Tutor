@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 410" width="980" height="410">
+  <rect width="980" height="410" fill="#fbf7f3"/>
+  <text x="36" y="42" font-family="Inter, system-ui, sans-serif" font-size="20" font-weight="600" fill="#1f1d1c">First-Party Multi-City &amp; Desktop Surfaces: Wasteland Federation (wl) + T3Bridge (#2377)</text>
+  <text x="36" y="65" font-family="Inter, system-ui, sans-serif" font-size="13" fill="#5e5752">Connecting multiple independent Gas Cities via DoltHub Commons &amp; driving sessions from T3Code</text>
+
+  <!-- Left: Wasteland Federation -->
+  <rect x="36" y="88" width="560" height="290" rx="6" fill="#f3ede6" stroke="#d8cfc6"/>
+  <text x="56" y="118" font-family="Inter, system-ui, sans-serif" font-size="15.5" font-weight="600" fill="#1f1d1c">gastownhall/wasteland (wl v0.4.0 · MIT · Installed &amp; SHA256-Verified)</text>
+  <text x="56" y="140" font-family="Inter, system-ui, sans-serif" font-size="12.5" fill="#5e5752">Sovereign DoltHub forks of a shared Wanted Board (e.g. hop/wl-commons)</text>
+  <line x1="56" y1="154" x2="576" y2="154" stroke="#d8cfc6"/>
+
+  <rect x="56" y="170" width="155" height="82" rx="5" fill="#fbf7f3" stroke="#d8cfc6"/>
+  <text x="133" y="196" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="600" fill="#1f1d1c">Gas City A</text>
+  <text x="133" y="216" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#3a6b4c">wl claim w-abc</text>
+  <text x="133" y="234" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="11" fill="#5e5752">Sovereign fork</text>
+
+  <text x="223" y="215" font-family="Inter, system-ui, sans-serif" font-size="16" fill="#6f6761">⇄</text>
+
+  <rect x="242" y="166" width="160" height="90" rx="5" fill="#e9f2ec" stroke="#3a6b4c" stroke-width="1.5"/>
+  <text x="322" y="191" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="600" fill="#274b34">DoltHub Commons</text>
+  <text x="322" y="211" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="11.5" fill="#274b34">• Wanted Board</text>
+  <text x="322" y="228" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="11.5" fill="#274b34">• Rig Registry</text>
+  <text x="322" y="245" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="11.5" fill="#274b34">• Character Sheets</text>
+
+  <text x="411" y="215" font-family="Inter, system-ui, sans-serif" font-size="16" fill="#6f6761">⇄</text>
+
+  <rect x="428" y="170" width="148" height="82" rx="5" fill="#fbf7f3" stroke="#d8cfc6"/>
+  <text x="502" y="196" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="600" fill="#1f1d1c">Gas City B</text>
+  <text x="502" y="216" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#3a6b4c">wl done --evidence</text>
+  <text x="502" y="234" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="11" fill="#5e5752">Earns reputation</text>
+
+  <text x="56" y="286" font-family="Inter, system-ui, sans-serif" font-size="12.5" font-weight="600" fill="#1f1d1c">3 Built-In Interfaces Sharing One SDK:</text>
+  <text x="56" y="308" font-family="Inter, system-ui, sans-serif" font-size="12.5" fill="#5e5752">1. CLI: wl join · wl browse · wl claim · wl done · wl profile &lt;handle&gt;</text>
+  <text x="56" y="328" font-family="Inter, system-ui, sans-serif" font-size="12.5" fill="#5e5752">2. Terminal UI: wl tui (full-screen Bubbletea wanted board)</text>
+  <text x="56" y="348" font-family="Inter, system-ui, sans-serif" font-size="12.5" fill="#3a6b4c">3. Browser UI: wl serve → http://localhost:8999 (great for non-terminal collaborators!)</text>
+
+  <!-- Right: gascity PR #2377 t3bridge -->
+  <rect x="616" y="88" width="328" height="290" rx="6" fill="#f3ede6" stroke="#d8cfc6"/>
+  <text x="636" y="118" font-family="Inter, system-ui, sans-serif" font-size="15.5" font-weight="600" fill="#1f1d1c">gascity PR #2377: Native t3bridge</text>
+  <text x="636" y="140" font-family="Inter, system-ui, sans-serif" font-size="12.5" fill="#3a6b4c">✓ Merged &amp; verified inside our gc 1.5.1!</text>
+  <line x1="636" y1="154" x2="924" y2="154" stroke="#d8cfc6"/>
+  <text x="636" y="182" font-family="Inter, system-ui, sans-serif" font-size="12.5" fill="#1f1d1c">• First-class session provider:</text>
+  <text x="648" y="202" font-family="ui-monospace, monospace" font-size="12" fill="#722525">internal/runtime/t3bridge</text>
+  <text x="636" y="230" font-family="Inter, system-ui, sans-serif" font-size="12.5" fill="#1f1d1c">• Bridges Gas City sessions directly</text>
+  <text x="648" y="248" font-family="Inter, system-ui, sans-serif" font-size="12.5" fill="#1f1d1c">into T3Code desktop/GUI threads</text>
+  <text x="636" y="276" font-family="Inter, system-ui, sans-serif" font-size="12.5" fill="#1f1d1c">• Thread reuse + structured startup</text>
+  <text x="648" y="294" font-family="Inter, system-ui, sans-serif" font-size="12.5" fill="#1f1d1c">envelopes (Assignment / Context / GC)</text>
+  <text x="636" y="330" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#5e5752">GCT Lesson fit: explains how Gas City</text>
+  <text x="636" y="348" font-family="Inter, system-ui, sans-serif" font-size="12" fill="#5e5752">decouples orchestration from tmux/T3Code!</text>
+</svg>
