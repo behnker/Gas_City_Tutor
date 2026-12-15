@@ -1060,8 +1060,229 @@
   ];
 
   /* =========================================================================
-   * 5. FREE-TOKEN WATERFALL & city.toml OPTIMIZER (Cloudflare + app.kilo.ai)
+   * 5. 10-PROVIDER FREE-TOKEN WATERFALL, 429 FAILOVER & city.toml GENERATOR
+   *    (Companion PackV2: https://github.com/behnker/gc-free-router)
    * ========================================================================= */
+  const FREE_TOKEN_PROVIDERS = [
+    {
+      id: 'cloudflare',
+      num: 1,
+      name: 'Cloudflare Workers AI',
+      shortName: 'Cloudflare Workers AI',
+      consoleUrl: 'https://dash.cloudflare.com/',
+      endpoint: 'https://api.cloudflare.com/client/v4/accounts/<ID>/ai/v1',
+      quota: '10,000 Neurons/day (9,500 watermark · resets 00:00 UTC)',
+      guardrail: 'Hard local pre-flight cutoff at 9,500 Neurons/day (95% watermark) defeats Workers Paid $0.011/1k trap',
+      privacy: 'private-safe',
+      envKey: 'CF_API_TOKEN',
+      addKeyCmd: 'save-cloudflare-key',
+      keyless: false,
+      defaultConfigured: true,
+      codingModel: '@cf/qwen/qwen2.5-coder-32b-instruct',
+      patrolModel: '@cf/meta/llama-3.3-70b-instruct-fp8-fast',
+      exhaustLabel: '9,500-Neuron Cap',
+      dailyCapacityK: 428
+    },
+    {
+      id: 'groq',
+      num: 2,
+      name: 'Groq',
+      shortName: 'Groq LPU',
+      consoleUrl: 'https://console.groq.com/',
+      endpoint: 'https://api.groq.com/openai/v1',
+      quota: 'Free developer RPM / TPD tier',
+      guardrail: 'Instant Retry-After 429 cooldown + $0 developer key policy',
+      privacy: 'private-safe',
+      envKey: 'GROQ_API_KEY',
+      addKeyCmd: 'gc freerouter add-key groq',
+      keyless: false,
+      defaultConfigured: true,
+      codingModel: 'llama-3.3-70b-versatile',
+      patrolModel: 'llama-3.1-8b-instant',
+      exhaustLabel: '429 RPM/TPD',
+      dailyCapacityK: 500
+    },
+    {
+      id: 'gemini',
+      num: 3,
+      name: 'Google AI Studio',
+      shortName: 'Google AI Studio',
+      consoleUrl: 'https://aistudio.google.com/',
+      endpoint: 'https://generativelanguage.googleapis.com/v1beta/openai/',
+      quota: 'gemini-2.5-flash 1M context (Free RPM/RPD)',
+      guardrail: 'oss-only: unpaid tier logs/trains on prompts outside EEA',
+      privacy: 'oss-only',
+      envKey: 'GEMINI_API_KEY',
+      addKeyCmd: 'gc freerouter add-key gemini',
+      keyless: false,
+      defaultConfigured: true,
+      codingModel: 'gemini-2.5-flash',
+      patrolModel: 'gemini-2.5-flash-lite',
+      exhaustLabel: '429 RPD Cap',
+      dailyCapacityK: 650
+    },
+    {
+      id: 'nvidia',
+      num: 4,
+      name: 'NVIDIA NIM',
+      shortName: 'NVIDIA NIM',
+      consoleUrl: 'https://build.nvidia.com/',
+      endpoint: 'https://integrate.api.nvidia.com/v1',
+      quota: 'Free prototyping credits · ~40 RPM',
+      guardrail: '~40 RPM sliding window breaker + zero-training prototyping endpoint',
+      privacy: 'private-safe',
+      envKey: 'NVIDIA_API_KEY',
+      addKeyCmd: 'gc freerouter add-key nvidia',
+      keyless: false,
+      defaultConfigured: true,
+      codingModel: 'qwen/qwen2.5-coder-32b-instruct',
+      patrolModel: 'meta/llama-3.3-70b-instruct',
+      exhaustLabel: '429 (40 RPM)',
+      dailyCapacityK: 460
+    },
+    {
+      id: 'zai',
+      num: 5,
+      name: 'Z.AI / Zhipu',
+      shortName: 'Z.AI (GLM)',
+      consoleUrl: 'https://z.ai/',
+      endpoint: 'https://api.z.ai/api/paas/v4/',
+      quota: 'glm-4.7-flash free tier',
+      guardrail: 'Strict concurrency=1 in-flight semaphore + oss-only filter',
+      privacy: 'oss-only',
+      envKey: 'ZAI_API_KEY',
+      addKeyCmd: 'gc freerouter add-key zai',
+      keyless: false,
+      defaultConfigured: false,
+      codingModel: 'glm-4.7-flash',
+      patrolModel: 'glm-4.7-flash',
+      exhaustLabel: '429 / Busy (c=1)',
+      dailyCapacityK: 340
+    },
+    {
+      id: 'kilo',
+      num: 6,
+      name: 'Kilo AI',
+      shortName: 'Kilo AI (:free)',
+      consoleUrl: 'https://app.kilo.ai/',
+      endpoint: 'https://api.kilo.ai/api/gateway/',
+      quota: 'kilo/...:free ($0/M community models)',
+      guardrail: 'Strict :free & kilo-auto/free suffix allowlist ($0-only)',
+      privacy: 'oss-only',
+      envKey: 'KILO_API_KEY',
+      addKeyCmd: 'gc freerouter add-key kilo',
+      keyless: false,
+      defaultConfigured: true,
+      codingModel: 'kilo/kilo-auto/free',
+      patrolModel: 'kilo/nvidia/nemotron-3.5-lightning:free',
+      exhaustLabel: '429 Throttle',
+      dailyCapacityK: 540
+    },
+    {
+      id: 'opencode',
+      num: 7,
+      name: 'OpenCode',
+      shortName: 'OpenCode Zen',
+      consoleUrl: 'https://opencode.ai/',
+      endpoint: 'https://opencode.ai/zen/v1',
+      quota: 'Zen $0 free catalog tier',
+      guardrail: 'Strict $0 catalog model IDs allowlist (blocks non-zero IDs pre-flight)',
+      privacy: 'oss-only',
+      envKey: 'OPENCODE_API_KEY',
+      addKeyCmd: 'gc freerouter add-key opencode',
+      keyless: false,
+      defaultConfigured: false,
+      codingModel: 'glm-4.7-free',
+      patrolModel: 'big-pickle',
+      exhaustLabel: '429 Throttle',
+      dailyCapacityK: 300
+    },
+    {
+      id: 'tokenrouter',
+      num: 8,
+      name: 'TokenRouter',
+      shortName: 'TokenRouter',
+      consoleUrl: 'https://tokenrouter.com/',
+      endpoint: 'https://api.tokenrouter.com/v1',
+      quota: '-free models + $0 spend cap',
+      guardrail: 'Strict -free model suffix + $0 hard spend cap',
+      privacy: 'oss-only',
+      envKey: 'TOKENROUTER_API_KEY',
+      addKeyCmd: 'gc freerouter add-key tokenrouter',
+      keyless: false,
+      defaultConfigured: false,
+      codingModel: 'qwen3-coder-free',
+      patrolModel: 'gpt-oss-120b-free',
+      exhaustLabel: '429 Cap',
+      dailyCapacityK: 280
+    },
+    {
+      id: 'blockrun',
+      num: 9,
+      name: 'BlockRun',
+      shortName: 'BlockRun',
+      consoleUrl: 'https://blockrun.ai/',
+      endpoint: 'https://api.blockrun.ai/v1',
+      quota: '$0 open / flash tier',
+      guardrail: 'x402 paid micropayments hard-disabled ($0 open/flash tier only)',
+      privacy: 'oss-only',
+      envKey: 'BLOCKRUN_API_KEY',
+      addKeyCmd: 'gc freerouter add-key blockrun',
+      keyless: false,
+      defaultConfigured: false,
+      codingModel: 'blockrun/open-coder-free',
+      patrolModel: 'blockrun/flash-free',
+      exhaustLabel: '429 Cap',
+      dailyCapacityK: 240
+    },
+    {
+      id: 'ovhcloud',
+      num: 10,
+      name: 'OVHcloud AI Endpoints',
+      shortName: 'OVHcloud EU (Keyless)',
+      consoleUrl: 'https://endpoints.ai.cloud.ovh.net/',
+      endpoint: 'https://oai.endpoints.kepler.ai.cloud.ovh.net/v1',
+      quota: 'Keyless "" anonymous EU sandbox',
+      guardrail: 'Low-RPM circuit breaker · active out-of-the-box with 0 keys (EU GDPR)',
+      privacy: 'private-safe',
+      envKey: 'OVH_AI_ENDPOINTS_ACCESS_TOKEN',
+      addKeyCmd: 'gc freerouter add-key ovhcloud',
+      keyless: true,
+      defaultConfigured: true,
+      codingModel: 'Qwen2.5-Coder-32B-Instruct',
+      patrolModel: 'Meta-Llama-3_3-70B-Instruct',
+      exhaustLabel: '429 Low-RPM',
+      dailyCapacityK: 210
+    }
+  ];
+
+  const CAPABILITY_RINGS = {
+    'gc-free-coding': {
+      id: 'gc-free-coding',
+      label: 'gc-free-coding (Ring A: Polecats & Refinery Review)',
+      shortLabel: 'gc-free-coding (Ring A · Coding)',
+      roles: 'Polecats (mol-do-work / mol-polecat-work), mol-polecat-report audits, code review legs',
+      order: ['gemini', 'nvidia', 'groq', 'cloudflare', 'kilo', 'zai', 'opencode', 'tokenrouter', 'blockrun', 'ovhcloud'],
+      summary: 'Prioritizes deep coding & 1M-context reasoning models first (Gemini 2.5 Flash, NVIDIA Qwen-Coder-32B, Groq Llama-3.3-70B, Cloudflare Qwen-Coder-32B, Kilo :free) down to keyless OVHcloud.'
+    },
+    'gc-free-patrol': {
+      id: 'gc-free-patrol',
+      label: 'gc-free-patrol (Ring B: Witness, Deacon & Dogs)',
+      shortLabel: 'gc-free-patrol (Ring B · Patrol)',
+      roles: 'Witness 30s patrols, Deacon health sweeps, Boot checks, bd.dog & gastown.dog hygiene',
+      order: ['cloudflare', 'groq', 'gemini', 'zai', 'nvidia', 'kilo', 'opencode', 'tokenrouter', 'blockrun', 'ovhcloud'],
+      summary: 'Prioritizes ultra-fast, high-RPM / edge-cached endpoints (Cloudflare Workers AI behind gas-city-gw 1h prompt cache, Groq 8B Instant, Gemini Flash-Lite, Z.AI Flash) to absorb 24/7 patrols at $0.'
+    },
+    'gc-free-private': {
+      id: 'gc-free-private',
+      label: 'gc-free-private (Strict Private-Safe Zero-Training Filter)',
+      shortLabel: 'gc-free-private (Private-Safe Only)',
+      roles: 'Proprietary repositories, confidential customer logic, internal ops & private patrols',
+      order: ['nvidia', 'groq', 'cloudflare', 'ovhcloud', 'gemini', 'zai', 'kilo', 'opencode', 'tokenrouter', 'blockrun'],
+      summary: 'Hard-filters out all 6 oss-only prompt-logging free tiers and fails over strictly across the 4 private-safe endpoints (NVIDIA NIM, Groq, Cloudflare <=9,500 Neurons, OVHcloud EU).'
+    }
+  };
+
   function normalizeBoolOption(val, defaultVal) {
     if (val === undefined || val === null) return defaultVal;
     if (typeof val === 'boolean') return val;
@@ -1085,14 +1306,23 @@
     return 'public';
   }
 
+  function normalizeRingId(rawRing) {
+    const r = String(rawRing || 'gc-free-coding').trim().toLowerCase();
+    if (r === 'gc-free-patrol' || r === 'patrol' || r === 'ring-b') return 'gc-free-patrol';
+    if (r === 'gc-free-private' || r === 'private' || r === 'private-safe') return 'gc-free-private';
+    return 'gc-free-coding';
+  }
+
   /**
-   * Pure 4-tier Free-Token Waterfall calculator & verified `city.toml` + `kilo.json` generator.
-   * Combines Cloudflare AI Gateway prompt caching (Tier 0), Cloudflare Workers AI 10,000 free
-   * Neurons/day (Tier 1), Kilo Code CLI v7.8.40 + app.kilo.ai $0/M `:free` models (Tier 2, gated
-   * by Repo Privacy Mode), and Antigravity Carbon/Neon / Opus reserve (Tier 3).
+   * Pure 10-Provider Free-Token Waterfall (`gc-free-router` v1.0) & 429 / 9,500-Neuron
+   * failover simulator + copy-ready `gc import add` & `city.toml` generator.
+   * Preserves full backwards-compatibility with v2.2 option & output fields.
    */
   function computeFreeTokenWaterfall(optsInput) {
     const o = optsInput || {};
+
+    const ringId = normalizeRingId(o.ring || o.virtualModel || o.capabilityRing);
+    const ringDef = CAPABILITY_RINGS[ringId] || CAPABILITY_RINGS['gc-free-coding'];
 
     const rawPatrols = String(o.patrols !== undefined ? o.patrols : (o.backgroundPatrols !== undefined ? o.backgroundPatrols : (o.dogs !== undefined ? o.dogs : '24x7'))).trim().toLowerCase();
     const patrols = (rawPatrols === 'low' || rawPatrols === 'minimal' || rawPatrols === 'parked' || rawPatrols === '1') ? 'low' : '24x7';
@@ -1112,31 +1342,127 @@
       ? 'light'
       : ((rawArch === 'intensive' || rawArch === 'heavy' || rawArch === 'high' || rawArch === 'large' || rawArch === '3') ? 'intensive' : 'standard');
 
-    const cloudflareWorkersAi = normalizeBoolOption(
-      o.cloudflareWorkersAi !== undefined ? o.cloudflareWorkersAi : (o.useCloudflare !== undefined ? o.useCloudflare : (o.cfWorkersAi !== undefined ? o.cfWorkersAi : o.cloudflare)),
-      true
-    );
     const cloudflareGateway = normalizeBoolOption(
       o.cloudflareGateway !== undefined ? o.cloudflareGateway : (o.useGateway !== undefined ? o.useGateway : (o.cfGateway !== undefined ? o.cfGateway : (o.aiGateway !== undefined ? o.aiGateway : o.gateway))),
-      true
-    );
-    const kiloFree = normalizeBoolOption(
-      o.kiloFree !== undefined ? o.kiloFree : (o.useKilo !== undefined ? o.useKilo : (o.appKiloAi !== undefined ? o.appKiloAi : o.kilo)),
       true
     );
 
     const privacyMode = normalizePrivacyMode(o);
     const isPrivate = privacyMode === 'private';
+    const privacyGuardActive = Boolean(isPrivate || ringId === 'gc-free-private');
+
+    // Build configured & exhausted provider maps across all 10 vendors
+    const configuredMap = {};
+    const exhaustedMap = {};
+    const rawCfg = (o.configuredProviders && typeof o.configuredProviders === 'object') ? o.configuredProviders : {};
+    const rawExh = (o.exhaustedProviders && typeof o.exhaustedProviders === 'object') ? o.exhaustedProviders : {};
+
+    FREE_TOKEN_PROVIDERS.forEach(function (p) {
+      const defCfg = Object.prototype.hasOwnProperty.call(rawCfg, p.id)
+        ? normalizeBoolOption(rawCfg[p.id], p.defaultConfigured)
+        : p.defaultConfigured;
+      configuredMap[p.id] = defCfg;
+      exhaustedMap[p.id] = Object.prototype.hasOwnProperty.call(rawExh, p.id)
+        ? normalizeBoolOption(rawExh[p.id], false)
+        : false;
+    });
+
+    // Honor legacy v2.2 boolean flags when explicitly supplied
+    if (o.cloudflareWorkersAi !== undefined || o.useCloudflare !== undefined || o.cfWorkersAi !== undefined || o.cloudflare !== undefined) {
+      const cfFlag = o.cloudflareWorkersAi !== undefined ? o.cloudflareWorkersAi : (o.useCloudflare !== undefined ? o.useCloudflare : (o.cfWorkersAi !== undefined ? o.cfWorkersAi : o.cloudflare));
+      configuredMap.cloudflare = normalizeBoolOption(cfFlag, configuredMap.cloudflare);
+    }
+    if (o.kiloFree !== undefined || o.useKilo !== undefined || o.appKiloAi !== undefined || o.kilo !== undefined) {
+      const kiloFlag = o.kiloFree !== undefined ? o.kiloFree : (o.useKilo !== undefined ? o.useKilo : (o.appKiloAi !== undefined ? o.appKiloAi : o.kilo));
+      configuredMap.kilo = normalizeBoolOption(kiloFlag, configuredMap.kilo);
+    }
+
+    const providerById = {};
+    FREE_TOKEN_PROVIDERS.forEach(function (p) { providerById[p.id] = p; });
+
+    const usePatrolModel = ringId === 'gc-free-patrol';
+    let activePrimary = null;
+    let standbyIndex = 0;
+
+    const orderedProviders = ringDef.order.map(function (pid, idx) {
+      const base = providerById[pid];
+      const configured = Boolean(configuredMap[pid]);
+      const exhausted = Boolean(exhaustedMap[pid]);
+      const blockedByPrivacy = Boolean(privacyGuardActive && base.privacy === 'oss-only');
+      const eligible = Boolean(configured && !blockedByPrivacy && !exhausted);
+      let isActivePrimary = false;
+      let status = 'unconfigured';
+      let statusLabel = base.keyless ? 'DISABLED (Keyless toggled off)' : ('NO KEY (' + base.envKey + ')');
+
+      if (blockedByPrivacy) {
+        status = 'blocked-privacy';
+        statusLabel = '🔒 BLOCKED BY PRIVATE GUARD (oss-only)';
+      } else if (!configured) {
+        status = 'unconfigured';
+        statusLabel = base.keyless ? 'OFF (Toggle Keyless EU Sandbox On)' : ('NO KEY · run `' + base.addKeyCmd + '`');
+      } else if (exhausted) {
+        status = 'cooldown-429';
+        statusLabel = pid === 'cloudflare'
+          ? '⚡ 9,500-NEURON WATERMARK HIT -> FAILOVER ($0.00)'
+          : ('⚡ HTTP 429 (' + base.exhaustLabel + ') -> COOLDOWN SKIPPED');
+      } else if (!activePrimary) {
+        isActivePrimary = true;
+        status = 'active-primary';
+        statusLabel = base.keyless
+          ? '★ ACTIVE PRIMARY · KEYLESS $0.00'
+          : '★ ACTIVE PRIMARY · SERVING AT $0.00';
+      } else {
+        standbyIndex += 1;
+        status = 'standby';
+        statusLabel = 'STANDBY FALLBACK #' + standbyIndex + (base.keyless ? ' (KEYLESS)' : '');
+      }
+
+      const enriched = {
+        rank: idx + 1,
+        id: base.id,
+        num: base.num,
+        name: base.name,
+        shortName: base.shortName,
+        consoleUrl: base.consoleUrl,
+        endpoint: base.endpoint,
+        quota: base.quota,
+        guardrail: base.guardrail,
+        privacy: base.privacy,
+        envKey: base.envKey,
+        addKeyCmd: base.addKeyCmd,
+        keyless: base.keyless,
+        exhaustLabel: base.exhaustLabel,
+        dailyCapacityK: base.dailyCapacityK,
+        selectedModel: usePatrolModel ? base.patrolModel : base.codingModel,
+        codingModel: base.codingModel,
+        patrolModel: base.patrolModel,
+        configured: configured,
+        exhausted: exhausted,
+        blockedByPrivacy: blockedByPrivacy,
+        eligible: eligible,
+        isActivePrimary: isActivePrimary,
+        status: status,
+        statusLabel: statusLabel
+      };
+
+      if (isActivePrimary) {
+        activePrimary = enriched;
+      }
+      return enriched;
+    });
+
+    const eligibleProviders = orderedProviders.filter(function (p) { return p.eligible; });
+    const exhaustedActiveCount = orderedProviders.filter(function (p) { return p.configured && !p.blockedByPrivacy && p.exhausted; }).length;
+    const configuredCount = orderedProviders.filter(function (p) { return p.configured; }).length;
 
     // Daily token demand across the 4 workload categories (in thousands of tokens/day)
     const patrolDemandK = patrols === 'low' ? 120 : 480;
     const researchDemandK = research === 'none' ? 0 : (research === 'heavy' ? 920 : 360);
     const featureDemandK = features === 'small' ? 300 : (features === 'large' ? 1600 : 760);
     const archDemandK = architecture === 'light' ? 160 : (architecture === 'intensive' ? 680 : 320);
-
     const totalTokensK = patrolDemandK + researchDemandK + featureDemandK + archDemandK;
 
-    // Tier 0: Cloudflare AI Gateway Prompt Cache (0 Neurons / $0)
+    // Tier 0: Cloudflare AI Gateway `gas-city-gw` 1h Edge Prompt Cache (0 Neurons / $0)
     let remPatrolK = patrolDemandK;
     let remResearchK = researchDemandK;
     let remFeatureK = featureDemandK;
@@ -1153,19 +1479,23 @@
       remFeatureK -= cachedLintK;
     }
 
-    // Tier 1: Cloudflare Workers AI Free Tier (10,000 free Neurons/day, resets 00:00 UTC)
-    // Approx ~45k tokens per 1,000 Neurons across fp8-fast / qwen2.5-coder-32b (~450k tokens/day cap)
+    // Tier 1: Cloudflare Workers AI Free Tier — HARD WATERMARK AT 9,500 / 10,000 NEURONS/DAY!
     const NEURONS_LIMIT = 10000;
-    const CF_MAX_TOKENS_K = 450;
+    const NEURONS_WATERMARK = 9500;
+    const CF_WATERMARK_TOKENS_K = 428; // 95% of ~450k tokens/day
+    const cfEligible = Boolean(configuredMap.cloudflare && !exhaustedMap.cloudflare);
     let tier1TokensK = 0;
     let neuronsUsed = 0;
 
-    if (cloudflareWorkersAi) {
-      const patrolAbsorbed = Math.min(remPatrolK, CF_MAX_TOKENS_K);
+    if (configuredMap.cloudflare && exhaustedMap.cloudflare) {
+      // Pre-flight breaker tripped right at 9,500 Neurons — 0 paid Neurons billed!
+      neuronsUsed = NEURONS_WATERMARK;
+      tier1TokensK = 0;
+    } else if (cfEligible) {
+      const patrolAbsorbed = Math.min(remPatrolK, CF_WATERMARK_TOKENS_K);
       remPatrolK -= patrolAbsorbed;
-      let remainingCfCap = CF_MAX_TOKENS_K - patrolAbsorbed;
+      let remainingCfCap = CF_WATERMARK_TOKENS_K - patrolAbsorbed;
 
-      // Remaining free Neurons can absorb lightweight internal triage / boilerplate summaries
       const opsSpillover = Math.min(remResearchK, Math.round(remainingCfCap * 0.5));
       remResearchK -= opsSpillover;
       remainingCfCap -= opsSpillover;
@@ -1174,299 +1504,304 @@
       remFeatureK -= triageSpillover;
 
       tier1TokensK = patrolAbsorbed + opsSpillover + triageSpillover;
-      neuronsUsed = Math.min(NEURONS_LIMIT, Math.round((tier1TokensK / CF_MAX_TOKENS_K) * NEURONS_LIMIT));
+      neuronsUsed = Math.min(NEURONS_WATERMARK, Math.round((tier1TokensK / CF_WATERMARK_TOKENS_K) * NEURONS_WATERMARK));
     }
 
-    // Tier 2: Kilo Code CLI v7.8.40 & app.kilo.ai $0/M `:free` models
-    // CRITICAL PRIVACY GATE: When `isPrivate` is true, route confidential feature code & repo audits
-    // AWAY from trial `:free` endpoints that log prompts!
-    const kiloRoutingAllowed = Boolean(kiloFree && !isPrivate);
-    let tier2TokensK = 0;
-    let kiloBlockedTokensK = 0;
+    // Tier 2: Remaining 9 Free-Token Waterfall Vendors (Groq, Gemini, NVIDIA, Z.AI, Kilo, OpenCode, TokenRouter, BlockRun, OVHcloud)
+    const kiloRoutingAllowed = Boolean(configuredMap.kilo && !privacyGuardActive && !exhaustedMap.kilo);
+    const nonCfEligibleCapacityK = eligibleProviders
+      .filter(function (p) { return p.id !== 'cloudflare'; })
+      .reduce(function (acc, p) { return acc + p.dailyCapacityK; }, 0);
 
-    const potentialKiloTokensK = remPatrolK + remResearchK + Math.round(remFeatureK * 0.86);
-    if (kiloRoutingAllowed) {
-      const patrolViaKilo = remPatrolK;
-      remPatrolK = 0;
-      const researchViaKilo = remResearchK;
-      remResearchK = 0;
-      const featureViaKilo = Math.round(remFeatureK * 0.86);
-      remFeatureK -= featureViaKilo;
-      tier2TokensK = patrolViaKilo + researchViaKilo + featureViaKilo;
-    } else if (kiloFree && isPrivate) {
-      kiloBlockedTokensK = potentialKiloTokensK;
-    }
+    const remainingOffloadableK = remPatrolK + remResearchK + Math.round(remFeatureK * 0.88);
+    const tier2TokensK = Math.min(remainingOffloadableK, nonCfEligibleCapacityK);
 
-    // Tier 3: Paid / Subscription Frontier Reserve (Antigravity Carbon / Neon / Opus)
+    let toAbsorb = tier2TokensK;
+    const absorbPatrol = Math.min(remPatrolK, toAbsorb);
+    remPatrolK -= absorbPatrol;
+    toAbsorb -= absorbPatrol;
+
+    const absorbResearch = Math.min(remResearchK, toAbsorb);
+    remResearchK -= absorbResearch;
+    toAbsorb -= absorbResearch;
+
+    const absorbFeature = Math.min(remFeatureK, toAbsorb);
+    remFeatureK -= absorbFeature;
+
+    const blockedOssCapacityK = privacyGuardActive
+      ? orderedProviders
+          .filter(function (p) { return p.configured && p.blockedByPrivacy; })
+          .reduce(function (acc, p) { return acc + p.dailyCapacityK; }, 0)
+      : 0;
+
+    // Tier 3: Subscription Frontier Reserve (Antigravity Carbon / Neon — Mayor & Refinery)
     const tier3TokensK = Math.max(0, remPatrolK + remResearchK + remFeatureK + remArchK);
-
     const freeTokensK = tier0TokensK + tier1TokensK + tier2TokensK;
     const paidQuotaSavedPct = totalTokensK > 0
-      ? Math.min(96, Math.max(0, Math.round((freeTokensK / totalTokensK) * 100)))
+      ? Math.min(97, Math.max(0, Math.round((freeTokensK / totalTokensK) * 100)))
       : 0;
 
     function pctOfTotal(k) {
       return totalTokensK > 0 ? Math.round((k / totalTokensK) * 100) : 0;
     }
 
-    const privacyWarning = isPrivate
-      ? 'PRIVATE / CONFIDENTIAL CODE GUARD ACTIVE: app.kilo.ai trial :free endpoints may log or retain prompts upstream. Feature Polecat code and private repo audits are automatically routed away from app.kilo.ai :free models to subscription Antigravity Neon/Carbon pools, while Cloudflare Workers AI (10,000 free Neurons/day) + AI Gateway remain active for internal patrols, Dogs, and operational digests.'
-      : '';
+    // Build live failover trace string
+    const traceHops = [];
+    traceHops.push(ringId + ' (127.0.0.1:4010/v1)');
+    if (cloudflareGateway) {
+      traceHops.push('gas-city-gw [1h Cache · cf-aig-authorization]');
+    }
+    for (let i = 0; i < orderedProviders.length; i++) {
+      const pr = orderedProviders[i];
+      if (pr.isActivePrimary) {
+        traceHops.push('✓ #' + pr.rank + ' ' + pr.shortName + ' (' + pr.selectedModel + ' · $0.00)');
+        break;
+      }
+      if (pr.status === 'cooldown-429') {
+        traceHops.push('✗ #' + pr.rank + ' ' + pr.shortName + ' [' + pr.exhaustLabel + ' SKIP]');
+      } else if (pr.status === 'blocked-privacy' && pr.configured) {
+        traceHops.push('🔒 #' + pr.rank + ' ' + pr.shortName + ' [oss-only SKIP]');
+      }
+    }
+    if (!activePrimary) {
+      traceHops.push('⚠ All free upstreams exhausted/unconfigured -> Safe local 503 ($0.00 billed; escalate to agy-neon)');
+    }
+    const failoverTrace = traceHops.join(' → ');
 
-    const cfBaseUrl = cloudflareGateway
-      ? 'https://gateway.ai.cloudflare.com/v1/<ACCOUNT_ID>/<GATEWAY>/compat'
-      : 'https://api.cloudflare.com/client/v4/accounts/<ACCOUNT_ID>/ai/v1';
+    const privacyWarning = privacyGuardActive
+      ? 'PRIVATE-SAFE FILTER ACTIVE: All 6 oss-only free endpoints (Google AI Studio, Z.AI, Kilo :free, OpenCode, TokenRouter, BlockRun) are hard-blocked so confidential prompts are never logged or used for training. Waterfall fails over strictly across your 4 private-safe providers (Cloudflare Workers AI <=9,500 Neurons, Groq, NVIDIA NIM, and keyless OVHcloud EU) at $0.00 spend.'
+      : '';
 
     const tiers = [
       {
         tierNum: 0,
         id: 'tier-0-gateway',
-        shortLabel: 'Tier 0 · AI Gateway Cache',
-        title: 'Tier 0 · Cloudflare AI Gateway Prompt Cache & Failover',
-        provider: 'https://gateway.ai.cloudflare.com/v1/<ACCOUNT_ID>/<GATEWAY>/compat',
-        models: ['Cached Prompt Hits (0 Neurons)', 'Rate-Limit Retry & Provider Failover'],
-        roles: 'Repeated Witness/Deacon 30s patrol headers, deterministic schema/lint checks, duplicate digest prompts',
-        costLabel: '$0 · 0 Neurons',
+        shortLabel: 'Layer 0 · gas-city-gw 1h Edge Cache',
+        title: 'Layer 0 · Cloudflare Authenticated AI Gateway (gas-city-gw)',
+        provider: 'https://gateway.ai.cloudflare.com/v1/<ACCOUNT_ID>/gas-city-gw/compat',
+        models: ['cf-aig-authorization: Bearer <CF_TOKEN>', 'Authorization: Bearer <PROVIDER_KEY>'],
+        roles: 'Repeated Witness/Deacon 30s patrol prompts, deterministic schema checks, identical Dog headers',
+        costLabel: '$0.00 · 0 Neurons',
         tagClass: 'tag-neon',
         enabled: cloudflareGateway,
         tokensK: tier0TokensK,
         sharePct: pctOfTotal(tier0TokensK),
-        statusLabel: cloudflareGateway ? 'ACTIVE · CACHING REPEATED PATROLS' : 'DISABLED (toggle AI Gateway on)',
+        statusLabel: cloudflareGateway ? 'ACTIVE · 1H EDGE CACHE + 2-HEADER AUTH' : 'BYPASSED (Direct Upstream Calls)',
         note: cloudflareGateway
-          ? 'Intercepts identical patrol & lint prompts at Cloudflare edge before burning Neurons or model quota, with automatic backoff failover.'
-          : 'Enable Cloudflare AI Gateway (/compat) to cache repeated patrol prompts at 0 Neurons and add automatic rate-limit failover.'
+          ? '1-token save-cloudflare-key provisions gas-city-gw: cf-aig-authorization authenticates to Cloudflare while Authorization passes cleanly to Groq/NVIDIA/Workers AI.'
+          : 'Enable gas-city-gw to serve repeated 30s patrol checks from Cloudflare edge cache at 0 Neurons / 0 RPM.'
       },
       {
         tierNum: 1,
         id: 'tier-1-cloudflare',
-        shortLabel: 'Tier 1 · CF Workers AI (10k Neurons)',
-        title: 'Tier 1 · Cloudflare Workers AI Free Tier (10,000 Neurons/day, resets 00:00 UTC)',
-        provider: '/client/v4/accounts/<ACCOUNT_ID>/ai/v1',
+        shortLabel: 'Layer 1 · CF Workers AI (9,500 Cap)',
+        title: 'Layer 1 · Cloudflare Workers AI (9,500 / 10,000 Neuron Watermark)',
+        provider: 'https://api.cloudflare.com/client/v4/accounts/<ID>/ai/v1',
         models: ['@cf/qwen/qwen2.5-coder-32b-instruct', '@cf/meta/llama-3.3-70b-instruct-fp8-fast'],
-        roles: 'gastown.boot, gastown.dog (mol-dog-*), Dolt health digests, patrol classification (safe for Public & Private ops)',
-        costLabel: '$0 · ' + neuronsUsed.toLocaleString('en-US') + ' / 10,000 Neurons',
-        tagClass: 'tag-hydrogen',
-        enabled: cloudflareWorkersAi,
+        roles: 'Primary Ring B patrols, Boot checks, Dogs & private-safe coding spillover',
+        costLabel: '$0.00 · ' + neuronsUsed.toLocaleString('en-US') + ' / 9,500 Neurons',
+        tagClass: exhaustedMap.cloudflare ? 'tag-amber' : 'tag-hydrogen',
+        enabled: cfEligible,
         tokensK: tier1TokensK,
         sharePct: pctOfTotal(tier1TokensK),
-        statusLabel: cloudflareWorkersAi
-          ? ('ACTIVE · ' + neuronsUsed.toLocaleString('en-US') + '/10,000 FREE NEURONS/DAY')
-          : 'DISABLED (toggle Cloudflare Workers AI on)',
-        note: cloudflareWorkersAi
-          ? 'Absorbs background Dogs, Boot liveness checks, and patrol summaries inside the daily 10,000-Neuron free allowance (resets 00:00 UTC).'
-          : 'Enable Cloudflare Workers AI Free Tier to offload 24x7 Dogs & patrol digests onto 10,000 free daily Neurons.'
+        statusLabel: exhaustedMap.cloudflare
+          ? '⚡ 9,500-NEURON HARD CAP HIT (PRE-FLIGHT CUTOFF -> $0.00 OVERAGE)'
+          : (configuredMap.cloudflare ? ('ACTIVE · ' + neuronsUsed.toLocaleString('en-US') + ' / 9,500 NEURON WATERMARK') : 'NO KEY (run save-cloudflare-key)'),
+        note: 'Workers Paid ($5/mo) silently bills $0.011/1k Neurons past 10k — gc-free-router enforces a hard local pre-flight cutoff at 9,500 Neurons/day (95%).'
       },
       {
         tierNum: 2,
-        id: 'tier-2-kilo-free',
-        shortLabel: 'Tier 2 · Kilo CLI + app.kilo.ai :free',
-        title: 'Tier 2 · Kilo Code CLI (v7.8.40) & app.kilo.ai $0/M :free Pool',
-        provider: 'kilo v7.8.40 -> app.kilo.ai (:free)',
-        models: [
-          'kilo/kilo-auto/free',
-          'kilo/z-ai/glm-5.3:free',
-          'kilo/nvidia/nemotron-3-ultra-550b-a55b:free',
-          'kilo/nvidia/nemotron-3.5-lightning:free'
-        ],
-        roles: isPrivate
-          ? 'BYPASSED FOR PRIVATE CODE (feature Polecats rerouted to Antigravity Neon/Carbon)'
-          : 'OSS Feature Polecats (mol-do-work / mol-polecat-work) & Parallel Research Reports (mol-polecat-report)',
-        costLabel: isPrivate ? 'GUARDED (0 private tokens sent)' : '$0/M Tokens (:free)',
-        tagClass: isPrivate ? 'tag-danger' : 'tag-amber',
-        enabled: kiloRoutingAllowed,
-        blockedByPrivacy: Boolean(kiloFree && isPrivate),
+        id: 'tier-2-waterfall',
+        shortLabel: 'Layer 2 · 9-Vendor $0 Waterfall',
+        title: 'Layer 2 · Self-Healing 9-Vendor $0 Failover Pool (:4010/v1)',
+        provider: 'http://127.0.0.1:4010/v1 (' + ringId + ')',
+        models: eligibleProviders.slice(0, 4).map(function (p) { return p.shortName + ': ' + p.selectedModel; }),
+        roles: privacyGuardActive
+          ? 'Strictly private-safe upstreams (Groq, NVIDIA NIM, OVHcloud EU keyless) — 6 oss-only vendors blocked'
+          : 'All configured $0 upstreams (Gemini 2.5 Flash 1M, NVIDIA, Groq, Kilo :free, Z.AI c=1, OpenCode, TokenRouter, BlockRun, OVHcloud)',
+        costLabel: '$0.00 Guaranteed',
+        tagClass: privacyGuardActive ? 'tag-neon' : 'tag-amber',
+        enabled: eligibleProviders.some(function (p) { return p.id !== 'cloudflare'; }),
+        blockedByPrivacy: privacyGuardActive,
         tokensK: tier2TokensK,
         sharePct: pctOfTotal(tier2TokensK),
-        statusLabel: isPrivate
-          ? '🔒 BYPASSED — PRIVATE REPO GUARD (NO :free PROMPT LOGGING)'
-          : (kiloFree ? 'ACTIVE · $0/M OSS POLECATS & RESEARCH' : 'DISABLED (toggle Kilo :free on)'),
-        note: isPrivate
-          ? 'Protected! Confidential source code is kept off trial :free endpoints (' + kiloBlockedTokensK + 'k tokens/day safely rerouted to subscription Neon/Carbon).'
-          : (kiloFree
-              ? 'Routes OSS coding tasks to kilo/kilo-auto/free & glm-5.3:free and read-only mol-polecat-report spikes to nemotron-3-ultra-550b-a55b:free at $0/M.'
-              : 'Enable Kilo CLI v7.8.40 on Public/OSS rigs to run parallel feature Polecats and research audits at $0/M.')
+        statusLabel: activePrimary
+          ? ('SERVING VIA #' + activePrimary.rank + ' ' + activePrimary.shortName.toUpperCase() + (exhaustedActiveCount > 0 ? (' (' + exhaustedActiveCount + ' IN 429 COOLDOWN)') : ''))
+          : '0 ELIGIBLE FREE UPSTREAMS',
+        note: privacyGuardActive
+          ? '6 oss-only endpoints filtered out; private prompts fail over across Groq, NVIDIA NIM, Cloudflare, and keyless OVHcloud EU.'
+          : 'On any HTTP 429 or Retry-After header, gc-free-router cools down that vendor and fails over to the next healthy $0 provider in <40ms.'
       },
       {
         tierNum: 3,
         id: 'tier-3-premium',
-        shortLabel: 'Tier 3 · Carbon / Opus Reserve',
-        title: 'Tier 3 · Subscription Frontier Reserve (Antigravity Carbon / Neon / Opus)',
-        provider: 'agy-gc (Gemini 4 Carbon / Neon) · Claude Opus',
-        models: isPrivate
-          ? ['gemini-4-carbon-high (Mayor / Refinery)', 'gemini-4-neon-high (Private Polecats)']
-          : ['gemini-4-carbon-high', 'claude-opus-4-6'],
-        roles: isPrivate
-          ? 'gastown.mayor, mol-idea-to-plan, Refinery merge gate + Private/Confidential Feature Polecats (agy-neon)'
-          : 'Strictly gastown.mayor, mol-idea-to-plan PRD/DAG synthesis, mol-review-quorum & Refinery merge gate',
-        costLabel: 'Paid / Subscription Quota',
+        shortLabel: 'Layer 3 · Carbon / Mayor Reserve',
+        title: 'Layer 3 · Subscription Frontier Reserve (Antigravity Carbon / Opus)',
+        provider: 'agy-gc (Gemini 4 Carbon) · gastown.mayor & gastown.refinery',
+        models: ['gemini-4-carbon-high', 'claude-opus-4-6'],
+        roles: 'Strictly gastown.mayor orchestration, mol-idea-to-plan PRD DAGs, mol-review-quorum & Refinery merges',
+        costLabel: 'Subscription Quota Reserved',
         tagClass: 'tag-carbon',
         enabled: true,
         tokensK: tier3TokensK,
         sharePct: pctOfTotal(tier3TokensK),
-        statusLabel: 'RESERVED FOR HIGH-LEVERAGE ARCHITECTURE (' + pctOfTotal(tier3TokensK) + '% OF TOKENS)',
-        note: isPrivate
-          ? 'Handles both Mayor/Refinery architecture AND private feature coding on subscription Antigravity pools without third-party free-tier prompt retention.'
-          : 'Every paid Carbon/Opus token goes strictly to high-leverage specification, cross-cutting synthesis, and final Refinery merge verification!'
+        statusLabel: 'RESERVED FOR ARCHITECTURE (' + pctOfTotal(tier3TokensK) + '% OF TOKENS)',
+        note: 'Saves ' + paidQuotaSavedPct + '% of daily city volume so frontier Carbon quota never drains on 30-second patrols or routine coding!'
       }
     ];
 
-    // Build copy-ready city.toml with exact verified kilo 7.8.40 flags + Cloudflare Workers AI / AI Gateway
-    const polecatProvider = kiloRoutingAllowed ? 'kilo-free' : 'agy-neon';
-    const researchProvider = kiloRoutingAllowed ? 'kilo-nemotron-free' : 'agy-neon';
-    const dogProvider = cloudflareWorkersAi ? 'cf-workers-free' : 'agy-hydrogen';
+    // Generate copy-ready gc import add + secret setup script
+    const addKeyCommands = orderedProviders
+      .filter(function (p) { return p.configured && !p.keyless && p.id !== 'cloudflare'; })
+      .map(function (p) { return p.addKeyCmd + '   # Saves ' + p.envKey + ' into 0600 ~/.config/kilo/.env'; });
 
+    const importBootstrapLines = [
+      '# 1. Import standalone gc-free-router PackV2 into your city',
+      'gc import add https://github.com/behnker/gc-free-router --name freerouter',
+      '',
+      '# 2. (Optional) 1-Token Cloudflare setup -> provisions Authenticated AI Gateway (gas-city-gw)',
+      '#    Token permissions: Workers Scripts: Edit | Workers AI: Edit | AI Gateway: Edit + Run',
+      configuredMap.cloudflare ? 'save-cloudflare-key' : '# save-cloudflare-key   # (enable Cloudflare Workers AI + gas-city-gw 1h cache)',
+      '',
+      '# 3. Add free-tier provider keys (hidden terminal input -> 0600 ~/.config/kilo/.env)',
+      '#    Note: OVHcloud AI Endpoints works immediately out-of-the-box with ZERO keys (keyless "")!'
+    ].concat(
+      addKeyCommands.length > 0 ? addKeyCommands : ['# (Running in 100% keyless OVHcloud EU anonymous sandbox mode!)']
+    ).concat([
+      '',
+      '# 4. Verify $0-only policy guardrails, launch local :4010/v1 proxy & inspect live watermark',
+      'gc freerouter doctor --probe',
+      'gc freerouter models --ring ' + (ringId === 'gc-free-patrol' ? 'patrol' : 'coding') + (privacyGuardActive ? ' --privacy private' : ''),
+      'gc freerouter serve --daemon',
+      'gc freerouter status'
+    ]);
+    const importBootstrap = importBootstrapLines.join('\n');
+
+    const polecatProvider = privacyGuardActive ? 'freerouter-private' : 'freerouter-coding';
     const cityTomlLines = [
-      '# ~/gas-city/city.toml — 4-Tier Free-Token Waterfall (' + (isPrivate ? 'PRIVATE / CONFIDENTIAL REPO MODE' : 'PUBLIC / OSS MAX-SAVINGS MODE') + ')',
-      '# Estimated Paid Quota Saved: ~' + paidQuotaSavedPct + '% | CF Neurons: ~' + neuronsUsed + '/10,000 day (resets 00:00 UTC)',
+      '# ~/gas-city/city.toml — gc-free-router 10-Provider $0 Waterfall (' + (privacyGuardActive ? 'PRIVATE-SAFE MODE' : 'OSS MAX-THROUGHPUT MODE') + ')',
+      '# Proxy: http://127.0.0.1:4010/v1 | Guaranteed API Spend: $0.00 | CF Watermark: 9,500 / 10,000 Neurons',
+      '# Active Ring Primary: ' + (activePrimary ? (activePrimary.name + ' -> ' + activePrimary.selectedModel) : 'Local agy-neon fallback'),
+      '',
+      '[packs.freerouter]',
+      'source = "https://github.com/behnker/gc-free-router"',
       '',
       '[beads.policies.order_tracking]',
       'delete_after_close = "1h"   # Prevent ~3,000+/day wisp bloat',
       '',
       '[maintenance.dolt]',
-      'enabled = true              # Automated Dolt chunk hygiene',
-      ''
+      'enabled = true              # Automated Dolt chunk compaction',
+      '',
+      '# Smart Virtual Models exposed by `gc freerouter serve --daemon` on 127.0.0.1:4010/v1',
+      '[providers.freerouter-coding]',
+      'display_name = "gc-free-router Ring A (gc-free-coding · 10-Vendor $0 Waterfall)"',
+      'command = "kilo"',
+      'args = ["run", "--auto", "-m", "freerouter/gc-free-coding"]',
+      'prompt_mode = "arg"',
+      'process_names = ["kilo"]',
+      '',
+      '[providers.freerouter-patrol]',
+      'display_name = "gc-free-router Ring B (gc-free-patrol · Fast Patrol & 1h Edge Cache)"',
+      'command = "kilo"',
+      'args = ["run", "--auto", "-m", "freerouter/gc-free-patrol"]',
+      'prompt_mode = "arg"',
+      'process_names = ["kilo"]',
+      '',
+      '[providers.freerouter-private]',
+      'display_name = "gc-free-router Private-Safe Ring (CF <=9.5k / Groq / NVIDIA / OVH EU)"',
+      'command = "kilo"',
+      'args = ["run", "--auto", "-m", "freerouter/gc-free-private"]',
+      'prompt_mode = "arg"',
+      'process_names = ["kilo"]',
+      '',
+      '# Role-to-Ring Patches: $0 Waterfall for Dogs/Patrols/Polecats; Carbon Reserved for Mayor & Refinery',
+      '[[patches.agent]]',
+      'name = "bd.dog"',
+      'provider = "freerouter-patrol"    # Ring B: gas-city-gw 1h cache + 9,500-Neuron cap + Groq',
+      '',
+      '[[patches.agent]]',
+      'name = "gastown.dog"',
+      'provider = "freerouter-patrol"    # Ring B: $0 city hygiene sweeps',
+      '',
+      '[[patches.agent]]',
+      'dir = "my-rig"',
+      'name = "gastown.witness"',
+      'provider = "' + (privacyGuardActive ? 'freerouter-private' : 'freerouter-patrol') + '"',
+      '',
+      '[[patches.agent]]',
+      'dir = "my-rig"',
+      'name = "gastown.polecat"',
+      'provider = "' + polecatProvider + '"   # ' + (privacyGuardActive ? 'Strict private-safe zero-training waterfall' : 'Ring A: 10-vendor $0 coding waterfall'),
+      '',
+      '[[patches.agent]]',
+      'name = "gastown.mayor"',
+      'provider = "agy"                  # Carbon reserved for architecture & mol-idea-to-plan',
+      '',
+      '[[patches.agent]]',
+      'dir = "my-rig"',
+      'name = "gastown.refinery"',
+      'provider = "agy"                  # Carbon reserved for merge verification & conflict resolution'
     ];
-
-    if (cloudflareWorkersAi || cloudflareGateway) {
-      cityTomlLines.push(
-        '# Tier 0 + Tier 1: Cloudflare ' + (cloudflareGateway ? 'AI Gateway Cache + ' : '') + 'Workers AI (10,000 free Neurons/day)',
-        '# Export CF_API_TOKEN in your environment; Gateway caches identical patrol prompts at 0 Neurons',
-        '[providers.cf-workers-free]',
-        'command = "/home/ralph/.local/bin/kilo"',
-        'args = ["--auto", "--model", "cloudflare/@cf/qwen/qwen2.5-coder-32b-instruct"]',
-        'prompt_mode = "flag"',
-        'prompt_flag = "--prompt"',
-        'resume_flag = "--session"',
-        'resume_style = "flag"',
-        'print_args = ["run", "--auto"]',
-        ''
-      );
-    }
-
-    cityTomlLines.push(
-      '# Tier 2: Verified Kilo Code CLI v7.8.40 + app.kilo.ai $0/M :free providers',
-      isPrivate
-        ? '# PRIVACY GUARD: Defined in HQ config, but NOT bound to confidential code pools below!'
-        : '# Active for Public / Open-Source Polecats & zero-branch mol-polecat-report spikes',
-      '[providers.kilo-free]',
-      'command = "/home/ralph/.local/bin/kilo"',
-      'args = ["--auto", "--model", "kilo/kilo-auto/free"]',
-      'prompt_mode = "flag"',
-      'prompt_flag = "--prompt"',
-      'resume_flag = "--session"',
-      'resume_style = "flag"',
-      'print_args = ["run", "--auto"]',
-      '',
-      '[providers.kilo-nemotron-free]',
-      'command = "/home/ralph/.local/bin/kilo"',
-      'args = ["--auto", "--model", "kilo/nvidia/nemotron-3-ultra-550b-a55b:free"]',
-      'prompt_mode = "flag"',
-      'prompt_flag = "--prompt"',
-      'resume_flag = "--session"',
-      'resume_style = "flag"',
-      'print_args = ["run", "--auto"]',
-      '',
-      '# Tier 3: Subscription Antigravity Pools (via agy-gc flock workspace-trust wrapper)',
-      '[providers.agy]',
-      'command = "agy-gc"',
-      'args = ["--model", "gemini-4-carbon-high"]',
-      '',
-      '[providers.agy-neon]',
-      'command = "agy-gc"',
-      'args = ["--model", "gemini-4-neon-high"]',
-      '',
-      '# Role-to-Tier Bindings',
-      '[[agent]]',
-      'name = "dog"',
-      'provider = "' + dogProvider + '"            # Tier 0/1: 10k free CF Neurons for hygiene Dogs',
-      'min_active_sessions = 0',
-      'max_active_sessions = 2',
-      '',
-      '[[agent]]',
-      'name = "oss-research"',
-      'dir = "my-rig"',
-      'provider = "' + researchProvider + '"   # ' + (isPrivate ? 'Private Guard -> subscription Neon' : 'Tier 2: $0/M Nemotron-3-Ultra 550B for mol-polecat-report'),
-      'min_active_sessions = 0',
-      'max_active_sessions = 4',
-      '',
-      '[[agent]]',
-      'name = "polecat"',
-      'dir = "my-rig"',
-      'provider = "' + polecatProvider + '"            # ' + (isPrivate ? 'Private Guard -> subscription agy-neon (no :free prompt logging)' : 'Tier 2: $0/M kilo-auto/free & glm-5.3:free for OSS Polecats'),
-      'min_active_sessions = 0',
-      'max_active_sessions = 4',
-      '',
-      '[[agent]]',
-      'name = "mayor-architect"',
-      'dir = "my-rig"',
-      'provider = "agy"                 # Tier 3: Carbon strictly for Mayor, mol-idea-to-plan & Refinery',
-      'min_active_sessions = 0',
-      'max_active_sessions = 2'
-    );
-
     const cityToml = cityTomlLines.join('\n');
 
     const kiloJsonObj = {
       $schema: 'https://kilo.ai/config.json',
-      model: isPrivate
-        ? 'cloudflare/@cf/qwen/qwen2.5-coder-32b-instruct'
-        : 'kilo/kilo-auto/free',
-      small_model: cloudflareWorkersAi
-        ? 'cloudflare/@cf/meta/llama-3.3-70b-instruct-fp8-fast'
-        : 'kilo/nvidia/nemotron-3.5-lightning:free',
-      free_models_reference: [
-        'kilo/kilo-auto/free',
-        'kilo/z-ai/glm-5.3:free',
-        'kilo/nvidia/nemotron-3-ultra-550b-a55b:free',
-        'kilo/nvidia/nemotron-3.5-lightning:free'
-      ],
+      model: 'freerouter/' + ringId,
+      small_model: 'freerouter/gc-free-patrol',
       provider: {
-        cloudflare: {
+        freerouter: {
           npm: '@ai-sdk/openai-compatible',
-          name: cloudflareGateway
-            ? 'Cloudflare AI Gateway -> Workers AI (10k Free Neurons/day)'
-            : 'Cloudflare Workers AI Direct (10k Free Neurons/day)',
+          name: 'gc-free-router Local 10-Vendor $0 Waterfall (:4010/v1)',
           options: {
-            baseURL: cfBaseUrl,
-            apiKey: '{env:CF_API_TOKEN}'
+            baseURL: 'http://127.0.0.1:4010/v1',
+            apiKey: 'freerouter-local-$0-guard'
           },
           models: {
-            '@cf/qwen/qwen2.5-coder-32b-instruct': {
-              name: 'Qwen 2.5 Coder 32B Instruct (Free Tier Neurons)'
-            },
-            '@cf/meta/llama-3.3-70b-instruct-fp8-fast': {
-              name: 'Llama 3.3 70B FP8 Fast (Patrols & Digests)'
-            }
+            'gc-free-coding': { name: 'Ring A: Polecats & Code Review (10-Provider $0 Waterfall)' },
+            'gc-free-patrol': { name: 'Ring B: Witness, Deacon & Dogs (1h Edge Cache + High-RPM)' },
+            'gc-free-private': { name: 'Private-Safe Only (CF <=9.5k / Groq / NVIDIA / OVHcloud EU)' }
           }
         }
       }
     };
-
     const kiloJson =
-      '// ~/.config/kilo/kilo.json (kilo CLI v7.8.40)\n' +
-      '// Direct Workers AI endpoint: https://api.cloudflare.com/client/v4/accounts/<ACCOUNT_ID>/ai/v1\n' +
-      '// AI Gateway caching endpoint: https://gateway.ai.cloudflare.com/v1/<ACCOUNT_ID>/<GATEWAY>/compat\n' +
+      '// ~/.config/kilo/kilo.json — Points Kilo CLI at local gc-free-router (:4010/v1)\n' +
+      '// Gateway header split handled inside proxy: cf-aig-authorization (Gateway) != Authorization (Upstream)\n' +
       JSON.stringify(kiloJsonObj, null, 2);
 
-    const combinedConfig = cityToml + '\n\n' + kiloJson;
+    const combinedConfig = importBootstrap + '\n\n' + cityToml + '\n\n' + kiloJson;
 
     return {
+      ring: ringId,
+      ringLabel: ringDef.label,
+      ringSummary: ringDef.summary,
       patrols: patrols,
       research: research,
       features: features,
       architecture: architecture,
-      cloudflareWorkersAi: cloudflareWorkersAi,
+      cloudflareWorkersAi: Boolean(configuredMap.cloudflare),
       cloudflareGateway: cloudflareGateway,
-      kiloFree: kiloFree,
+      kiloFree: Boolean(configuredMap.kilo),
       privacyMode: privacyMode,
       isPrivate: isPrivate,
-      privacyGuardActive: isPrivate,
+      privacyGuardActive: privacyGuardActive,
       privacyWarning: privacyWarning,
       kiloRoutingAllowed: kiloRoutingAllowed,
-      kiloBlockedTokensK: kiloBlockedTokensK,
+      kiloBlockedTokensK: blockedOssCapacityK,
+      guaranteedSpendUsd: 0,
+      guaranteedSpendLabel: '$0.00',
       neuronsUsed: neuronsUsed,
+      neuronsWatermark: NEURONS_WATERMARK,
       neuronsLimit: NEURONS_LIMIT,
-      neuronsRemaining: Math.max(0, NEURONS_LIMIT - neuronsUsed),
+      neuronsRemaining: Math.max(0, NEURONS_WATERMARK - neuronsUsed),
+      configuredProviders: configuredMap,
+      exhaustedProviders: exhaustedMap,
+      configuredCount: configuredCount,
+      eligibleCount: eligibleProviders.length,
+      exhaustedCount: exhaustedActiveCount,
+      orderedProviders: orderedProviders,
+      activePrimary: activePrimary,
+      failoverTrace: failoverTrace,
       totalTokensK: totalTokensK,
       freeTokensK: freeTokensK,
       paidTokensK: tier3TokensK,
@@ -1474,6 +1809,7 @@
       savedPercent: paidQuotaSavedPct,
       quotaSavedPct: paidQuotaSavedPct,
       tiers: tiers,
+      importBootstrap: importBootstrap,
       cityToml: cityToml,
       kiloJson: kiloJson,
       combinedConfig: combinedConfig,
@@ -1551,16 +1887,39 @@
       // Sim 4: End-to-End Build -> Deploy -> Wisp/Dolt Cleanup Pipeline
       e2eStageIdx: 0,
       e2eShowBloat: false,
-      // Sim 5: Free-Token Waterfall & city.toml Optimizer
+      // Sim 5: 10-Provider Free-Token Waterfall, 429 Failover & city.toml Generator
       waterfall: {
+        ring: 'gc-free-coding',
         patrols: '24x7',
         research: 'moderate',
         features: 'medium',
         architecture: 'standard',
-        cloudflareWorkersAi: true,
         cloudflareGateway: true,
-        kiloFree: true,
-        privacyMode: 'public'
+        privacyMode: 'public',
+        configuredProviders: {
+          cloudflare: true,
+          groq: true,
+          gemini: true,
+          nvidia: true,
+          zai: false,
+          kilo: true,
+          opencode: false,
+          tokenrouter: false,
+          blockrun: false,
+          ovhcloud: true
+        },
+        exhaustedProviders: {
+          cloudflare: false,
+          groq: false,
+          gemini: false,
+          nvidia: false,
+          zai: false,
+          kilo: false,
+          opencode: false,
+          tokenrouter: false,
+          blockrun: false,
+          ovhcloud: false
+        }
       }
     };
 
@@ -1571,7 +1930,7 @@
             '<div>' +
               '<div class="lesson-kicker">Interactive Mental-Model Workbench · 5 Visual Simulators</div>' +
               '<h2 style="margin:0 0 4px;font-size:1.3rem;">See How Gas City Thinks, Ships &amp; Optimizes Tokens Under the Hood</h2>' +
-              '<p style="margin:0;color:var(--text-2);font-size:0.89rem;">Step through the 6-stage Steam Engine loop, wire live <code>"X needs Y"</code> bead graphs, pick Formulas &amp; Tiers, trace the 7-stage <strong>Build → Deploy → Wisp/Dolt Cleanup</strong> lifecycle, and optimize zero-cost tokens with <strong>Cloudflare + app.kilo.ai</strong>.</p>' +
+              '<p style="margin:0;color:var(--text-2);font-size:0.89rem;">Step through the 6-stage Steam Engine loop, wire live <code>"X needs Y"</code> bead graphs, pick Formulas &amp; Tiers, trace the 7-stage <strong>Build → Deploy → Wisp/Dolt Cleanup</strong> lifecycle, and test <strong>10-Provider <code>$0</code> Free-Token Failover (<code>gc-free-router</code>)</strong>.</p>' +
             '</div>' +
             '<button class="btn btn-sm" id="sim-jump-terminal" type="button">Try Commands in Terminal Sandbox →</button>' +
           '</div>' +
@@ -1580,7 +1939,7 @@
             '<button class="pill-btn ' + (simState.activeSubTab === 'dag' ? 'active' : '') + '" data-sim-subtab="dag" role="tab" aria-selected="' + (simState.activeSubTab === 'dag') + '" type="button">2. Dependency Graph ("X needs Y")</button>' +
             '<button class="pill-btn ' + (simState.activeSubTab === 'recommender' ? 'active' : '') + '" data-sim-subtab="recommender" role="tab" aria-selected="' + (simState.activeSubTab === 'recommender') + '" type="button">3. Formula &amp; Tier Recommender</button>' +
             '<button class="pill-btn ' + (simState.activeSubTab === 'end-to-end' ? 'active' : '') + '" data-sim-subtab="end-to-end" role="tab" aria-selected="' + (simState.activeSubTab === 'end-to-end') + '" type="button">4. Build → Deploy → Wisp Cleanup</button>' +
-            '<button class="pill-btn ' + (simState.activeSubTab === 'waterfall' ? 'active' : '') + '" data-sim-subtab="waterfall" role="tab" aria-selected="' + (simState.activeSubTab === 'waterfall') + '" type="button">5. Free-Token Waterfall (CF + Kilo)</button>' +
+            '<button class="pill-btn ' + (simState.activeSubTab === 'waterfall' ? 'active' : '') + '" data-sim-subtab="waterfall" role="tab" aria-selected="' + (simState.activeSubTab === 'waterfall') + '" type="button">5. 10-Provider Free-Token Waterfall</button>' +
           '</div>' +
         '</div>' +
         '<div id="sim-active-body"></div>';
@@ -2434,7 +2793,7 @@
       }
     }
 
-    /* ---------------- SIMULATOR 5: FREE-TOKEN WATERFALL (CLOUDFLARE + KILO) ---------------- */
+    /* ---------------- SIMULATOR 5: 10-PROVIDER FREE-TOKEN WATERFALL (gc-free-router) ---------------- */
     function renderWaterfallSimulator(host) {
       const wf = simState.waterfall;
       const calc = computeFreeTokenWaterfall(wf);
@@ -2459,39 +2818,42 @@
         { value: 'intensive', label: 'intensive — Multi-Epic Architecture + Review Quorums (~680k tok/day)' }
       ];
       const privacyOpts = [
-        { value: 'public', label: 'Public / Open-Source Repo (Allow $0/M app.kilo.ai :free Polecats)' },
-        { value: 'private', label: 'Private / Confidential Code (Block :free Prompt-Logging Endpoints!)' }
+        { value: 'public', label: 'OSS / Public Repo (Allow All 10 $0 Free-Token Providers)' },
+        { value: 'private', label: 'Private / Proprietary Repo (Enforce private-safe Zero-Training Filter!)' }
       ];
 
       const savedBadgeClass = calc.paidQuotaSavedPct >= 60
         ? 'tag-hydrogen'
         : (calc.paidQuotaSavedPct >= 25 ? 'tag-neon' : 'tag-amber');
 
+      const neuronPct = Math.min(100, Math.round((calc.neuronsUsed / calc.neuronsLimit) * 100));
+
       host.innerHTML =
         '<div class="card">' +
           '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">' +
             '<div>' +
-              '<div class="lesson-kicker">Simulator 5 of 5 · Multi-Provider Token Economics</div>' +
-              '<h3 style="margin:0;font-size:1.16rem;">Free-Token Waterfall &amp; <code>city.toml</code> Optimizer (Cloudflare + app.kilo.ai)</h3>' +
+              '<div class="lesson-kicker">Simulator 5 of 5 · Companion PackV2: gc-free-router (http://127.0.0.1:4010/v1)</div>' +
+              '<h3 style="margin:0;font-size:1.16rem;">10-Provider Free-Token Waterfall, <code>429</code> Failover &amp; <code>city.toml</code> Generator</h3>' +
             '</div>' +
             '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">' +
+              '<span class="tag tag-hydrogen">Guaranteed Spend: $0.00</span>' +
               '<span class="tag ' + savedBadgeClass + '">Paid Quota Saved: ' + calc.paidQuotaSavedPct + '%</span>' +
-              '<span class="tag tag-neon">CF Free Neurons: ' + calc.neuronsUsed.toLocaleString('en-US') + ' / 10,000</span>' +
-              '<span class="tag ' + (calc.isPrivate ? 'tag-danger' : 'tag-hydrogen') + '">' +
-                (calc.isPrivate ? '🔒 PRIVATE / CONFIDENTIAL GUARD' : '🌐 PUBLIC / OSS MODE') +
+              '<span class="tag ' + (wf.exhaustedProviders.cloudflare ? 'tag-amber' : 'tag-neon') + '">CF Watermark: ' + calc.neuronsUsed.toLocaleString('en-US') + ' / 9,500 Neurons</span>' +
+              '<span class="tag ' + (calc.privacyGuardActive ? 'tag-danger' : 'tag-hydrogen') + '">' +
+                (calc.privacyGuardActive ? '🔒 PRIVATE-SAFE FILTER' : '🌐 OSS 10-VENDOR MODE') +
               '</span>' +
             '</div>' +
           '</div>' +
 
           '<div class="why-box">' +
-            '<strong>The 4-Tier Zero-Cost Waterfall:</strong> Stop burning scarce Carbon/Opus quota on 30-second patrols, Dolt cleanup Dogs, or routine OSS coding! Cache repeated patrol prompts at <strong>0 Neurons</strong> via Cloudflare AI Gateway, absorb background Dogs &amp; digests with <strong>10,000 free Cloudflare Neurons/day</strong>, route Public/OSS Polecats &amp; <code>mol-polecat-report</code> spikes to verified <strong>Kilo CLI v7.8.40 <code>:free</code></strong> models, and reserve paid Carbon/Opus strictly for <code>gastown.mayor</code>, <code>mol-idea-to-plan</code>, and <code>Refinery</code>.' +
+            '<strong>How <code>gc-free-router</code> Guarantees <code>$0.00</code> Spend Across 10 Vendors:</strong> Import <code>https://github.com/behnker/gc-free-router</code> (<code>gc freerouter serve --daemon</code> on <code>127.0.0.1:4010/v1</code>) to unify 10 free-tier LLM upstreams behind three smart virtual models (<code>gc-free-coding</code>, <code>gc-free-patrol</code>, <code>gc-free-private</code>). Toggle provider keys and click <strong>Simulate 429 / 9,500-Neuron Cap</strong> on any vendor below to watch instant sub-40ms failover!' +
           '</div>' +
 
-          (calc.isPrivate ? (
+          (calc.privacyGuardActive ? (
             '<div class="callout callout-danger" id="wf-privacy-warning-banner">' +
               '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">' +
-                '<strong>🔒 PRIVATE / CONFIDENTIAL CODE WARNING — Free-Endpoint Prompt-Logging Guard Active</strong>' +
-                '<span class="tag tag-danger">app.kilo.ai :free BYPASSED FOR CODE</span>' +
+                '<strong>🔒 PRIVATE-SAFE ZERO-TRAINING GUARD ACTIVE</strong>' +
+                '<span class="tag tag-danger">6 oss-only Vendors Hard-Blocked</span>' +
               '</div>' +
               '<div>' + escapeHtml(calc.privacyWarning) + '</div>' +
             '</div>'
@@ -2499,8 +2861,51 @@
 
           '<div class="interactive-box" style="margin:14px 0;">' +
             '<div class="interactive-title">' +
-              '<span>1. Daily City Workload Profile &amp; Repo Privacy Mode</span>' +
-              '<span style="color:var(--text-1);">Est. Total Volume: ~' + calc.totalTokensK.toLocaleString('en-US') + 'k tokens/day</span>' +
+              '<span>1. Capability Ring, Privacy Policy &amp; Cloudflare AI Gateway (<code>gas-city-gw</code>)</span>' +
+              '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+                '<button class="btn btn-sm" data-wf-preset="all10" type="button">Enable All 10 Keys</button>' +
+                '<button class="btn btn-sm" data-wf-preset="keyless" type="button">Keyless Zero-Signup Only (OVHcloud)</button>' +
+                '<button class="btn btn-carbon btn-sm" data-wf-preset="burst429" type="button">⚡ Trip Top 3 (Watch 429 Failover)</button>' +
+                '<button class="btn btn-sm" data-wf-preset="reset" type="button">Reset Breakers</button>' +
+              '</div>' +
+            '</div>' +
+
+            '<div style="margin-bottom:10px;">' +
+              '<div style="font-size:0.74rem;font-family:var(--mono);color:var(--text-2);text-transform:uppercase;margin-bottom:6px;">Select Smart Virtual Model (Capability Ring)</div>' +
+              '<div class="pill-group" style="margin-bottom:6px;">' +
+                Object.keys(CAPABILITY_RINGS).map(function (rid) {
+                  const r = CAPABILITY_RINGS[rid];
+                  return (
+                    '<button class="pill-btn ' + (calc.ring === rid ? 'active' : '') + '" data-wf-ring="' + escapeHtml(rid) + '" type="button">' +
+                      escapeHtml(r.shortLabel) +
+                    '</button>'
+                  );
+                }).join('') +
+              '</div>' +
+              '<div style="font-size:0.8rem;color:var(--text-1);"><strong>Ring Policy:</strong> ' + escapeHtml(calc.ringSummary) + '</div>' +
+            '</div>' +
+
+            '<div class="grid-2" style="margin-bottom:12px;">' +
+              '<div class="mini-card" style="border-color:' + (calc.privacyGuardActive ? 'var(--danger)' : 'var(--neon)') + ';">' +
+                '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;">' +
+                  '<label for="wf-privacy-mode" style="font-weight:700;font-size:0.88rem;color:var(--text-0);">Repo Privacy Policy</label>' +
+                  '<span class="tag ' + (calc.privacyGuardActive ? 'tag-danger' : 'tag-neon') + '">' + (calc.privacyGuardActive ? 'PRIVATE-SAFE ONLY' : 'OSS / PUBLIC') + '</span>' +
+                '</div>' +
+                '<select class="select" id="wf-privacy-mode" style="width:100%;margin-bottom:6px;">' +
+                  privacyOpts.map(function (p) {
+                    return '<option value="' + escapeHtml(p.value) + '" ' + (wf.privacyMode === p.value ? 'selected' : '') + '>' + escapeHtml(p.label) + '</option>';
+                  }).join('') +
+                '</select>' +
+                '<p style="font-size:0.76rem;">4 <code>private-safe</code> vendors (Cloudflare, Groq, NVIDIA, OVHcloud EU) vs 6 <code>oss-only</code> vendors (Gemini free, Z.AI, Kilo, OpenCode, TokenRouter, BlockRun).</p>' +
+              '</div>' +
+
+              '<label class="mini-card clickable" for="wf-cf-gateway" style="display:flex;gap:10px;align-items:flex-start;border-color:' + (wf.cloudflareGateway ? 'var(--neon)' : 'var(--border)') + ';">' +
+                '<input type="checkbox" id="wf-cf-gateway" ' + (wf.cloudflareGateway ? 'checked' : '') + ' style="width:18px;height:18px;margin-top:2px;accent-color:var(--neon);" />' +
+                '<div>' +
+                  '<div style="font-weight:700;font-size:0.88rem;color:var(--text-0);">Cloudflare AI Gateway (<code>gas-city-gw</code>) <span class="tag tag-neon">1h Edge Cache</span></div>' +
+                  '<p style="margin-top:4px;font-size:0.77rem;">Provisioned by <code>save-cloudflare-key</code> (1 token / 3 perms). Separates <code>cf-aig-authorization: Bearer &lt;CF_TOKEN&gt;</code> from upstream <code>Authorization: Bearer &lt;PROVIDER_KEY&gt;</code>; repeated patrols burn <strong>0 Neurons</strong>.</p>' +
+                '</div>' +
+              '</label>' +
             '</div>' +
 
             '<div class="builder-controls" style="margin-top:6px;">' +
@@ -2537,71 +2942,97 @@
                 '</select>' +
               '</div>' +
             '</div>' +
+          '</div>' +
 
-            '<div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);">' +
-              '<div style="font-size:0.75rem;font-family:var(--mono);color:var(--text-2);text-transform:uppercase;margin-bottom:8px;">2. Free-Tier Layers &amp; Repo Privacy Guard</div>' +
-              '<div class="grid-2">' +
-                '<label class="mini-card clickable" for="wf-cf-workers" style="display:flex;gap:10px;align-items:flex-start;border-color:' + (wf.cloudflareWorkersAi ? 'var(--hydrogen)' : 'var(--border)') + ';">' +
-                  '<input type="checkbox" id="wf-cf-workers" ' + (wf.cloudflareWorkersAi ? 'checked' : '') + ' style="width:18px;height:18px;margin-top:2px;accent-color:var(--hydrogen);" />' +
-                  '<div>' +
-                    '<div style="font-weight:700;font-size:0.88rem;color:var(--text-0);">Cloudflare Workers AI Free Tier <span class="tag tag-hydrogen">10,000 Neurons/day</span></div>' +
-                    '<p style="margin-top:4px;font-size:0.78rem;">Resets <code>00:00 UTC</code> · OpenAI-compatible <code>/client/v4/accounts/&lt;ACCOUNT_ID&gt;/ai/v1</code> · <code>@cf/qwen/qwen2.5-coder-32b-instruct</code> &amp; <code>@cf/meta/llama-3.3-70b-instruct-fp8-fast</code>.</p>' +
-                  '</div>' +
-                '</label>' +
+          '<div class="interactive-box" style="margin:14px 0;">' +
+            '<div class="interactive-title">' +
+              '<span>2. Live 10-Provider Waterfall &amp; Instant <code>429</code> / <code>9,500-Neuron</code> Failover Deck</span>' +
+              '<span style="color:var(--hydrogen);font-weight:800;">Eligible: ' + calc.eligibleCount + '/10 · Configured: ' + calc.configuredCount + '/10 · Cooldown: ' + calc.exhaustedCount + '</span>' +
+            '</div>' +
 
-                '<label class="mini-card clickable" for="wf-cf-gateway" style="display:flex;gap:10px;align-items:flex-start;border-color:' + (wf.cloudflareGateway ? 'var(--neon)' : 'var(--border)') + ';">' +
-                  '<input type="checkbox" id="wf-cf-gateway" ' + (wf.cloudflareGateway ? 'checked' : '') + ' style="width:18px;height:18px;margin-top:2px;accent-color:var(--neon);" />' +
-                  '<div>' +
-                    '<div style="font-weight:700;font-size:0.88rem;color:var(--text-0);">Cloudflare AI Gateway (Free Tier) <span class="tag tag-neon">0-Token Cache</span></div>' +
-                    '<p style="margin-top:4px;font-size:0.78rem;"><code>https://gateway.ai.cloudflare.com/v1/&lt;ACCOUNT_ID&gt;/&lt;GATEWAY&gt;/compat</code> — caches repeated patrol/lint prompts at <strong>0 Neurons</strong> + rate-limit failover.</p>' +
-                  '</div>' +
-                '</label>' +
-
-                '<label class="mini-card clickable" for="wf-kilo-free" style="display:flex;gap:10px;align-items:flex-start;border-color:' + (calc.kiloRoutingAllowed ? 'var(--amber)' : (calc.isPrivate ? 'var(--danger)' : 'var(--border)')) + ';">' +
-                  '<input type="checkbox" id="wf-kilo-free" ' + (wf.kiloFree ? 'checked' : '') + ' style="width:18px;height:18px;margin-top:2px;accent-color:var(--amber);" />' +
-                  '<div>' +
-                    '<div style="font-weight:700;font-size:0.88rem;color:var(--text-0);">Kilo Code CLI (<code>v7.8.40</code>) &amp; <code>app.kilo.ai</code> Free Models <span class="tag ' + (calc.isPrivate ? 'tag-danger' : 'tag-amber') + '">' + (calc.isPrivate ? 'Guarded on Private' : '$0/M :free') + '</span></div>' +
-                    '<p style="margin-top:4px;font-size:0.78rem;">Real <code>$0/M</code> models: <code>kilo/kilo-auto/free</code>, <code>kilo/z-ai/glm-5.3:free</code>, <code>kilo/nvidia/nemotron-3-ultra-550b-a55b:free</code>, <code>kilo/nvidia/nemotron-3.5-lightning:free</code>.</p>' +
-                  '</div>' +
-                '</label>' +
-
-                '<div class="mini-card" style="border-color:' + (calc.isPrivate ? 'var(--danger)' : 'var(--neon)') + ';">' +
-                  '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;">' +
-                    '<label for="wf-privacy-mode" style="font-weight:700;font-size:0.88rem;color:var(--text-0);">4. Repo Privacy Mode</label>' +
-                    '<span class="tag ' + (calc.isPrivate ? 'tag-danger' : 'tag-neon') + '">' + (calc.isPrivate ? 'CONFIDENTIAL' : 'PUBLIC / OSS') + '</span>' +
-                  '</div>' +
-                  '<select class="select" id="wf-privacy-mode" style="width:100%;margin-bottom:6px;">' +
-                    privacyOpts.map(function (p) {
-                      return '<option value="' + escapeHtml(p.value) + '" ' + (wf.privacyMode === p.value ? 'selected' : '') + '>' + escapeHtml(p.label) + '</option>';
-                    }).join('') +
-                  '</select>' +
-                  '<p style="font-size:0.76rem;">Private mode automatically routes feature code away from <code>app.kilo.ai</code> trial <code>:free</code> prompt-logging endpoints to subscription Antigravity Neon/Carbon.</p>' +
-                '</div>' +
+            '<div class="callout ' + (calc.activePrimary ? 'callout-success' : 'callout-warn') + '" style="margin:0 0 12px;">' +
+              '<div style="font-family:var(--mono);font-size:0.79rem;word-break:break-word;"><strong>LIVE FAILOVER TRACE:</strong> ' + escapeHtml(calc.failoverTrace) + '</div>' +
+              '<div style="margin-top:6px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-family:var(--mono);font-size:0.74rem;color:var(--text-1);">' +
+                '<span>Cloudflare Billing-Trap Guard: <strong>' + calc.neuronsUsed.toLocaleString('en-US') + ' / 9,500 Neurons</strong> (95% hard pre-flight cutoff vs 10,000 Workers Paid $0.011/1k cliff)</span>' +
+                '<span>API Overage Billed: <strong style="color:var(--hydrogen);">$0.00</strong></span>' +
               '</div>' +
+              '<div class="progress-track" style="margin-top:5px;height:8px;">' +
+                '<div class="progress-fill" style="width:' + neuronPct + '%;background:' + (wf.exhaustedProviders.cloudflare ? 'var(--amber)' : 'var(--hydrogen)') + ';"></div>' +
+              '</div>' +
+            '</div>' +
+
+            '<div class="grid-2">' +
+              calc.orderedProviders.map(function (p) {
+                let borderCol = 'var(--border)';
+                let bgCol = 'var(--bg-1)';
+                let rankBadgeClass = 'tag';
+                if (p.isActivePrimary) {
+                  borderCol = 'var(--hydrogen)';
+                  bgCol = 'rgba(52, 211, 153, 0.08)';
+                  rankBadgeClass = 'tag tag-hydrogen';
+                } else if (p.status === 'standby') {
+                  borderCol = 'rgba(34, 211, 238, 0.42)';
+                  rankBadgeClass = 'tag tag-neon';
+                } else if (p.status === 'cooldown-429') {
+                  borderCol = 'rgba(245, 158, 11, 0.65)';
+                  bgCol = 'rgba(245, 158, 11, 0.06)';
+                  rankBadgeClass = 'tag tag-amber';
+                } else if (p.status === 'blocked-privacy') {
+                  borderCol = 'rgba(251, 113, 133, 0.5)';
+                  bgCol = 'rgba(251, 113, 133, 0.05)';
+                  rankBadgeClass = 'tag tag-danger';
+                }
+
+                const privBadgeClass = p.privacy === 'private-safe' ? 'tag-hydrogen' : 'tag-amber';
+
+                return (
+                  '<div class="mini-card" style="border-color:' + borderCol + ';background:' + bgCol + ';">' +
+                    '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;flex-wrap:wrap;margin-bottom:5px;">' +
+                      '<div style="font-weight:700;font-size:0.9rem;color:var(--text-0);">' +
+                        '<span class="' + rankBadgeClass + '" style="margin-right:6px;">#' + p.rank + '</span>' +
+                        escapeHtml(p.name) +
+                        (p.keyless ? ' <span class="tag tag-neon">KEYLESS ""</span>' : '') +
+                      '</div>' +
+                      '<span class="tag ' + privBadgeClass + '">' + escapeHtml(p.privacy) + '</span>' +
+                    '</div>' +
+                    '<div style="font-family:var(--mono);font-size:0.73rem;color:' + (p.isActivePrimary ? 'var(--hydrogen)' : (p.status === 'cooldown-429' ? 'var(--amber)' : (p.status === 'blocked-privacy' ? 'var(--danger)' : 'var(--text-1)'))) + ';font-weight:700;margin-bottom:5px;">' +
+                      escapeHtml(p.statusLabel) +
+                    '</div>' +
+                    '<div style="font-size:0.77rem;color:var(--text-1);margin-bottom:3px;"><strong>Model:</strong> <code>' + escapeHtml(p.selectedModel) + '</code> · <strong>Quota:</strong> ' + escapeHtml(p.quota) + '</div>' +
+                    '<div style="font-size:0.74rem;color:var(--text-2);margin-bottom:8px;"><strong>Endpoint:</strong> <code>' + escapeHtml(p.endpoint) + '</code><br/><strong>Guardrail:</strong> ' + escapeHtml(p.guardrail) + '</div>' +
+                    '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding-top:7px;border-top:1px solid var(--border);">' +
+                      '<button class="btn btn-sm ' + (p.configured ? 'btn-success' : '') + '" data-wf-key="' + escapeHtml(p.id) + '" type="button">' +
+                        (p.configured
+                          ? (p.keyless ? '✓ Keyless Active' : ('✓ Key Set (' + escapeHtml(p.envKey) + ')'))
+                          : (p.keyless ? '+ Enable Keyless' : ('+ Configure ' + escapeHtml(p.envKey)))) +
+                      '</button>' +
+                      '<button class="btn btn-sm ' + (p.exhausted ? 'btn-danger' : '') + '" data-wf-exhaust="' + escapeHtml(p.id) + '" type="button" ' + (!p.configured || p.blockedByPrivacy ? 'disabled' : '') + '>' +
+                        (p.exhausted ? ('↺ Recover ' + escapeHtml(p.exhaustLabel)) : ('⚡ Simulate ' + escapeHtml(p.exhaustLabel))) +
+                      '</button>' +
+                    '</div>' +
+                  '</div>'
+                );
+              }).join('') +
             '</div>' +
           '</div>' +
 
           '<div class="interactive-box" style="margin:14px 0;">' +
             '<div class="interactive-title">' +
-              '<span>Live Output 1 · 4-Tier Role Routing Waterfall Visual</span>' +
-              '<span style="color:var(--hydrogen);font-weight:800;">Estimated Paid Quota Saved: ' + calc.paidQuotaSavedPct + '% (' + calc.freeTokensK.toLocaleString('en-US') + 'k / ' + calc.totalTokensK.toLocaleString('en-US') + 'k tok/day free)</span>' +
+              '<span>3. 4-Layer City Token Absorption Summary</span>' +
+              '<span style="color:var(--hydrogen);font-weight:800;">Paid Frontier Quota Saved: ' + calc.paidQuotaSavedPct + '% (' + calc.freeTokensK.toLocaleString('en-US') + 'k / ' + calc.totalTokensK.toLocaleString('en-US') + 'k tok/day at $0.00)</span>' +
             '</div>' +
-
-            '<div style="background:var(--bg-1);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px;margin-bottom:14px;">' +
+            '<div style="background:var(--bg-1);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px;margin-bottom:12px;">' +
               '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px;font-family:var(--mono);font-size:0.77rem;">' +
-                '<span>Free / Cached Absorption: <strong style="color:var(--hydrogen);">' + calc.paidQuotaSavedPct + '%</strong> (' + calc.freeTokensK.toLocaleString('en-US') + 'k tok/day at $0)</span>' +
-                '<span>Paid Carbon/Neon/Opus Reserve: <strong style="color:var(--carbon);">' + (100 - calc.paidQuotaSavedPct) + '%</strong> (' + calc.paidTokensK.toLocaleString('en-US') + 'k tok/day)</span>' +
+                '<span>$0 Waterfall + 1h Edge Cache: <strong style="color:var(--hydrogen);">' + calc.paidQuotaSavedPct + '%</strong> (' + calc.freeTokensK.toLocaleString('en-US') + 'k tok/day)</span>' +
+                '<span>Carbon / Opus Mayor &amp; Refinery Reserve: <strong style="color:var(--carbon);">' + (100 - calc.paidQuotaSavedPct) + '%</strong> (' + calc.paidTokensK.toLocaleString('en-US') + 'k tok/day)</span>' +
               '</div>' +
               '<div class="progress-track" style="height:12px;">' +
                 '<div class="progress-fill" style="width:' + calc.paidQuotaSavedPct + '%;background:linear-gradient(90deg, var(--neon), var(--hydrogen), var(--amber));"></div>' +
               '</div>' +
             '</div>' +
-
             '<div class="grid-2">' +
               calc.tiers.map(function (t) {
-                const borderCol = t.blockedByPrivacy
-                  ? 'rgba(251,113,133,0.65)'
-                  : (t.enabled ? (t.tierNum === 0 ? 'var(--neon)' : (t.tierNum === 1 ? 'var(--hydrogen)' : (t.tierNum === 2 ? 'var(--amber)' : 'var(--carbon)'))) : 'var(--border)');
+                const borderCol = t.enabled ? (t.tierNum === 0 ? 'var(--neon)' : (t.tierNum === 1 ? 'var(--hydrogen)' : (t.tierNum === 2 ? 'var(--amber)' : 'var(--carbon)'))) : 'var(--border)';
                 return (
                   '<div class="mini-card" style="border-color:' + borderCol + ';">' +
                     '<h4>' +
@@ -2611,16 +3042,8 @@
                     '<div style="font-family:var(--mono);font-size:0.73rem;color:var(--text-1);margin:4px 0 6px;">' +
                       '<strong>Status:</strong> ' + escapeHtml(t.statusLabel) + ' · <strong>Cost:</strong> ' + escapeHtml(t.costLabel) +
                     '</div>' +
-                    '<div class="progress-track" style="margin:6px 0 8px;">' +
-                      '<div class="progress-fill" style="width:' + Math.max(t.enabled ? 4 : 0, t.sharePct) + '%;background:' + borderCol + ';"></div>' +
-                    '</div>' +
-                    '<div style="font-size:0.79rem;color:var(--text-0);margin-bottom:5px;"><strong>Routed Roles:</strong> ' + escapeHtml(t.roles) + '</div>' +
-                    '<div style="margin-bottom:6px;">' +
-                      t.models.map(function (m) {
-                        return '<span class="tag" style="margin-right:4px;margin-top:3px;font-size:0.69rem;">' + escapeHtml(m) + '</span>';
-                      }).join('') +
-                    '</div>' +
-                    '<p style="font-size:0.77rem;">' + escapeHtml(t.note) + '</p>' +
+                    '<div style="font-size:0.78rem;color:var(--text-0);margin-bottom:5px;"><strong>Roles:</strong> ' + escapeHtml(t.roles) + '</div>' +
+                    '<p style="font-size:0.76rem;">' + escapeHtml(t.note) + '</p>' +
                   '</div>'
                 );
               }).join('') +
@@ -2629,21 +3052,78 @@
 
           '<div class="grid-2">' +
             '<div>' +
-              '<div class="lesson-kicker" style="margin-bottom:6px;">Live Output 2A · Copy-Ready `city.toml` (Verified `kilo` v7.8.40 Flags)</div>' +
+              '<div class="lesson-kicker" style="margin-bottom:6px;">Output A · Copy-Ready `gc import add` &amp; `gc freerouter` Setup</div>' +
               '<div class="cmd-code-wrap">' +
-                '<pre style="max-height:430px;overflow:auto;font-size:0.77rem;"><code>' + escapeHtml(calc.cityToml) + '</code></pre>' +
-                '<button class="btn btn-primary btn-sm copy-btn" data-copy-text="' + escapeHtml(calc.cityToml) + '" type="button">Copy city.toml</button>' +
+                '<pre style="max-height:430px;overflow:auto;font-size:0.77rem;"><code>' + escapeHtml(calc.importBootstrap) + '</code></pre>' +
+                '<button class="btn btn-primary btn-sm copy-btn" data-copy-text="' + escapeHtml(calc.importBootstrap) + '" type="button">Copy Setup</button>' +
               '</div>' +
             '</div>' +
             '<div>' +
-              '<div class="lesson-kicker" style="margin-bottom:6px;">Live Output 2B · Copy-Ready `~/.config/kilo/kilo.json` (CF Gateway + `:free`)</div>' +
+              '<div class="lesson-kicker" style="margin-bottom:6px;">Output B · Copy-Ready `~/gas-city/city.toml` (Capability Rings)</div>' +
               '<div class="cmd-code-wrap">' +
-                '<pre style="max-height:430px;overflow:auto;font-size:0.77rem;"><code>' + escapeHtml(calc.kiloJson) + '</code></pre>' +
-                '<button class="btn btn-sm copy-btn" data-copy-text="' + escapeHtml(calc.kiloJson) + '" type="button">Copy kilo.json</button>' +
+                '<pre style="max-height:430px;overflow:auto;font-size:0.77rem;"><code>' + escapeHtml(calc.cityToml) + '</code></pre>' +
+                '<button class="btn btn-sm copy-btn" data-copy-text="' + escapeHtml(calc.cityToml) + '" type="button">Copy city.toml</button>' +
               '</div>' +
             '</div>' +
           '</div>' +
         '</div>';
+
+      host.querySelectorAll('[data-wf-ring]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          simState.waterfall.ring = btn.getAttribute('data-wf-ring');
+          renderWaterfallSimulator(host);
+        });
+      });
+
+      host.querySelectorAll('[data-wf-key]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const pid = btn.getAttribute('data-wf-key');
+          simState.waterfall.configuredProviders[pid] = !simState.waterfall.configuredProviders[pid];
+          if (!simState.waterfall.configuredProviders[pid]) {
+            simState.waterfall.exhaustedProviders[pid] = false;
+          }
+          renderWaterfallSimulator(host);
+        });
+      });
+
+      host.querySelectorAll('[data-wf-exhaust]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const pid = btn.getAttribute('data-wf-exhaust');
+          simState.waterfall.exhaustedProviders[pid] = !simState.waterfall.exhaustedProviders[pid];
+          renderWaterfallSimulator(host);
+        });
+      });
+
+      host.querySelectorAll('[data-wf-preset]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const preset = btn.getAttribute('data-wf-preset');
+          if (preset === 'all10') {
+            FREE_TOKEN_PROVIDERS.forEach(function (p) {
+              simState.waterfall.configuredProviders[p.id] = true;
+              simState.waterfall.exhaustedProviders[p.id] = false;
+            });
+          } else if (preset === 'keyless') {
+            FREE_TOKEN_PROVIDERS.forEach(function (p) {
+              simState.waterfall.configuredProviders[p.id] = Boolean(p.keyless);
+              simState.waterfall.exhaustedProviders[p.id] = false;
+            });
+          } else if (preset === 'burst429') {
+            const cur = computeFreeTokenWaterfall(simState.waterfall);
+            let tripped = 0;
+            cur.orderedProviders.forEach(function (p) {
+              if (p.configured && !p.blockedByPrivacy && tripped < 3) {
+                simState.waterfall.exhaustedProviders[p.id] = true;
+                tripped += 1;
+              }
+            });
+          } else if (preset === 'reset') {
+            FREE_TOKEN_PROVIDERS.forEach(function (p) {
+              simState.waterfall.exhaustedProviders[p.id] = false;
+            });
+          }
+          renderWaterfallSimulator(host);
+        });
+      });
 
       [
         { id: 'wf-patrols', key: 'patrols' },
@@ -2662,20 +3142,14 @@
         }
       });
 
-      [
-        { id: 'wf-cf-workers', key: 'cloudflareWorkersAi' },
-        { id: 'wf-cf-gateway', key: 'cloudflareGateway' },
-        { id: 'wf-kilo-free', key: 'kiloFree' }
-      ].forEach(function (item) {
-        const chk = host.querySelector('#' + item.id);
-        if (chk && !chk._gctBound) {
-          chk._gctBound = true;
-          chk.addEventListener('change', function () {
-            simState.waterfall[item.key] = Boolean(chk.checked);
-            renderWaterfallSimulator(host);
-          });
-        }
-      });
+      const gwChk = host.querySelector('#wf-cf-gateway');
+      if (gwChk && !gwChk._gctBound) {
+        gwChk._gctBound = true;
+        gwChk.addEventListener('change', function () {
+          simState.waterfall.cloudflareGateway = Boolean(gwChk.checked);
+          renderWaterfallSimulator(host);
+        });
+      }
     }
 
     render();
@@ -2685,6 +3159,8 @@
     LIFECYCLE_MODES: LIFECYCLE_MODES,
     DAG_PRESETS: DAG_PRESETS,
     END_TO_END_STAGES: END_TO_END_STAGES,
+    FREE_TOKEN_PROVIDERS: FREE_TOKEN_PROVIDERS,
+    CAPABILITY_RINGS: CAPABILITY_RINGS,
     mountSimulators: mountSimulators,
     recommendFormulaAndTier: recommendFormulaAndTier,
     computeDagState: computeDagState,

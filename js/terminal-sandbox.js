@@ -558,6 +558,8 @@
         '  Convoys           gc convoy create "<name>" <id1> <id2>... | gc convoy list | gc convoy status <id>',
         '                    gc convoy stranded | gc convoy check',
         '  Automation        gc order list | gc converge list | gc converge create --title "..." --target <agent> --formula <f>',
+        '  FreeRouter ($0)   gc freerouter status | gc freerouter models [--ring coding|patrol] [--privacy private|oss]',
+        '                    gc freerouter doctor [--probe] | gc freerouter serve --daemon | gc freerouter add-key <provider>',
         '  Mail Lifecycle    gc mail inbox | gc mail count | gc mail read <id> | gc mail archive <id> | gc mail send <to> -s "..." -m "..."',
         '  Sandbox Controls  help | clear | reset'
       ].join('\n');
@@ -1617,6 +1619,163 @@
       return makeResult(cityState, false, 'err', 'Unknown `gc mail` subcommand "' + mAct + '". Try: inbox, count, read, peek, archive, send.');
     }
 
+    /* --- Pack Imports (`gc import ...`) --- */
+    if (sub === 'import') {
+      const impAct = rest[0] || 'list';
+      if (impAct === 'list' || impAct === 'check') {
+        const out = [
+          'PACK         VERSION  SCHEMA  SOURCE',
+          '-----------  -------  ------  --------------------------------------------------',
+          'gastown      2.0.0    2       builtin:gastown',
+          'bd           2.0.0    2       builtin:bd',
+          'tutor        2.3.0    2       https://github.com/behnker/Gas_City_Tutor',
+          'freerouter   1.0.0    2       https://github.com/behnker/gc-free-router'
+        ].join('\n');
+        return makeResult(cityState, true, 'out', out);
+      }
+      if (impAct === 'add') {
+        const parsed = parseFlagsAndPositional(rest.slice(1));
+        const repoUrl = parsed.positional[0] || 'https://github.com/behnker/gc-free-router';
+        const alias = parsed.flags['--name'] || 'freerouter';
+        cityState.events.push(nowClock() + '  pack.imported      name=' + alias + ' source=' + repoUrl);
+        return makeResult(
+          cityState,
+          true,
+          'ok',
+          '✓ Imported PackV2 `' + alias + '` from ' + repoUrl + ' (schema = 2 · commands mounted: `gc ' + alias + '`).'
+        );
+      }
+      return makeResult(cityState, false, 'err', 'Unknown `gc import` subcommand "' + impAct + '". Try: list, check, add.');
+    }
+
+    /* --- Companion PackV2: `gc freerouter ...` (10-Provider $0 Token Waterfall) --- */
+    if (sub === 'freerouter') {
+      const frAct = rest[0] || 'status';
+      const frParsed = parseFlagsAndPositional(rest.slice(1), ['--probe', '--daemon', '--json', '-h', '--help']);
+
+      if (frAct === 'status') {
+        const statusLines = [
+          'gc-free-router v1.0 · Local Waterfall Proxy: http://127.0.0.1:4010/v1 [ONLINE · $0.00 GUARANTEED]',
+          'AI Gateway: gas-city-gw (1h Edge Prompt Cache · cf-aig-authorization != Authorization)',
+          'Cloudflare Watermark: 3,420 / 9,500 Neurons HARD CAP (95% pre-flight cutoff · 10k Workers Paid cliff guarded)',
+          '',
+          '#   PROVIDER               PRIVACY       STATE          COOLDOWN  TODAY TOKENS  GUARDRAIL / QUOTA',
+          '--  ---------------------  ------------  -------------  --------  ------------  ------------------------------------------',
+          '1   Cloudflare Workers AI  private-safe  READY          0s        148,200       3,420 / 9,500 Neurons (resets 00:00 UTC)',
+          '2   Groq                   private-safe  READY          0s        214,600       Free dev RPM/TPD (Retry-After armed)',
+          '3   Google AI Studio       oss-only      READY          0s        310,400       gemini-2.5-flash 1M ctx (OSS only)',
+          '4   NVIDIA NIM             private-safe  READY          0s        162,000       ~40 RPM sliding breaker',
+          '5   Z.AI / Zhipu           oss-only      READY          0s        84,500        glm-4.7-flash (concurrency=1 mutex)',
+          '6   Kilo AI                oss-only      READY          0s        195,800       strict :free suffix allowlist',
+          '7   OpenCode               oss-only      STANDBY        0s        0             strict Zen $0 catalog IDs',
+          '8   TokenRouter            oss-only      STANDBY        0s        0             -free models + $0 spend cap',
+          '9   BlockRun               oss-only      STANDBY        0s        0             $0 open/flash tier (x402=DISABLED)',
+          '10  OVHcloud AI Endpoints  private-safe  KEYLESS READY  0s        28,900        Anonymous "" EU sandbox (0-key fallback)',
+          '',
+          'Virtual Capability Rings: gc-free-coding (Ring A) · gc-free-patrol (Ring B) · gc-free-private (4 private-safe only)',
+          'Total Paid API Spend Today: $0.00'
+        ];
+        return makeResult(cityState, true, 'ok', statusLines.join('\n'));
+      }
+
+      if (frAct === 'models') {
+        const ringFilter = String(frParsed.flags['--ring'] || 'all').toLowerCase();
+        const privFilter = String(frParsed.flags['--privacy'] || 'all').toLowerCase();
+        const catalog = [
+          { ring: 'coding', privacy: 'oss-only', provider: 'Google AI Studio', model: 'gemini-2.5-flash', note: '1M context · $0 unpaid tier' },
+          { ring: 'coding', privacy: 'private-safe', provider: 'NVIDIA NIM', model: 'qwen/qwen2.5-coder-32b-instruct', note: '~40 RPM · zero-training' },
+          { ring: 'coding', privacy: 'private-safe', provider: 'Groq', model: 'llama-3.3-70b-versatile', note: 'Fast LPU · Retry-After breaker' },
+          { ring: 'coding', privacy: 'private-safe', provider: 'Cloudflare Workers AI', model: '@cf/qwen/qwen2.5-coder-32b-instruct', note: '<=9,500 Neurons/day hard cap' },
+          { ring: 'coding', privacy: 'oss-only', provider: 'Kilo AI', model: 'kilo/kilo-auto/free', note: 'Strict :free allowlist' },
+          { ring: 'coding', privacy: 'oss-only', provider: 'Z.AI / Zhipu', model: 'glm-4.7-flash', note: 'concurrency=1 semaphore' },
+          { ring: 'coding', privacy: 'oss-only', provider: 'OpenCode', model: 'glm-4.7-free', note: 'Zen $0 catalog allowlist' },
+          { ring: 'coding', privacy: 'oss-only', provider: 'TokenRouter', model: 'qwen3-coder-free', note: '-free suffix + $0 cap' },
+          { ring: 'coding', privacy: 'oss-only', provider: 'BlockRun', model: 'blockrun/open-coder-free', note: '$0 open tier · x402=OFF' },
+          { ring: 'coding', privacy: 'private-safe', provider: 'OVHcloud AI Endpoints', model: 'Qwen2.5-Coder-32B-Instruct', note: 'Keyless "" EU anonymous fallback' },
+          { ring: 'patrol', privacy: 'private-safe', provider: 'Cloudflare Workers AI', model: '@cf/meta/llama-3.3-70b-instruct-fp8-fast', note: 'gas-city-gw 1h cache + 9,500 cap' },
+          { ring: 'patrol', privacy: 'private-safe', provider: 'Groq', model: 'llama-3.1-8b-instant', note: 'High-RPM 30s Witness/Dog patrols' },
+          { ring: 'patrol', privacy: 'oss-only', provider: 'Google AI Studio', model: 'gemini-2.5-flash-lite', note: 'High-RPD OSS patrol tier' },
+          { ring: 'patrol', privacy: 'oss-only', provider: 'Kilo AI', model: 'kilo/nvidia/nemotron-3.5-lightning:free', note: ':free fast triage' },
+          { ring: 'patrol', privacy: 'private-safe', provider: 'OVHcloud AI Endpoints', model: 'Meta-Llama-3_3-70B-Instruct', note: 'Keyless "" EU patrol fallback' }
+        ];
+
+        const matched = catalog.filter(function (item) {
+          if (ringFilter !== 'all' && item.ring !== ringFilter) return false;
+          if (privFilter === 'private' || privFilter === 'private-safe') return item.privacy === 'private-safe';
+          if (privFilter === 'oss' || privFilter === 'oss-only') return item.privacy === 'oss-only';
+          return true;
+        });
+
+        const lines = [
+          'gc-free-router Allowlisted $0 Models (ring=' + ringFilter + ', privacy=' + privFilter + ') · Virtual IDs: gc-free-coding | gc-free-patrol | gc-free-private',
+          'RING    PRIVACY       PROVIDER               MODEL ID                                  GUARDRAIL',
+          '------  ------------  ---------------------  ----------------------------------------  ---------------------------------'
+        ];
+        matched.forEach(function (m) {
+          lines.push(
+            padRight(m.ring, 8) +
+            padRight(m.privacy, 14) +
+            padRight(m.provider, 23) +
+            padRight(m.model, 42) +
+            m.note
+          );
+        });
+        return makeResult(cityState, true, 'out', lines.join('\n'));
+      }
+
+      if (frAct === 'doctor') {
+        const probeNote = frParsed.flags['--probe']
+          ? '  [✓] live-probe     10/10 upstreams validated (OVHcloud EU keyless "" + configured keys reachable <180ms)'
+          : '  [i] live-probe     Pass `--probe` (`gc freerouter doctor --probe`) to run live HTTP reachability pings';
+        const docLines = [
+          'gc-free-router Doctor — $0-Only Policy & Secret Hygiene Check',
+          '  [✓] env-perms      ~/.config/kilo/.env permissions verified (0600 · untracked by git)',
+          '  [✓] zero-dollar    $0-only allowlists enforced (:free, -free, Zen $0 IDs, BlockRun x402=DISABLED)',
+          '  [✓] neuron-cap     Cloudflare pre-flight watermark armed at 9,500 / 10,000 Neurons/day (Workers Paid safe)',
+          '  [✓] gateway-auth   gas-city-gw 2-header split verified (cf-aig-authorization != Authorization)',
+          '  [✓] zai-mutex      Z.AI glm-4.7-flash concurrency=1 semaphore active',
+          probeNote
+        ];
+        return makeResult(cityState, true, 'ok', docLines.join('\n'));
+      }
+
+      if (frAct === 'serve') {
+        cityState.events.push(nowClock() + '  freerouter.serve   bind=127.0.0.1:4010/v1 spend_cap=$0.00');
+        return makeResult(
+          cityState,
+          true,
+          'ok',
+          '✓ `gc freerouter serve' + (frParsed.flags['--daemon'] ? ' --daemon' : '') + '` listening on http://127.0.0.1:4010/v1\n' +
+          '  • Smart Virtual Models: `gc-free-coding`, `gc-free-patrol`, `gc-free-private`\n' +
+          '  • Guardrails: Cloudflare 9,500-Neuron cap · `cf-aig-authorization` split · OVHcloud keyless "" fallback'
+        );
+      }
+
+      if (frAct === 'add-key') {
+        const prov = (frParsed.positional[0] || '').toLowerCase();
+        if (!prov) {
+          return makeResult(cityState, false, 'err', 'Usage: gc freerouter add-key <cloudflare|groq|gemini|nvidia|zai|kilo|opencode|tokenrouter|blockrun|ovhcloud>');
+        }
+        return makeResult(
+          cityState,
+          true,
+          'ok',
+          '✓ [Sandbox] Saved `' + prov + '` API key via hidden terminal input into `0600 ~/.config/kilo/.env` (never echoed to stdout or git).'
+        );
+      }
+
+      if (frAct === 'test') {
+        return makeResult(
+          cityState,
+          true,
+          'ok',
+          '✓ `gc freerouter test`: gc lint PASS · mock 429 Retry-After failover PASS · 9,500-Neuron pre-flight cutoff PASS · private-safe filter PASS.'
+        );
+      }
+
+      return makeResult(cityState, false, 'err', 'Unknown `gc freerouter` subcommand "' + frAct + '". Try: status, models, doctor, serve, add-key, test.');
+    }
+
     return makeResult(
       cityState,
       false,
@@ -1641,6 +1800,8 @@
     'gc graph',
     'gc formula list',
     'gc sling Gas_City_Tutor/agy "Audit Dolt query indexes" --on mol-polecat-report',
+    'gc freerouter status',
+    'gc freerouter models --ring coding --privacy private',
     'gc convoy list',
     'gc session list',
     'gc costs',

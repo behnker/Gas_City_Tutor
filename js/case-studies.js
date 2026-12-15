@@ -822,6 +822,141 @@
         'gc extmsg bind --help\n' +
         'gc session nudge gastown.deacon "PATROL_CHECK: verify nightly orders"',
       keyLesson: 'Combine declarative `gc order` triggers (cron, cooldown, `bead.created`/`bead.closed`) with economical Hydrogen Dogs (`agy-hydrogen`) for 24/7 maintenance, and reserve `gc extmsg` + Carbon escalations for decisions that truly need a human.'
+    },
+
+    {
+      id: 'gc-free-router-10-vendor-waterfall',
+      category: 'Task Automation',
+      secondaryCategories: ['Live Meta Build', 'Applications'],
+      title: 'Companion PackV2: gc-free-router — Self-Healing 10-Vendor $0 Token Waterfall',
+      tagline: 'How a zero-dependency PackV2 proxy on 127.0.0.1:4010/v1 unifies 10 free-tier LLM providers, enforces a 9,500-Neuron Cloudflare billing guard, separates AI Gateway headers, and fails over in <40ms at $0.00 spend.',
+      difficulty: 'Production',
+      duration: '22 min PackV2 build (continuous $0.00/day multi-agent operation)',
+      agentsUsed: 'Mayor (Carbon) + gc freerouter (:4010/v1) + Ring A Polecats + Ring B Witness/Deacon/Dogs',
+      tiersUsed: [
+        'Carbon (Mayor Architecture & Refinery Merge Gate)',
+        'Neon (gc-free-coding Ring A Across 10 $0 Vendors)',
+        'Hydrogen (gc-free-patrol Ring B + gas-city-gw 1h Edge Cache)'
+      ],
+      formulasUsed: [
+        'gc import add',
+        'gc freerouter',
+        'pack.toml',
+        'mol-polecat-work'
+      ],
+      challenge: 'Pinning Gas City patrols or OSS Polecats to a single free API tier hits HTTP 429 RPM/TPD walls mid-convoy, passing a Cloudflare AI Gateway token in `Authorization` breaks upstream Groq/NVIDIA auth, and upgrading Cloudflare to Workers Paid ($5/mo) silently removes the 10k hard stop and bills `$0.011/1k Neurons` past 10,000.',
+      outcome: 'Built and shipped the standalone companion PackV2 `https://github.com/behnker/gc-free-router` (`[pack] name = "freerouter"`, `schema = 2`). Its local OpenAI-compatible daemon (`gc freerouter serve --daemon` on `127.0.0.1:4010/v1`) exposes three capability rings (`gc-free-coding`, `gc-free-patrol`, `gc-free-private`), enforces a hard local **9,500-Neuron/day** cutoff, splits `cf-aig-authorization` from upstream `Authorization`, and fails over across 10 free-tier vendors (ending in keyless anonymous OVHcloud EU) at **$0.00 guaranteed spend**.',
+      orchestrationFlow: [
+        {
+          step: '01 · Standalone PackV2 & CLI Surface',
+          actor: 'gastown.mayor (Carbon) + gc lint',
+          action: 'Packaged `gc-free-router` as a reusable Gas City PackV2 (`schema = 2`) exposing `gc freerouter serve`, `status`, `doctor --probe`, `models`, `add-key`, and `test`, installable in any city via `gc import add https://github.com/behnker/gc-free-router --name freerouter`.',
+          artifact: 'pack.toml (name="freerouter") · 6 PackV2 CLI commands · 0 external npm deps'
+        },
+        {
+          step: '02 · 1-Token Cloudflare gas-city-gw & 2-Header Split',
+          actor: 'save-cloudflare-key + gas-city-gw',
+          action: 'Configured 1 Custom Cloudflare API Token (`Workers Scripts: Edit`, `Workers AI: Edit`, `AI Gateway: Edit + Run`) to provision Authenticated AI Gateway `gas-city-gw` (1h edge prompt cache), keeping `cf-aig-authorization: Bearer <CF_TOKEN>` separate from `Authorization: Bearer <PROVIDER_KEY>`.',
+          artifact: 'gas-city-gw 1h edge cache (0 Neurons on repeated patrols) · Zero 401 header collisions'
+        },
+        {
+          step: '03 · 9,500-Neuron Watermark & $0 Policy Guards',
+          actor: 'gc freerouter doctor --probe',
+          action: 'Enforced strict `$0-only` pre-flight guards across all 10 vendors: 9,500 / 10,000 Neuron hard cap on Cloudflare, `concurrency=1` semaphore on Z.AI `glm-4.7-flash`, `:free` / `-free` allowlists on Kilo/OpenCode/TokenRouter, `x402` paid disabled on BlockRun, and `0600` `~/.config/kilo/.env` verification.',
+          artifact: '9,500-Neuron pre-flight breaker · $0.00 overage guarantee across all 10 vendors'
+        },
+        {
+          step: '04 · Capability Rings & Privacy Filtering',
+          actor: '127.0.0.1:4010/v1 Waterfall Proxy',
+          action: 'Exposed `gc-free-coding` (Ring A: Gemini 2.5 Flash 1M, NVIDIA, Groq, CF, Kilo `:free`...), `gc-free-patrol` (Ring B: CF + 1h cache, Groq 8B, Gemini Lite...), and `gc-free-private` (strictly 4 `private-safe` zero-training endpoints: CF, Groq, NVIDIA, keyless OVHcloud EU).',
+          artifact: '3 Smart Virtual Models · Automatic <40ms Retry-After 429 cooldown failover'
+        }
+      ],
+      resultsMetrics: [
+        {
+          label: 'Guaranteed API Spend',
+          value: '$0.00',
+          detail: '9,500-Neuron pre-flight cap, `x402=OFF`, and strict `:free` allowlists prevent paid spillover.'
+        },
+        {
+          label: 'Unified Free Vendors',
+          value: '10 Providers',
+          detail: '4 `private-safe` + 6 `oss-only` upstreams ending in keyless OVHcloud EU sandbox.'
+        },
+        {
+          label: '429 Failover Speed',
+          value: '< 40 ms',
+          detail: 'Automatic `Retry-After` cooldown hops seamlessly to the next healthy ring provider.'
+        },
+        {
+          label: 'Patrol Cache Savings',
+          value: '0 Neurons',
+          detail: '`gas-city-gw` 1h edge cache serves identical 30s patrol prompts before hitting Workers AI.'
+        }
+      ],
+      deliverablesShowcase: [
+        {
+          name: 'Live 10-Provider Waterfall Dashboard (`gc freerouter status`)',
+          type: 'CLI Telemetry Output',
+          preview:
+            'gc-free-router v1.0 · Proxy: http://127.0.0.1:4010/v1 (ONLINE) · Gateway: gas-city-gw (1h cache)\n' +
+            'Cloudflare Neurons: 3,420 / 9,500 HARD WATERMARK (10,000 Workers Paid cliff guarded · $0.00)\n' +
+            '#  PROVIDER               PRIVACY       STATE          GUARDRAIL / QUOTA\n' +
+            '1  Cloudflare Workers AI  private-safe  READY          3,420/9,500 Neurons (resets 00:00 UTC)\n' +
+            '2  Groq                   private-safe  READY          Free dev RPM/TPD (Retry-After armed)\n' +
+            '3  Google AI Studio       oss-only      READY          gemini-2.5-flash 1M ctx (OSS only)\n' +
+            '4  NVIDIA NIM             private-safe  READY          ~40 RPM breaker (Qwen-Coder-32B)\n' +
+            '5  Z.AI / Zhipu           oss-only      READY          glm-4.7-flash (concurrency=1 mutex)\n' +
+            '6  Kilo AI                oss-only      READY          strict :free suffix allowlist\n' +
+            '7  OpenCode               oss-only      STANDBY        Zen $0 catalog allowlist\n' +
+            '8  TokenRouter            oss-only      STANDBY        -free models + $0 spend cap\n' +
+            '9  BlockRun               oss-only      STANDBY        $0 open/flash tier (x402=DISABLED)\n' +
+            '10 OVHcloud AI Endpoints  private-safe  KEYLESS READY  Anonymous "" EU sandbox (0-key fallback)'
+        },
+        {
+          name: 'Cloudflare 2-Header Separation (`cf-aig-authorization` vs `Authorization`)',
+          type: 'Authenticated AI Gateway Contract',
+          preview:
+            'POST https://gateway.ai.cloudflare.com/v1/<ACCOUNT_ID>/gas-city-gw/compat/chat/completions\n' +
+            'cf-aig-authorization: Bearer <CF_API_TOKEN>     # Authenticates to gas-city-gw edge cache\n' +
+            'Authorization:        Bearer <GROQ_API_KEY>     # Authenticates cleanly to upstream vendor\n' +
+            'cf-aig-cache-ttl:     3600                      # 1h edge cache -> 0 tokens on repeated patrols'
+        },
+        {
+          name: 'Hybrid Pack Wiring in `~/gas-city/city.toml`',
+          type: 'Capability Ring Configuration',
+          preview:
+            '[providers.freerouter-coding]\n' +
+            'command = "kilo"\n' +
+            'args = ["run", "--auto", "-m", "freerouter/gc-free-coding"]\n\n' +
+            '[providers.freerouter-patrol]\n' +
+            'command = "kilo"\n' +
+            'args = ["run", "--auto", "-m", "freerouter/gc-free-patrol"]\n\n' +
+            '[[patches.agent]]\n' +
+            'name = "bd.dog"\n' +
+            'provider = "freerouter-patrol"   # Ring B: 0-token cache + 9,500-Neuron cap + Groq\n\n' +
+            '[[patches.agent]]\n' +
+            'dir = "Gas_City_Tutor"\n' +
+            'name = "gastown.polecat"\n' +
+            'provider = "freerouter-coding"   # Swap to freerouter-private for confidential code!'
+        }
+      ],
+      reproducibleCommands:
+        '# 1. Import standalone gc-free-router PackV2 into your Gas City\n' +
+        'gc import add https://github.com/behnker/gc-free-router --name freerouter\n\n' +
+        '# 2. Provision Authenticated AI Gateway (gas-city-gw) & add free vendor keys (0600 .env)\n' +
+        'save-cloudflare-key\n' +
+        'gc freerouter add-key groq\n' +
+        'gc freerouter add-key gemini\n' +
+        'gc freerouter add-key nvidia\n' +
+        'gc freerouter add-key kilo\n\n' +
+        '# 3. Audit $0-only policy, run mock-upstream failover tests & start :4010/v1 proxy\n' +
+        'gc freerouter doctor --probe\n' +
+        'gc freerouter models --ring coding --privacy private\n' +
+        'gc freerouter test\n' +
+        'gc freerouter serve --daemon\n' +
+        'gc freerouter status',
+      keyLesson: 'Never rely on a single free API endpoint or assume Cloudflare Workers Paid stops at 10k Neurons: run `gc-free-router` locally on `127.0.0.1:4010/v1` to enforce a 9,500-Neuron hard cutoff, split `cf-aig-authorization` from `Authorization`, filter private repos via `gc-free-private`, and fail over across 10 `$0` vendors down to keyless OVHcloud EU.'
     }
   ];
 
@@ -1288,10 +1423,10 @@
           '<div>' +
             '<div class="lesson-kicker">Case Studies &amp; Results Showcase</div>' +
             '<h2 style="margin:0 0 4px;font-size:1.34rem;">What Builders Ship with Gas City (<code>gc</code>)</h2>' +
-            '<p style="margin:0;color:var(--text-2);font-size:0.89rem;">Explore 6 concrete production architectures, measured outcomes, shipped deliverables, and copy-ready orchestration recipes.</p>' +
+            '<p style="margin:0;color:var(--text-2);font-size:0.89rem;">Explore 7 concrete production architectures, measured outcomes, shipped deliverables, and copy-ready orchestration recipes.</p>' +
           '</div>' +
           '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">' +
-            '<span class="metric-pill"><span class="dot dot-hydrogen"></span>6 Real-World Builds · 4 Domains · Copyable Orchestration Recipes</span>' +
+            '<span class="metric-pill"><span class="dot dot-hydrogen"></span>7 Real-World Builds · 5 Domains · Copyable Orchestration Recipes</span>' +
             '<span class="metric-pill" id="cs-count-label">Showing ' + initialFiltered.length + ' of ' + STUDIES.length + ' case studies</span>' +
           '</div>' +
         '</div>' +

@@ -78,7 +78,7 @@
       fullTitle: 'Track 4 — Production Ops, Security & Hygiene (Operator)',
       badge: 'Operator',
       level: 'Operator',
-      desc: 'Enforce nudge-first Inbox Zero, defend prompt streams, compact Dolt wisps, and slash paid burn 70-90% with Cloudflare + Kilo.ai.'
+      desc: 'Enforce nudge-first Inbox Zero, defend prompt streams, compact Dolt wisps, and run a 10-vendor $0 waterfall with gc-free-router.'
     }
   ];
 
@@ -637,33 +637,35 @@
       id: 'free-token-economics',
       trackId: 'operations',
       num: '13',
-      title: 'Free-Tier & Multi-Provider Token Economics (Cloudflare + app.kilo.ai)',
-      subtitle: 'Slash paid burn 70-90% with Cloudflare 10k Neurons/day, AI Gateway cache & @kilocode/cli :free',
-      estMinutes: 11,
-      tags: ['70-90% Token Savings', 'Cloudflare 10k Neurons', 'AI Gateway Cache', '@kilocode/cli v7.8.40', 'Privacy Guardrail'],
+      title: '10-Provider Free-Token Waterfall (gc-free-router + Cloudflare AI Gateway)',
+      subtitle: 'Standalone PackV2 (:4010/v1), 10 $0 vendors, 9,500-Neuron cap & 2-header gas-city-gw',
+      estMinutes: 13,
+      tags: ['gc-free-router PackV2', '10 Free Providers', '9,500-Neuron Watermark', 'cf-aig-authorization', 'Capability Rings'],
       whyItMatters:
-        'An always-on city running 30-second health patrols, background digests, and open-source maintenance on frontier paid models burns quota while you sleep. Stacking Cloudflare\'s daily free Neurons + AI Gateway response caching + `app.kilo.ai` `$0/M` models cuts paid token burn by 70–90% without sacrificing frontier `Carbon` reasoning where it counts.',
+        'An always-on Gas City running 30-second patrols, Dogs, research probes, and OSS Polecats will drain paid frontier quota or hit single-vendor 429 walls — and upgrading Cloudflare to Workers Paid ($5/mo) silently bills $0.011/1k Neurons past 10k unless a local pre-flight breaker cuts off at 9,500 Neurons.',
       summary:
-        'Smart operators build a **Multi-Provider Free-Token Waterfall**: (1) **Cloudflare Workers AI** grants **10,000 free Neurons/day** (resetting `00:00 UTC`) via an OpenAI-compatible `/client/v4/accounts/<ACCOUNT_ID>/ai/v1` endpoint — ideal for zero-cost `bd.dog` / `gastown.dog` maintenance, digests, and triage; (2) **Cloudflare AI Gateway (Free Tier)** sits in front of providers to serve **cached responses at 0 neurons/tokens** on repeated patrol checks while adding unified telemetry, rate limits, and automatic failover; and (3) **Kilo Code CLI (`@kilocode/cli` v7.8.40)** unlocks live **`$0/M` free coding models** on **`app.kilo.ai`** (`kilo/kilo-auto/free`, `kilo/z-ai/glm-5.3:free`, `kilo/nvidia/nemotron-3-ultra-550b-a55b:free`, `kilo/nvidia/nemotron-3.5-lightning:free`), wired into `city.toml` as `[providers.kilo-free]` and linked to Cloudflare inside `~/.config/kilo/kilo.json` — governed by a **Mandatory Privacy Guardrail** keeping proprietary secrets strictly off prompt-logging free trial endpoints.',
+        'The companion **`gc-free-router`** PackV2 (`gc import add https://github.com/behnker/gc-free-router --name freerouter`) runs a zero-dependency local OpenAI-compatible proxy (`gc freerouter serve --daemon` on `http://127.0.0.1:4010/v1`) that unifies **10 verified `$0` providers** behind three Smart Virtual Models: **`gc-free-coding`** (Ring A: Polecats & Refinery code review), **`gc-free-patrol`** (Ring B: Witness, Deacon & Dogs), and **`gc-free-private`** (strictly `private-safe` zero-training endpoints). One Custom Cloudflare API Token (`Workers Scripts: Edit`, `Workers AI: Edit`, `AI Gateway: Edit + Run`) saved via `save-cloudflare-key` auto-provisions the authenticated **`gas-city-gw`** AI Gateway (1-hour edge prompt cache = **0 tokens burned** on repeated patrols) using strict **2-header separation**: `cf-aig-authorization: Bearer <CF_TOKEN>` authenticates to AI Gateway while `Authorization: Bearer <PROVIDER_KEY>` authenticates to the upstream LLM. To defeat the Workers Paid silent overage cliff, `gc-free-router` enforces a hard local pre-flight cutoff at **9,500 Neurons/day (95% watermark)** and fails over across Groq, Google AI Studio (`gemini-2.5-flash` 1M ctx), NVIDIA NIM, Z.AI (`concurrency=1`), Kilo `:free`, OpenCode, TokenRouter, BlockRun (`x402` disabled), and keyless **OVHcloud AI Endpoints** (`""` anonymous EU sandbox active out-of-the-box) at **`$0.00` guaranteed spend**.',
       keyTakeaways: [
-        'Cloudflare Workers AI (10,000 free Neurons/day, resets `00:00 UTC`): expose `/client/v4/accounts/<ACCOUNT_ID>/ai/v1` for zero-cost background `bd.dog` / `gastown.dog` maintenance sweeps, patrol digests, and issue triage.',
-        'Cloudflare AI Gateway (Free Tier): wrap Workers AI and upstream LLMs for deterministic response caching (0 neurons/0 tokens on repeated 30s health checks), unified cost/latency telemetry, rate limiting, and provider failover.',
-        'Kilo Code CLI (`@kilocode/cli` v7.8.40) & `app.kilo.ai`: install via `npm install --prefix ~/.local @kilocode/cli`, authenticate (`KILO_API_KEY` or `kilo auth login`), inspect `$0/M` models with `kilo models | grep \':free\'`, wire `[providers.kilo-free]` in `city.toml` (`--auto --model kilo/kilo-auto/free`, `prompt_flag = "--prompt"`, `resume_flag = "--session"`, `print_args = ["run", "--auto"]`), and link Cloudflare inside `~/.config/kilo/kilo.json`.',
-        'Mandatory Privacy Guardrail: free community/trial endpoints on `app.kilo.ai` may log prompts and outputs — use them aggressively on open-source/public rigs, NEVER for proprietary code, customer data, or secrets!'
+        'Hybrid PackV2 Design (`gc-free-router`): import via `gc import add https://github.com/behnker/gc-free-router --name freerouter`, store secrets in `0600 ~/.config/kilo/.env` with `gc freerouter add-key <provider>`, verify with `gc freerouter doctor --probe`, and serve `gc-free-coding`, `gc-free-patrol`, and `gc-free-private` on `http://127.0.0.1:4010/v1`.',
+        '10-Vendor `$0` Waterfall & Privacy Split: 4 `private-safe` vendors (**Cloudflare Workers AI**, **Groq**, **NVIDIA NIM**, **OVHcloud AI Endpoints** keyless `""` EU sandbox) + 6 `oss-only` free tiers (**Google AI Studio** `gemini-2.5-flash` 1M ctx, **Z.AI / Zhipu** `glm-4.7-flash` `concurrency=1`, **Kilo AI** `:free`, **OpenCode** `$0` Zen catalog, **TokenRouter** `-free` + `$0` cap, **BlockRun** `$0` open tier with `x402` paid disabled).',
+        'Cloudflare 1-Token / 3-Permission + 2-Header AI Gateway (`gas-city-gw`): `save-cloudflare-key` provisions 1h edge caching; `cf-aig-authorization: Bearer <CF_TOKEN>` authenticates to AI Gateway while `Authorization: Bearer <PROVIDER_KEY>` authenticates to the upstream LLM without header collision.',
+        'Defeating the Workers Paid 10k-Neuron Trap: Workers Free hard-stops at 10,000 Neurons/day, whereas Workers Paid ($5/mo) silently bills `$0.011/1k Neurons` past 10k — so `gc-free-router` enforces a hard local pre-flight cutoff at **9,500 Neurons/day (95% watermark)** (`gc freerouter status`).'
       ],
       command:
-        '# 1. Install @kilocode/cli (v7.8.40) & inspect live $0/M :free models:\n' +
-        'npm install --prefix ~/.local @kilocode/cli\n' +
-        'kilo auth login   # or export KILO_API_KEY="kilo_..."\n' +
-        'kilo models | grep \':free\'\n' +
-        '# -> kilo/kilo-auto/free, kilo/z-ai/glm-5.3:free,\n' +
-        '#    kilo/nvidia/nemotron-3-ultra-550b-a55b:free, kilo/nvidia/nemotron-3.5-lightning:free\n\n' +
-        '# 2. Dispatch open-source rig research or doc work at $0 token burn:\n' +
-        'gc sling Gas_City_Tutor/kilo-free "Audit docs & broken links" --on mol-polecat-report',
+        '# 1. Import gc-free-router PackV2 & provision Cloudflare gas-city-gw + provider keys:\n' +
+        'gc import add https://github.com/behnker/gc-free-router --name freerouter\n' +
+        'save-cloudflare-key              # 1 token (3 perms) -> gas-city-gw 1h cache + 9,500-Neuron cap\n' +
+        'gc freerouter add-key groq       # Hidden-input saver into 0600 ~/.config/kilo/.env\n' +
+        'gc freerouter add-key gemini     # (OVHcloud EU keyless "" sandbox already active by default!)\n\n' +
+        '# 2. Verify $0-only guardrails, start :4010/v1 waterfall daemon & inspect live status:\n' +
+        'gc freerouter doctor --probe\n' +
+        'gc freerouter serve --daemon\n' +
+        'gc freerouter status\n' +
+        'gc freerouter models --ring coding --privacy private',
       callout: {
         type: 'warn',
-        title: 'Mandatory Privacy Guardrail: Public OSS vs. Proprietary Secrets',
-        text: 'Free community and trial models on `app.kilo.ai` may log prompts and completions to improve upstream models. Route open-source rigs (`Gas_City_Tutor`, public docs, OSS triage) to `kilo-free`, and keep private repositories, `.env` secrets, and proprietary logic strictly on non-logging paid tiers (`agy` / `agy-neon`) or zero-retention enterprise endpoints.'
+        title: 'Two Traps Defeated: Workers Paid 10k-Neuron Overage & Gateway Header Collision',
+        text: 'Never assume Workers Paid stops at 10,000 Neurons/day (`$0.011/1k` silent billing kicks in at 10,001 — enforce the 9,500-Neuron local watermark!), never put your Cloudflare Gateway token in `Authorization` (use `cf-aig-authorization` so upstream Groq/NVIDIA/Gemini keys stay intact), and always use `gc-free-private` on proprietary repositories so the 6 `oss-only` training/logging tiers are excluded.'
       }
     }
   ];
@@ -726,8 +728,9 @@
     freeTokenEconomics: {
       tab: 'waterfall',
       repoPrivacy: 'public',
-      selectedProvider: 'kilo-free',
-      configBlueprint: 'city-toml'
+      privacyFilter: 'all',
+      selectedProvider: 'cloudflare',
+      configBlueprint: 'gc-import'
     }
   };
 
@@ -2060,166 +2063,259 @@
     }
   }
 
-  /* ---- Lesson 13 Widget: Free-Token Waterfall Matcher, Provider Matrix & Configs ---- */
+  /* ---- Lesson 13 Widget: 10-Provider Waterfall, 2-Header Gateway & gc-free-router ---- */
   function renderFreeTokenEconomicsWidget(containerEl) {
     const st = widgetState.freeTokenEconomics;
     const isPrivate = st.repoPrivacy === 'private';
 
     const roleRoutes = [
       {
-        workload: '1. Repeated 30s Health & Patrol Checks',
-        examples: 'Identical `dolt-health`, `beads-health`, `gate-sweep` status probes',
-        publicTier: 'Cloudflare AI Gateway Cache',
-        privateTier: 'Cloudflare AI Gateway Cache',
-        publicCost: '$0 (0 Neurons / 0 Tokens)',
-        privateCost: '$0 (0 Neurons / 0 Tokens)',
-        tagCls: 'tag-hydrogen',
-        note: 'Deterministic patrol prompts hit Cloudflare AI Gateway cache first — adding telemetry, rate limits, and automatic failover at zero token burn.'
-      },
-      {
-        workload: '2. Background Dogs & Triage Digests',
-        examples: '`bd.dog`, `gastown.dog` wisp hygiene summaries, log triage, cron digests',
-        publicTier: 'Cloudflare Workers AI (10k Free Neurons/day)',
-        privateTier: 'Cloudflare Workers AI (10k Free Neurons/day)',
-        publicCost: '$0 (Resets 00:00 UTC)',
-        privateCost: '$0 (Resets 00:00 UTC)',
+        workload: '1. Edge Prompt Cache (Repeated 30s Patrols)',
+        examples: 'Identical `dolt-health`, `beads-health`, `gate-sweep`, Witness status checks',
+        publicTier: 'Cloudflare AI Gateway (`gas-city-gw` · 1h TTL)',
+        privateTier: 'Cloudflare AI Gateway (`gas-city-gw` · 1h TTL)',
+        publicCost: '$0.00 (0 Neurons / 0 RPM)',
+        privateCost: '$0.00 (0 Neurons / 0 RPM)',
         tagCls: 'tag-neon',
-        note: 'OpenAI-compatible `/client/v4/accounts/<ACCOUNT_ID>/ai/v1` handles lightweight background Dog loops without touching paid frontier quota.'
+        note: 'Provisioned via 1-token `save-cloudflare-key`. Uses `cf-aig-authorization: Bearer <CF_TOKEN>` so upstream `Authorization: Bearer <PROVIDER_KEY>` passes untouched.'
       },
       {
-        workload: '3. Polecat Feature Coding, Docs & Audits',
-        examples: '`mol-polecat-report` research, docs, tests, routine OSS features',
-        publicTier: 'kilo-free (`kilo/kilo-auto/free` on app.kilo.ai)',
-        privateTier: 'agy-neon (Non-Logging Paid Tier — Guardrail Active!)',
-        publicCost: '$0/M (`:free` models)',
-        privateCost: 'Paid Non-Logging Quota (Secrets Protected)',
+        workload: '2. Ring B (`gc-free-patrol` — Witness, Deacon & Dogs)',
+        examples: '`bd.dog`, `gastown.dog` sweeps, `gastown.witness`, `gastown.deacon` patrols',
+        publicTier: 'CF Workers AI (<=9,500 Neurons) → Groq → Gemini Lite → Z.AI → OVHcloud',
+        privateTier: 'CF Workers AI (<=9,500 Neurons) → Groq → NVIDIA → OVHcloud EU',
+        publicCost: '$0.00 (9,500-Neuron Hard Cap)',
+        privateCost: '$0.00 (4 private-safe vendors)',
+        tagCls: 'tag-hydrogen',
+        note: 'Enforces a hard local pre-flight cutoff at **9,500 / 10,000 Neurons/day** so Workers Paid ($5/mo) never silently bills `$0.011/1k` overage.'
+      },
+      {
+        workload: '3. Ring A (`gc-free-coding` / `gc-free-private` — Polecats & Audits)',
+        examples: '`mol-do-work`, `mol-polecat-work`, `mol-polecat-report` audits, unit tests',
+        publicTier: 'Gemini 2.5 Flash (1M) → NVIDIA → Groq → CF → Kilo :free → Z.AI/OpenCode/TokenRouter/BlockRun → OVH',
+        privateTier: '`gc-free-private`: NVIDIA NIM → Groq → CF (<=9,500) → OVHcloud EU (6 oss-only blocked!)',
+        publicCost: '$0.00 (All 10 Vendors)',
+        privateCost: '$0.00 (Zero-Training Only)',
         tagCls: isPrivate ? 'tag-amber' : 'tag-hydrogen',
         note: isPrivate
-          ? 'PRIVACY GUARDRAIL ENFORCED: `app.kilo.ai` free trial/community endpoints may log prompts/outputs — automatically blocked for proprietary code & secrets!'
-          : 'On open-source/public rigs, `@kilocode/cli` v7.8.40 routes coding & research across `kilo/kilo-auto/free`, `glm-5.3:free`, and `nemotron-3-ultra-550b-a55b:free` at $0/M!'
+          ? 'PRIVATE GUARD ACTIVE: All 6 `oss-only` vendors (Google AI Studio free, Z.AI, Kilo `:free`, OpenCode, TokenRouter, BlockRun) are excluded so proprietary prompts are never trained on!'
+          : 'Unifies all 10 `$0` vendors on `http://127.0.0.1:4010/v1` with instant `<40ms` `429` cooldown failover and keyless OVHcloud EU fallback.'
       },
       {
-        workload: '4. Mayor Architecture & Multi-Lane Quorum Synthesis',
-        examples: '`mol-idea-to-plan` PRD DAGs, `mol-review-quorum` synthesis, gnarly refactors',
-        publicTier: 'Antigravity Carbon (`agy`)',
-        privateTier: 'Antigravity Carbon (`agy`)',
-        publicCost: 'Reserved Frontier Quota (10-20% of calls)',
-        privateCost: 'Reserved Frontier Quota (Non-Logging)',
+        workload: '4. Frontier Reserve (Mayor Architecture & Refinery Gate)',
+        examples: '`gastown.mayor`, `mol-idea-to-plan` PRD DAGs, `mol-review-quorum`, `gastown.refinery`',
+        publicTier: 'Antigravity Carbon (`agy` / Opus)',
+        privateTier: 'Antigravity Carbon (`agy` / Opus)',
+        publicCost: 'Reserved Subscription Quota',
+        privateCost: 'Reserved Subscription Quota',
         tagCls: 'tag-carbon',
-        note: 'Concentrate 100% of your paid frontier budget on high-leverage architectural decisions where deep reasoning pays 10x dividends.'
+        note: 'With 75–92% of daily patrol & coding tokens absorbed at `$0.00`, 100% of your Carbon quota stays reserved for high-leverage architecture and conflict resolution.'
       }
     ];
 
     const providers = [
       {
-        id: 'cf-gateway',
-        name: 'Cloudflare AI Gateway (Free)',
-        badge: '0 Tokens on Cache Hit',
+        id: 'cloudflare',
+        num: '01',
+        name: 'Cloudflare Workers AI',
+        privacy: 'private-safe',
+        badge: '9,500 / 10k Neurons · private-safe',
         tagCls: 'tag-hydrogen',
-        cost: '$0/mo Free Tier (caches identical prompts before upstream billing)',
-        endpoint: 'https://gateway.ai.cloudflare.com/v1/<ACCOUNT_ID>/<GATEWAY_ID>/workers-ai/v1',
-        privacy: 'Configurable log retention / zero-prompt-logging toggle in your Cloudflare account.',
-        bestFor: 'Fronting all `bd.dog` / `gastown.dog` patrols with response caching, rate limits, unified cost telemetry, and automatic provider failover.',
-        cmd:
-          '# Route OpenAI-compatible calls through Cloudflare AI Gateway cache:\n' +
-          'export OPENAI_BASE_URL="https://gateway.ai.cloudflare.com/v1/<ACCOUNT_ID>/<GATEWAY_ID>/compat"'
+        consoleUrl: 'https://dash.cloudflare.com/',
+        endpoint: 'https://api.cloudflare.com/client/v4/accounts/<ID>/ai/v1',
+        cost: '10,000 free Neurons/day (resets 00:00 UTC) · Hard local pre-flight cutoff at 9,500 Neurons (95% watermark)',
+        guardrail: 'Defeats Workers Paid ($5/mo) silent $0.011/1k billing past 10k + provisions gas-city-gw 1h edge cache via 1-token save-cloudflare-key.',
+        cmd: 'save-cloudflare-key\ngc freerouter status   # Watch live 9,500 / 10,000 Neuron watermark'
       },
       {
-        id: 'cf-workers-ai',
-        name: 'Cloudflare Workers AI (10k Neurons)',
-        badge: '10,000 Neurons/day · 00:00 UTC',
-        tagCls: 'tag-neon',
-        cost: '$0 up to 10,000 Neurons every day (auto-resets at 00:00 UTC)',
-        endpoint: 'https://api.cloudflare.com/client/v4/accounts/<ACCOUNT_ID>/ai/v1',
-        privacy: 'Cloudflare Workers AI does not train on customer prompts/inputs.',
-        bestFor: 'Zero-cost `bd.dog` / `gastown.dog` maintenance orders, patrol status digests, and fast structured triage.',
-        cmd:
-          '# Verify OpenAI-compatible Cloudflare Workers AI endpoint:\n' +
-          'curl -sS "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT_ID/ai/v1/models" \\\n' +
-          '  -H "Authorization: Bearer $CF_API_TOKEN" | jq \'.data[0]\''
+        id: 'groq',
+        num: '02',
+        name: 'Groq',
+        privacy: 'private-safe',
+        badge: 'Ultra-Fast LPU · private-safe',
+        tagCls: 'tag-hydrogen',
+        consoleUrl: 'https://console.groq.com/',
+        endpoint: 'https://api.groq.com/openai/v1',
+        cost: '$0 free developer RPM/TPD tier (`llama-3.3-70b-versatile`, `llama-3.1-8b-instant`)',
+        guardrail: 'Respects Retry-After headers on HTTP 429 and does not train on developer API prompts.',
+        cmd: 'gc freerouter add-key groq\ngc freerouter models --ring patrol --privacy private'
       },
       {
-        id: 'kilo-free',
-        name: 'Kilo Code CLI (@kilocode/cli v7.8.40)',
-        badge: '$0/M :free Models on app.kilo.ai',
+        id: 'gemini',
+        num: '03',
+        name: 'Google AI Studio',
+        privacy: 'oss-only',
+        badge: 'gemini-2.5-flash 1M · oss-only',
         tagCls: 'tag-amber',
-        cost: '$0/M tokens on `:free` tier (`kilo/kilo-auto/free`, `kilo/z-ai/glm-5.3:free`, `kilo/nvidia/nemotron-3-ultra-550b-a55b:free`, `kilo/nvidia/nemotron-3.5-lightning:free`)',
-        endpoint: 'app.kilo.ai via `~/.local/bin/kilo` (`[providers.kilo-free]`)',
-        privacy: 'MANDATORY GUARDRAIL: Free community/trial endpoints may log prompts & outputs — PUBLIC / OPEN-SOURCE RIGS ONLY, never proprietary secrets!',
-        bestFor: 'Open-source Polecat implementation, `mol-polecat-report` audits, documentation sweeps, and test generation at zero marginal cost.',
-        cmd:
-          'npm install --prefix ~/.local @kilocode/cli\n' +
-          'kilo models | grep \':free\'\n' +
-          'gc sling Gas_City_Tutor/kilo-free "Audit Lesson 13 links" --on mol-polecat-report'
+        consoleUrl: 'https://aistudio.google.com/',
+        endpoint: 'https://generativelanguage.googleapis.com/v1beta/openai/',
+        cost: '$0 unpaid project tier (`gemini-2.5-flash` 1M context window & `gemini-2.5-flash-lite`)',
+        guardrail: 'Marked oss-only because the unpaid AI Studio tier logs/trains on prompts outside EEA; blocked automatically by gc-free-private.',
+        cmd: 'gc freerouter add-key gemini\ngc freerouter models --ring coding --privacy oss'
       },
       {
-        id: 'agy-carbon',
-        name: 'Antigravity Carbon / Neon (Frontier)',
-        badge: 'High-Assurance & Private Code',
-        tagCls: 'tag-carbon',
-        cost: 'Paid subscription / enterprise quota — saved for high-value 10-30% of tasks!',
-        endpoint: '`~/.local/bin/agy-gc` (`gemini-4-carbon-high` / `gemini-4-neon-high`)',
-        privacy: 'Safe for proprietary repositories, private business logic, and sensitive architecture.',
-        bestFor: 'Mayor (`gastown.mayor`), `mol-idea-to-plan` PRD decomposition, `mol-review-quorum` synthesis, and all private-repo coding.',
-        cmd:
-          'gc sling private-billing/agy "Architect PCI-compliant ledger" --on mol-idea-to-plan -v problem="Billing"'
+        id: 'nvidia',
+        num: '04',
+        name: 'NVIDIA NIM',
+        privacy: 'private-safe',
+        badge: '~40 RPM · private-safe',
+        tagCls: 'tag-hydrogen',
+        consoleUrl: 'https://build.nvidia.com/',
+        endpoint: 'https://integrate.api.nvidia.com/v1',
+        cost: '$0 developer prototyping tier (~40 RPM across Qwen 2.5 Coder 32B & Llama 3.3 70B)',
+        guardrail: '40-RPM sliding-window circuit breaker + private-safe zero-training endpoint.',
+        cmd: 'gc freerouter add-key nvidia\ngc freerouter doctor --probe'
+      },
+      {
+        id: 'zai',
+        num: '05',
+        name: 'Z.AI / Zhipu',
+        privacy: 'oss-only',
+        badge: 'glm-4.7-flash (c=1) · oss-only',
+        tagCls: 'tag-amber',
+        consoleUrl: 'https://z.ai/',
+        endpoint: 'https://api.z.ai/api/paas/v4/',
+        cost: '$0 free tier on `glm-4.7-flash`',
+        guardrail: 'Enforces a strict in-process `concurrency=1` semaphore so parallel Polecats overflow cleanly to the next waterfall vendor instead of tripping 429s.',
+        cmd: 'gc freerouter add-key zai\ngc freerouter status'
+      },
+      {
+        id: 'kilo',
+        num: '06',
+        name: 'Kilo AI',
+        privacy: 'oss-only',
+        badge: ':free Allowlist · oss-only',
+        tagCls: 'tag-amber',
+        consoleUrl: 'https://app.kilo.ai/',
+        endpoint: 'https://api.kilo.ai/api/gateway/',
+        cost: '$0/M community models (`kilo/kilo-auto/free`, `kilo/z-ai/glm-5.3:free`, `kilo/nvidia/nemotron-3-ultra-550b-a55b:free`)',
+        guardrail: 'Strict `:free` / `kilo-auto/free` suffix allowlist guarantees paid models can never be invoked; gated to oss-only.',
+        cmd: 'gc freerouter add-key kilo\nkilo models | grep -E \':free|kilo-auto\''
+      },
+      {
+        id: 'opencode',
+        num: '07',
+        name: 'OpenCode',
+        privacy: 'oss-only',
+        badge: 'Zen $0 Catalog · oss-only',
+        tagCls: 'tag-amber',
+        consoleUrl: 'https://opencode.ai/',
+        endpoint: 'https://opencode.ai/zen/v1',
+        cost: '$0 Zen free-tier models (`glm-4.7-free`, `big-pickle`)',
+        guardrail: 'Strict `$0` catalog ID allowlist verified pre-flight; oss-only.',
+        cmd: 'gc freerouter add-key opencode\ngc freerouter models --ring coding'
+      },
+      {
+        id: 'tokenrouter',
+        num: '08',
+        name: 'TokenRouter',
+        privacy: 'oss-only',
+        badge: '-free + $0 Cap · oss-only',
+        tagCls: 'tag-amber',
+        consoleUrl: 'https://tokenrouter.com/',
+        endpoint: 'https://api.tokenrouter.com/v1',
+        cost: '$0 `-free` models (`qwen3-coder-free`, `gpt-oss-120b-free`)',
+        guardrail: 'Enforces `-free` model suffix allowlist paired with a `$0` account spend cap; oss-only.',
+        cmd: 'gc freerouter add-key tokenrouter\ngc freerouter status'
+      },
+      {
+        id: 'blockrun',
+        num: '09',
+        name: 'BlockRun',
+        privacy: 'oss-only',
+        badge: 'x402 Paid OFF · oss-only',
+        tagCls: 'tag-amber',
+        consoleUrl: 'https://blockrun.ai/',
+        endpoint: 'https://api.blockrun.ai/v1',
+        cost: '$0 open/flash tier (`blockrun/flash-free`, `blockrun/open-coder-free`)',
+        guardrail: 'Hard-disables `x402` crypto/micropayment headers so requests strictly use the `$0` open tier; oss-only.',
+        cmd: 'gc freerouter add-key blockrun\ngc freerouter doctor'
+      },
+      {
+        id: 'ovhcloud',
+        num: '10',
+        name: 'OVHcloud AI Endpoints',
+        privacy: 'private-safe',
+        badge: 'Keyless "" EU · private-safe',
+        tagCls: 'tag-neon',
+        consoleUrl: 'https://endpoints.ai.cloud.ovh.net/',
+        endpoint: 'https://oai.endpoints.kepler.ai.cloud.ovh.net/v1',
+        cost: '$0 anonymous keyless `""` EU sandbox (`Qwen2.5-Coder-32B-Instruct`, `Meta-Llama-3_3-70B-Instruct`)',
+        guardrail: 'Works out-of-the-box with ZERO keys configured! Includes a low-RPM circuit breaker and EU GDPR zero-training privacy.',
+        cmd: '# Works immediately with 0 keys, or add optional free token for higher RPM:\ngc freerouter add-key ovhcloud'
       }
     ];
 
     const blueprints = {
-      'kilo-install': {
-        title: '1. Install @kilocode/cli v7.8.40 & Inspect Live $0/M Free Models',
-        note: 'Install in `~/.local` (no `sudo` needed), authenticate once, and verify live `:free` coding & fast reasoning models:',
+      'gc-import': {
+        title: '1. Import Standalone gc-free-router PackV2 & Launch Local :4010/v1 Proxy',
+        note: 'Install `gc-free-router` (`schema = 2`) into any Gas City. OVHcloud EU keyless fallback works at minute zero; add keys incrementally into `0600 ~/.config/kilo/.env`:',
         code:
-          'npm install --prefix ~/.local @kilocode/cli\n' +
-          '~/.local/bin/kilo --version   # 7.8.40\n\n' +
-          '# Authenticate interactively or export KILO_API_KEY from https://app.kilo.ai:\n' +
-          'kilo auth login\n\n' +
-          '# Discover live $0/M free models:\n' +
-          'kilo models | grep \':free\'\n' +
-          '# kilo/kilo-auto/free\n' +
-          '# kilo/z-ai/glm-5.3:free\n' +
-          '# kilo/nvidia/nemotron-3-ultra-550b-a55b:free\n' +
-          '# kilo/nvidia/nemotron-3.5-lightning:free'
+          '# Import companion PackV2 into your city\n' +
+          'gc import add https://github.com/behnker/gc-free-router --name freerouter\n\n' +
+          '# Save keys securely (hidden terminal input -> 0600 ~/.config/kilo/.env)\n' +
+          'save-cloudflare-key              # 1 token / 3 perms -> provisions gas-city-gw\n' +
+          'gc freerouter add-key groq\n' +
+          'gc freerouter add-key gemini\n' +
+          'gc freerouter add-key nvidia\n' +
+          'gc freerouter add-key kilo\n\n' +
+          '# Audit $0-only policy, run mock-failover tests & launch daemon on 127.0.0.1:4010/v1\n' +
+          'gc freerouter doctor --probe\n' +
+          'gc freerouter test\n' +
+          'gc freerouter serve --daemon\n' +
+          'gc freerouter status'
+      },
+      'gateway-headers': {
+        title: '2. Cloudflare 1-Token / 2-Header AI Gateway (gas-city-gw) & 9,500-Neuron Guard',
+        note: 'One Cloudflare Custom API Token (`Workers Scripts: Edit`, `Workers AI: Edit`, `AI Gateway: Edit + Run`) provisions Authenticated AI Gateway `gas-city-gw`. Notice how `gc-free-router` separates Gateway auth from Upstream LLM auth and stops at 9,500 Neurons:',
+        code:
+          '# Header Separation inside gc-free-router -> gas-city-gw (1h edge prompt cache):\n' +
+          '#   cf-aig-authorization: Bearer $CF_API_TOKEN     <-- Authenticates to Cloudflare AI Gateway\n' +
+          '#   Authorization:        Bearer $GROQ_API_KEY     <-- Passed untouched to upstream LLM!\n' +
+          '#   cf-aig-cache-ttl:     3600                     <-- Repeated 30s patrols burn 0 Neurons\n\n' +
+          '# Workers Paid ($5/mo) Silent Billing Trap Guardrail:\n' +
+          '#   • Workers Free: hard-stops at 10,000 Neurons/day ($0)\n' +
+          '#   • Workers Paid: SILENTLY bills $0.011 / 1k Neurons past 10,000!\n' +
+          '#   • gc-free-router fix: hard local pre-flight cutoff at 9,500 Neurons/day (95% watermark)\n' +
+          'gc freerouter status   # Displays live Neurons: e.g. 3,420 / 9,500 (HARD CAP)'
       },
       'city-toml': {
-        title: '2. Wire [providers.kilo-free] in ~/gas-city/city.toml',
-        note: 'Add `kilo-free` as a first-class Gas City provider using `--auto --model kilo/kilo-auto/free`, `prompt_flag = "--prompt"`, `resume_flag = "--session"`, and `print_args = ["run", "--auto"]`:',
+        title: '3. Wire Capability Rings (freerouter-coding / freerouter-patrol / freerouter-private) in city.toml',
+        note: 'Route Dogs & Witness patrols to `gc-free-patrol`, OSS Polecats to `gc-free-coding`, private repos to `gc-free-private`, and reserve Carbon (`agy`) strictly for Mayor & Refinery:',
         code:
-          '[providers.kilo-free]\n' +
-          'display_name = "Kilo CLI Free Router (app.kilo.ai $0/M)"\n' +
-          'command = "/home/ralph/.local/bin/kilo"\n' +
-          'args = ["--auto", "--model", "kilo/kilo-auto/free"]\n' +
-          'prompt_mode = "flag"\n' +
-          'prompt_flag = "--prompt"\n' +
-          'resume_flag = "--session"\n' +
-          'resume_style = "flag"\n' +
-          'print_args = ["run", "--auto"]\n' +
-          'process_names = ["kilo", "node"]\n\n' +
-          '# Validate merged config and hot-reload:\n' +
-          '# gc config show && gc reload'
-      },
-      'kilo-json': {
-        title: '3. Link Cloudflare Workers AI + AI Gateway in ~/.config/kilo/kilo.json',
-        note: 'Connect Cloudflare\'s 10,000 daily free Neurons and AI Gateway response cache inside `~/.config/kilo/kilo.json` via its OpenAI-compatible `/client/v4/accounts/<ACCOUNT_ID>/ai/v1` base URL:',
-        code:
-          '{\n' +
-          '  "providers": {\n' +
-          '    "cloudflare-workers-ai": {\n' +
-          '      "type": "openai-compatible",\n' +
-          '      "baseURL": "https://api.cloudflare.com/client/v4/accounts/<ACCOUNT_ID>/ai/v1",\n' +
-          '      "apiKey": "{env:CF_API_TOKEN}",\n' +
-          '      "gatewayURL": "https://gateway.ai.cloudflare.com/v1/<ACCOUNT_ID>/<GATEWAY_ID>/workers-ai/v1",\n' +
-          '      "models": ["@cf/meta/llama-3.3-70b-instruct-fp8-fast"]\n' +
-          '    }\n' +
-          '  }\n' +
-          '}'
+          '[providers.freerouter-coding]\n' +
+          'display_name = "gc-free-router Ring A (10-Vendor $0 Coding Waterfall)"\n' +
+          'command = "kilo"\n' +
+          'args = ["run", "--auto", "-m", "freerouter/gc-free-coding"]\n' +
+          'prompt_mode = "arg"\n' +
+          'process_names = ["kilo"]\n\n' +
+          '[providers.freerouter-patrol]\n' +
+          'display_name = "gc-free-router Ring B (1h Edge Cache + Fast Patrols)"\n' +
+          'command = "kilo"\n' +
+          'args = ["run", "--auto", "-m", "freerouter/gc-free-patrol"]\n' +
+          'prompt_mode = "arg"\n' +
+          'process_names = ["kilo"]\n\n' +
+          '[[patches.agent]]\n' +
+          'name = "bd.dog"\n' +
+          'provider = "freerouter-patrol"\n\n' +
+          '[[patches.agent]]\n' +
+          'dir = "Gas_City_Tutor"\n' +
+          'name = "gastown.polecat"\n' +
+          'provider = "freerouter-coding"   # Use "freerouter-private" on proprietary rigs!'
       }
     };
 
-    const activeProvider = providers.find(function (p) { return p.id === st.selectedProvider; }) || providers[2];
-    const activeBp = blueprints[st.configBlueprint] || blueprints['city-toml'];
-    const savingsLabel = isPrivate ? '~55% Paid Burn Saved (Patrols Offloaded · Private Code Protected)' : '~85% Paid Burn Saved (Cloudflare + app.kilo.ai :free Waterfall)';
+    const pFilter = st.privacyFilter || 'all';
+    const visibleProviders = providers.filter(function (p) {
+      if (pFilter === 'private-safe') return p.privacy === 'private-safe';
+      if (pFilter === 'oss-only') return p.privacy === 'oss-only';
+      return true;
+    });
+    const activeProvider = visibleProviders.find(function (p) { return p.id === st.selectedProvider; }) || visibleProviders[0] || providers[0];
+    const activeBp = blueprints[st.configBlueprint] || blueprints['gc-import'];
+    const savingsLabel = isPrivate
+      ? '$0.00 Spend · 4 private-safe Vendors Active (6 oss-only Blocked)'
+      : '$0.00 Spend · All 10 Free-Token Vendors Eligible';
 
     let bodyHtml = '';
     if (st.tab === 'waterfall') {
@@ -2227,13 +2323,13 @@
         '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">' +
           '<div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;">' +
             '<span style="font-size:0.76rem;font-family:var(--mono);color:var(--text-2);">REPO PRIVACY PROFILE:</span>' +
-            '<button class="pill-btn ' + (!isPrivate ? 'active' : '') + '" data-w13-privacy="public" type="button">Public / Open-Source Rig (Max Free Tier)</button>' +
-            '<button class="pill-btn ' + (isPrivate ? 'active' : '') + '" data-w13-privacy="private" type="button">Private / Proprietary Repo (Enforce Non-Logging)</button>' +
+            '<button class="pill-btn ' + (!isPrivate ? 'active' : '') + '" data-w13-privacy="public" type="button">Public / OSS Repo (10 Vendors)</button>' +
+            '<button class="pill-btn ' + (isPrivate ? 'active' : '') + '" data-w13-privacy="private" type="button">Private Repo (gc-free-private · 4 Zero-Training Vendors)</button>' +
           '</div>' +
           '<span class="tag ' + (isPrivate ? 'tag-amber' : 'tag-hydrogen') + '">' + escapeHtml(savingsLabel) + '</span>' +
         '</div>' +
         (isPrivate
-          ? '<div class="callout callout-warn" style="margin:0 0 10px;"><strong>Mandatory Privacy Guardrail Active:</strong> `app.kilo.ai` free trial/community models are automatically disabled for coding &amp; audits on this private rig so proprietary code and secrets never hit prompt-logging endpoints. Background Dogs still save ~55% via Cloudflare AI Gateway cache + 10k free daily Neurons!</div>'
+          ? '<div class="callout callout-warn" style="margin:0 0 10px;"><strong>`gc-free-private` Guardrail Active:</strong> Google AI Studio (unpaid), Z.AI, Kilo `:free`, OpenCode, TokenRouter, and BlockRun are excluded automatically so confidential code never touches training/logging free tiers. Failover runs across **Cloudflare Workers AI** (`<=9,500` Neurons), **Groq**, **NVIDIA NIM**, and **OVHcloud EU**!</div>'
           : '') +
         '<div class="grid-2">' +
           roleRoutes.map(function (r) {
@@ -2246,7 +2342,7 @@
                   '<span class="tag ' + r.tagCls + '">' + escapeHtml(cost) + '</span>' +
                 '</div>' +
                 '<div style="font-size:0.78rem;color:var(--text-2);margin-bottom:6px;">Workloads: ' + formatInlineCode(r.examples) + '</div>' +
-                '<div style="font-size:0.82rem;color:var(--neon);font-family:var(--mono);margin-bottom:6px;">→ ' + formatInlineCode(tier) + '</div>' +
+                '<div style="font-size:0.81rem;color:var(--neon);font-family:var(--mono);margin-bottom:6px;">→ ' + formatInlineCode(tier) + '</div>' +
                 '<p style="margin:0;color:var(--text-1);font-size:0.81rem;">' + formatInlineCode(r.note) + '</p>' +
               '</div>'
             );
@@ -2254,33 +2350,38 @@
         '</div>';
     } else if (st.tab === 'providers') {
       bodyHtml =
-        '<div class="grid-4" style="margin-bottom:12px;">' +
-          providers.map(function (p) {
+        '<div class="pill-group" style="margin-bottom:10px;">' +
+          '<button class="pill-btn ' + (pFilter === 'all' ? 'active' : '') + '" data-w13-pfilter="all" type="button">All 10 Providers</button>' +
+          '<button class="pill-btn ' + (pFilter === 'private-safe' ? 'active' : '') + '" data-w13-pfilter="private-safe" type="button">private-safe (4 Zero-Training)</button>' +
+          '<button class="pill-btn ' + (pFilter === 'oss-only' ? 'active' : '') + '" data-w13-pfilter="oss-only" type="button">oss-only (6 Public/OSS Free Tiers)</button>' +
+        '</div>' +
+        '<div class="grid-3" style="margin-bottom:12px;">' +
+          visibleProviders.map(function (p) {
             return (
               '<div class="mini-card clickable ' + (p.id === activeProvider.id ? 'selected' : '') + '" data-w13-prov="' + escapeHtml(p.id) + '">' +
-                '<h4>' + escapeHtml(p.name) + '</h4>' +
+                '<h4><span>#' + escapeHtml(p.num) + ' ' + escapeHtml(p.name) + '</span></h4>' +
                 '<div style="margin-bottom:6px;"><span class="tag ' + p.tagCls + '">' + escapeHtml(p.badge) + '</span></div>' +
-                '<p>' + formatInlineCode(p.bestFor) + '</p>' +
+                '<p style="font-size:0.78rem;">' + formatInlineCode(p.guardrail) + '</p>' +
               '</div>'
             );
           }).join('') +
         '</div>' +
         '<div class="mini-card" style="background:var(--bg-1);">' +
           '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-bottom:6px;">' +
-            '<strong>' + escapeHtml(activeProvider.name) + '</strong>' +
+            '<strong>#' + escapeHtml(activeProvider.num) + ' · ' + escapeHtml(activeProvider.name) + ' (<code>' + escapeHtml(activeProvider.consoleUrl) + '</code>)</strong>' +
             '<span class="tag ' + activeProvider.tagCls + '">' + escapeHtml(activeProvider.badge) + '</span>' +
           '</div>' +
-          '<p style="margin-bottom:5px;color:var(--text-1);"><strong>Economics:</strong> ' + formatInlineCode(activeProvider.cost) + '</p>' +
-          '<p style="margin-bottom:5px;color:var(--text-1);"><strong>Endpoint / Binary:</strong> <code>' + escapeHtml(activeProvider.endpoint) + '</code></p>' +
-          '<p style="margin-bottom:10px;color:var(--text-2);"><strong>Privacy Policy:</strong> ' + formatInlineCode(activeProvider.privacy) + '</p>' +
+          '<p style="margin-bottom:5px;color:var(--text-1);"><strong>Free Quota:</strong> ' + formatInlineCode(activeProvider.cost) + '</p>' +
+          '<p style="margin-bottom:5px;color:var(--text-1);"><strong>OpenAI Base URL:</strong> <code>' + escapeHtml(activeProvider.endpoint) + '</code></p>' +
+          '<p style="margin-bottom:10px;color:var(--text-2);"><strong>Router Guardrail &amp; Privacy:</strong> ' + formatInlineCode(activeProvider.guardrail) + '</p>' +
           renderCopySnippet(activeProvider.cmd, 'Copy') +
         '</div>';
     } else {
       bodyHtml =
         '<div class="pill-group">' +
-          '<button class="pill-btn ' + (st.configBlueprint === 'kilo-install' ? 'active' : '') + '" data-w13-bp="kilo-install" type="button">1. Install Kilo CLI &amp; List :free Models</button>' +
-          '<button class="pill-btn ' + (st.configBlueprint === 'city-toml' ? 'active' : '') + '" data-w13-bp="city-toml" type="button">2. city.toml [providers.kilo-free]</button>' +
-          '<button class="pill-btn ' + (st.configBlueprint === 'kilo-json' ? 'active' : '') + '" data-w13-bp="kilo-json" type="button">3. ~/.config/kilo/kilo.json (Cloudflare Link)</button>' +
+          '<button class="pill-btn ' + (st.configBlueprint === 'gc-import' ? 'active' : '') + '" data-w13-bp="gc-import" type="button">1. gc import add &amp; CLI Setup</button>' +
+          '<button class="pill-btn ' + (st.configBlueprint === 'gateway-headers' ? 'active' : '') + '" data-w13-bp="gateway-headers" type="button">2. 2-Header AI Gateway &amp; 9,500-Neuron Cap</button>' +
+          '<button class="pill-btn ' + (st.configBlueprint === 'city-toml' ? 'active' : '') + '" data-w13-bp="city-toml" type="button">3. city.toml Capability Rings</button>' +
         '</div>' +
         '<div class="mini-card" style="background:var(--bg-1);">' +
           '<h4 style="margin-bottom:6px;">' + escapeHtml(activeBp.title) + '</h4>' +
@@ -2292,13 +2393,13 @@
     containerEl.innerHTML =
       '<div class="interactive-box">' +
         '<div class="interactive-title">' +
-          '<span>Interactive Free-Token Waterfall Matcher (Cloudflare + app.kilo.ai + Carbon)</span>' +
-          '<span class="tag tag-hydrogen">Slash Paid Burn 70–90%</span>' +
+          '<span>Interactive 10-Provider Waterfall Explorer (gc-free-router v1.0)</span>' +
+          '<span class="tag tag-hydrogen">Guaranteed $0.00 API Spend</span>' +
         '</div>' +
         '<div class="pill-group" style="border-bottom:1px solid var(--border);padding-bottom:10px;">' +
-          '<button class="pill-btn ' + (st.tab === 'waterfall' ? 'active' : '') + '" data-w13-tab="waterfall" type="button">1. Role-to-Free-Tier Waterfall &amp; Privacy Toggle</button>' +
-          '<button class="pill-btn ' + (st.tab === 'providers' ? 'active' : '') + '" data-w13-tab="providers" type="button">2. Cloudflare vs. Kilo vs. Carbon Matrix</button>' +
-          '<button class="pill-btn ' + (st.tab === 'configs' ? 'active' : '') + '" data-w13-tab="configs" type="button">3. city.toml &amp; kilo.json Config Blueprints</button>' +
+          '<button class="pill-btn ' + (st.tab === 'waterfall' ? 'active' : '') + '" data-w13-tab="waterfall" type="button">1. Capability Rings &amp; Privacy Guard</button>' +
+          '<button class="pill-btn ' + (st.tab === 'providers' ? 'active' : '') + '" data-w13-tab="providers" type="button">2. All 10 Free-Token Providers Matrix</button>' +
+          '<button class="pill-btn ' + (st.tab === 'configs' ? 'active' : '') + '" data-w13-tab="configs" type="button">3. 2-Header Gateway, 9.5k Cap &amp; city.toml</button>' +
         '</div>' +
         bodyHtml +
       '</div>';
@@ -2313,6 +2414,13 @@
     containerEl.querySelectorAll('[data-w13-privacy]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         st.repoPrivacy = btn.getAttribute('data-w13-privacy');
+        renderFreeTokenEconomicsWidget(containerEl);
+      });
+    });
+
+    containerEl.querySelectorAll('[data-w13-pfilter]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        st.privacyFilter = btn.getAttribute('data-w13-pfilter');
         renderFreeTokenEconomicsWidget(containerEl);
       });
     });

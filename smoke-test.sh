@@ -64,6 +64,12 @@ case "$GUIDE_SECTIONS" in
   *) echo "FAIL: commands/guide/run.sh --list missing expected llms.txt sections" >&2; exit 1 ;;
 esac
 
+GUIDE_FREEROUTER="$(./commands/guide/run.sh freerouter)"
+case "$GUIDE_FREEROUTER" in
+  *"gc-free-router"*9,500*) ;;
+  *) echo "FAIL: commands/guide/run.sh freerouter missing gc-free-router & 9,500-Neuron docs" >&2; exit 1 ;;
+esac
+
 if command -v gc >/dev/null 2>&1; then
   gc lint "$ROOT_DIR" >/dev/null
   echo "PASS: PackV2 validated via gc lint + gc tutor serve/guide/test scripts verified"
@@ -135,6 +141,9 @@ const assert = require('assert');
 const rootDir = process.argv[2];
 const html = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
 const css = fs.readFileSync(path.join(rootDir, 'css/styles.css'), 'utf8');
+const packToml = fs.readFileSync(path.join(rootDir, 'pack.toml'), 'utf8');
+assert(/version\s*=\s*"2\.3\.0"/.test(packToml), 'pack.toml must declare version = "2.3.0"');
+assert(html.includes('v2.3'), 'index.html header badge must reflect v2.3');
 
 // 1. Zero external dependencies check
 assert(!/<script[^>]+src=["']https?:\/\//i.test(html), 'index.html must not load external scripts');
@@ -400,6 +409,10 @@ const formulaIds = Array.from(formulasLesson.formulas || [], f => f.id);
   assert(formulaIds.includes(fid), `Missing formula in comparator: ${fid}`);
 });
 
+// Verify Lesson 13 (free-token-economics) covers gc-free-router, 10 providers, 9,500-Neuron cap & cf-aig-authorization
+const freeLesson = app.api.LESSONS.find(l => l.id === 'free-token-economics');
+assert(freeLesson && freeLesson.summary.includes('gc-free-router') && freeLesson.summary.includes('9,500') && freeLesson.summary.includes('cf-aig-authorization'), 'Lesson 13 must cover gc-free-router, 9,500-Neuron watermark, and cf-aig-authorization');
+
 // Verify every lesson widget mounts cleanly without error
 for (const lesson of app.api.LESSONS) {
   const mount = app.document.createElement('div');
@@ -408,29 +421,67 @@ for (const lesson of app.api.LESSONS) {
 }
 console.log('PASS: 4 tracks, 13 Zero-to-Mastery lessons, roles, tiers, formulas, and all 13 interactive widgets verified');
 
-// 5. Verify Playbook Wizard (5 missions) & Best-Practices Field Guide (19 cards)
+// 5. Verify Playbook Wizard (5 missions + gc-free-router), Case Studies (7 showcases) & Field Guide (20 cards)
 assert(app.api.PLAYBOOKS && Array.isArray(app.api.PLAYBOOKS.MISSIONS), 'PLAYBOOKS.MISSIONS must be exposed');
 assert(app.api.PLAYBOOKS.MISSIONS.length >= 5, 'Expected at least 5 Playbook Wizard missions (including free-token-stack)');
 assert(app.api.PLAYBOOKS.MISSIONS.some(m => m.id === 'free-token-stack'), 'Missing free-token-stack playbook mission');
+const freePlan = app.api.PLAYBOOKS.generatePlaybookPlan({ missionId: 'free-token-stack', rigName: 'Gas_City_Tutor' });
+['gc import add https://github.com/behnker/gc-free-router --name freerouter', 'save-cloudflare-key', 'gc freerouter add-key', 'gc freerouter status', 'freerouter-coding', 'freerouter-patrol'].forEach(token => {
+  assert(freePlan.script.includes(token), `free-token-stack playbook script missing expected command/provider: ${token}`);
+});
 assert(app.byId['playbooks-root'].innerHTML.length > 100, 'Playbook Wizard must render into #playbooks-root');
 
 assert(app.api.FIELD_GUIDE && Array.isArray(app.api.FIELD_GUIDE.ITEMS), 'FIELD_GUIDE.ITEMS must be exposed');
-assert(app.api.FIELD_GUIDE.ITEMS.length >= 19, `Expected >= 19 DO/DONT Field Guide cards, got ${app.api.FIELD_GUIDE.ITEMS.length}`);
+assert(app.api.FIELD_GUIDE.ITEMS.length >= 20, `Expected >= 20 DO/DONT Field Guide cards, got ${app.api.FIELD_GUIDE.ITEMS.length}`);
+assert(app.api.FIELD_GUIDE.ITEMS.some(it => it.id === 'cloudflare-neuron-watermark-and-gateway-headers' && it.doCode.includes('cf-aig-authorization') && it.summary.includes('9,500')), 'Field Guide must include Cloudflare 9,500-Neuron watermark & cf-aig-authorization DO/DONT card');
 assert(app.byId['field-guide-root'].innerHTML.length > 100, 'Field Guide must render into #field-guide-root');
 
 assert(app.api.CASE_STUDIES && Array.isArray(app.api.CASE_STUDIES.STUDIES), 'CASE_STUDIES.STUDIES must be exposed');
-assert(app.api.CASE_STUDIES.STUDIES.length >= 5, `Expected >= 5 Case Studies, got ${app.api.CASE_STUDIES.STUDIES.length}`);
+assert(app.api.CASE_STUDIES.STUDIES.length >= 7, `Expected >= 7 Case Studies, got ${app.api.CASE_STUDIES.STUDIES.length}`);
+assert(app.api.CASE_STUDIES.STUDIES.some(s => s.id === 'gc-free-router-10-vendor-waterfall'), 'Case Studies must include Case Study #7 for gc-free-router 10-vendor waterfall');
 assert(app.byId['case-studies-root'].innerHTML.length > 100, 'Case Studies Showcase must render into #case-studies-root');
 console.log(`PASS: Playbook Wizard (${app.api.PLAYBOOKS.MISSIONS.length} missions), Case Studies (${app.api.CASE_STUDIES.STUDIES.length} showcases) & Field Guide (${app.api.FIELD_GUIDE.ITEMS.length} DO/DONT cards) verified`);
 
-// 6. Verify 5 Visual Simulators (including Build-to-Cleanup & Free-Token Waterfall) & Interactive Terminal Sandbox
+// 6. Verify 5 Visual Simulators (including Build-to-Cleanup & 10-Provider Free-Token Waterfall) & Interactive Terminal Sandbox
 assert(app.api.SIMULATORS && typeof app.api.SIMULATORS.mountSimulators === 'function', 'SIMULATORS must be exposed');
 assert(Array.isArray(app.api.SIMULATORS.END_TO_END_STAGES) && app.api.SIMULATORS.END_TO_END_STAGES.length === 7, 'Expected 7 END_TO_END_STAGES in Build-to-Wisp-Cleanup visual pipeline');
+assert(Array.isArray(app.api.SIMULATORS.FREE_TOKEN_PROVIDERS) && app.api.SIMULATORS.FREE_TOKEN_PROVIDERS.length === 10, 'Expected all 10 FREE_TOKEN_PROVIDERS in simulators.js');
+const ovhDef = app.api.SIMULATORS.FREE_TOKEN_PROVIDERS.find(p => p.id === 'ovhcloud');
+assert(ovhDef && ovhDef.keyless === true && ovhDef.defaultConfigured === true, 'OVHcloud AI Endpoints must be keyless and active by default');
 assert(typeof app.api.SIMULATORS.computeFreeTokenWaterfall === 'function', 'computeFreeTokenWaterfall must be exposed');
 const pubWf = app.api.SIMULATORS.computeFreeTokenWaterfall({ privacyMode: 'public', kiloFree: true, cloudflareWorkersAi: true });
 const privWf = app.api.SIMULATORS.computeFreeTokenWaterfall({ privacyMode: 'private', kiloFree: true, cloudflareWorkersAi: true });
 assert(pubWf.paidQuotaSavedPct > 0 && privWf.privacyGuardActive === true && privWf.kiloRoutingAllowed === false, 'Waterfall simulator must enforce privacy guardrail on private repos');
+assert.strictEqual(pubWf.neuronsWatermark, 9500, 'Waterfall simulator must enforce 9,500-Neuron Cloudflare watermark');
+assert.strictEqual(pubWf.orderedProviders.length, 10, 'Waterfall simulator must return all 10 ordered providers');
+assert(pubWf.importBootstrap.includes('gc import add https://github.com/behnker/gc-free-router --name freerouter') && pubWf.cityToml.includes('freerouter-coding'), 'Waterfall generator must output gc import add + freerouter-coding city.toml');
+
+// Verify 429 / 9,500-Neuron instant failover & keyless OVHcloud fallback at $0.00 spend
+const codingPrimary = pubWf.activePrimary.id;
+const failoverWf = app.api.SIMULATORS.computeFreeTokenWaterfall({
+  ring: 'gc-free-coding',
+  privacyMode: 'public',
+  exhaustedProviders: { [codingPrimary]: true, cloudflare: true }
+});
+assert(failoverWf.activePrimary && failoverWf.activePrimary.id !== codingPrimary && failoverWf.guaranteedSpendUsd === 0, 'Simulating 429 on primary provider must fail over immediately at $0.00 guaranteed spend');
+assert.strictEqual(failoverWf.neuronsUsed, 9500, 'Simulating Cloudflare exhaustion must clamp at 9,500-Neuron pre-flight cap');
+
+const privRingWf = app.api.SIMULATORS.computeFreeTokenWaterfall({ ring: 'gc-free-private' });
+assert(privRingWf.privacyGuardActive === true && privRingWf.orderedProviders.filter(p => p.eligible).every(p => p.privacy === 'private-safe'), 'gc-free-private ring must strictly allow only private-safe endpoints');
+
+const keylessOnlyCfg = {};
+app.api.SIMULATORS.FREE_TOKEN_PROVIDERS.forEach(p => { keylessOnlyCfg[p.id] = Boolean(p.keyless); });
+const keylessWf = app.api.SIMULATORS.computeFreeTokenWaterfall({ configuredProviders: keylessOnlyCfg });
+assert(keylessWf.activePrimary && keylessWf.activePrimary.id === 'ovhcloud', 'OVHcloud keyless EU sandbox must serve out-of-the-box when 0 API keys are configured');
 assert(app.byId['simulators-root'].innerHTML.length > 100, 'Visual Simulators must render into #simulators-root');
+const simSubTabs = app.byId['simulators-root']._childrenBySel && app.byId['simulators-root']._childrenBySel['[data-sim-subtab]'];
+assert(simSubTabs && simSubTabs.length === 5, 'Visual Simulators must expose 5 sub-tabs');
+simSubTabs[4].click();
+assert(app.byId['sim-active-body'].innerHTML.includes('OVHcloud AI Endpoints') && app.byId['sim-active-body'].innerHTML.includes('gc-free-coding'), 'Waterfall simulator UI must render all 10 providers & capability rings');
+const exhaustBtns = app.byId['sim-active-body']._childrenBySel && app.byId['sim-active-body']._childrenBySel['[data-wf-exhaust]'];
+assert(exhaustBtns && exhaustBtns.length === 10, 'Waterfall simulator UI must render 10 provider 429/Neuron exhaustion toggles');
+exhaustBtns[0].click();
+assert(app.byId['sim-active-body'].innerHTML.includes('SKIP'), 'Clicking Simulate 429 on #1 provider must render live failover trace skip');
 
 assert(app.api.TERMINAL && typeof app.api.TERMINAL.createVirtualCity === 'function', 'TERMINAL engine must be exposed');
 assert(Array.isArray(app.api.TERMINAL.MISSIONS) && app.api.TERMINAL.MISSIONS.length >= 5, 'Expected >= 5 Terminal Sandbox missions');
@@ -443,13 +494,18 @@ const createRes = app.api.TERMINAL.executeCommand(vCity, 'gc bd create "Build au
 assert(createRes && String(createRes.output || '').length > 5, 'Virtual terminal must execute gc bd create');
 const reportRes = app.api.TERMINAL.executeCommand(vCity, 'gc sling Gas_City_Tutor/gastown.polecat "Audit Dolt queries" --on mol-polecat-report');
 assert(reportRes && String(reportRes.output || '').length > 5, 'Virtual terminal must execute gc sling --on mol-polecat-report');
-console.log(`PASS: 5 Visual Simulators (7-stage Build-to-Cleanup + Free-Token Waterfall) & Stateful Virtual Terminal Sandbox (${app.api.TERMINAL.MISSIONS.length} missions) verified`);
+const frStatusRes = app.api.TERMINAL.executeCommand(vCity, 'gc freerouter status');
+assert(frStatusRes && frStatusRes.ok && frStatusRes.output.includes('9,500') && frStatusRes.output.includes('OVHcloud'), 'Virtual terminal must support gc freerouter status');
+const frModelsRes = app.api.TERMINAL.executeCommand(vCity, 'gc freerouter models --ring coding --privacy private');
+assert(frModelsRes && frModelsRes.ok && frModelsRes.output.includes('private-safe') && !frModelsRes.output.includes('gemini-2.5-flash '), 'Virtual terminal must support gc freerouter models with --ring & --privacy filters');
+console.log(`PASS: 5 Visual Simulators (7-stage Build-to-Cleanup + 10-Vendor FreeRouter Waterfall) & Stateful Virtual Terminal Sandbox (${app.api.TERMINAL.MISSIONS.length} missions + gc freerouter) verified`);
 
-// 7. Verify 75+ CLI Cheat Sheet & 10-Pattern Workflow Builder
-assert(app.api.CLI_COMMANDS.length >= 75, `Expected >= 75 CLI commands, got ${app.api.CLI_COMMANDS.length}`);
+// 7. Verify 81+ CLI Cheat Sheet & 10-Pattern Workflow Builder
+assert(app.api.CLI_COMMANDS.length >= 81, `Expected >= 81 CLI commands, got ${app.api.CLI_COMMANDS.length}`);
 assert(app.api.getFilteredCommands('hook', 'All').some(c => c.cmd.includes('gc hook --claim --drain-ack --json')), 'Search for "hook" must match gc hook');
 assert(app.api.getFilteredCommands('wisps', 'All').length >= 1, 'Search for "wisps" must match wisp compaction commands');
 assert(app.api.getFilteredCommands('kilo', 'All').length >= 1, 'Search for "kilo" must match Kilo CLI free-tier commands');
+assert(app.api.getFilteredCommands('freerouter', 'All').length >= 5, 'Search for "freerouter" must match gc freerouter status/doctor/models/add-key/serve CLI cards');
 assert(app.api.getFilteredCommands('order', 'All').length >= 1, 'Search for "order" must match automation orders');
 assert(app.api.getFilteredCommands('converge', 'All').length >= 1, 'Search for "converge" must match convergence loops');
 assert(app.api.getFilteredCommands('agy-gc', 'All').length >= 1, 'Search for "agy-gc" must match WSL2 setup commands');

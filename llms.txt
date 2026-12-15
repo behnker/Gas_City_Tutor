@@ -198,7 +198,7 @@ gc sling my-app/agy-neon "Audit SQL query hotspots in checkout flow" --on mol-po
 
 ## Best Practices & Anti-Patterns (DO vs DONT)
 
-All **16 critical Gas City production rules** (mirrored in `js/field-guide.js`):
+All **20 critical Gas City production rules** (mirrored in `js/field-guide.js`):
 
 1. **Propulsion Principle (GUPP) — Run Hooked Work Immediately**
    - **DO:** Claim via `gc hook --claim --drain-ack --json`, inspect the bead/molecule, execute each step, verify, close, and immediately run `gc runtime drain-ack`.
@@ -256,6 +256,18 @@ All **16 critical Gas City production rules** (mirrored in `js/field-guide.js`):
 16. **Record ADR-0009 Outcomes & Always Run `gc runtime drain-ack`**
     - **DO:** Set `gc.outcome=pass`, `gc.work_outcome=shipped|no-op|blocked`, `gc.work_commit`, `gc.work_branch`, and `gc.work_verification` on the work bead, close the formula step bead, and execute `gc runtime drain-ack` as your final command.
     - **DON'T:** Close a bead without ADR-0009 metadata or exit by saying "drained" without actually executing `gc runtime drain-ack`.
+17. **Order-Tracking Wisp Retention & Post-Build Rig Parking**
+    - **DO:** Set `[beads.policies.order_tracking] delete_after_close = "1h"`, park idle rigs via `gc rig suspend <rig>`, and audit `wisps` via `gc bd sql` (`gc bd list --all` only queries `issues`).
+    - **DON'T:** Leave 7-day default wisp retention on 30-second health orders (~3,000+ wisps/day -> 10,000+ rows stalling `:3307`).
+18. **Dolt Store Disk Compaction (`[maintenance.dolt]`)**
+    - **DO:** Enable `[maintenance.dolt] enabled = true` in `city.toml` and run `gc maintenance dolt-gc` after batch wisp deletion.
+    - **DON'T:** Delete files inside `.beads/dolt/` manually.
+19. **10-Vendor Free-Token Waterfall & Privacy Ring Guardrail (`gc-free-router`)**
+    - **DO:** Route Dogs/patrols to `gc-free-patrol` and OSS Polecats to `gc-free-coding` across 10 `$0` vendors, while restricting proprietary repos strictly to `gc-free-private` (Cloudflare Workers AI, Groq, NVIDIA NIM, keyless OVHcloud EU) or local `agy-neon`.
+    - **DON'T:** Burn Carbon/Opus quota on 30s Dog sweeps or send confidential code to `oss-only` training/logging free tiers.
+20. **Cloudflare 9,500-Neuron Watermark & 2-Header AI Gateway Split (`gas-city-gw`)**
+    - **DO:** Enforce a hard local **9,500-Neuron/day** pre-flight cutoff (defeating the Workers Paid `$0.011/1k` silent overage cliff past 10k) and keep `cf-aig-authorization: Bearer <CF_TOKEN>` separate from `Authorization: Bearer <PROVIDER_KEY>`.
+    - **DON'T:** Assume Workers Paid stops at 10,000 Neurons/day or overwrite upstream API keys by placing your Cloudflare Gateway token in `Authorization`.
 
 ## Essential gc CLI Cheat Sheet
 
@@ -301,6 +313,9 @@ All **16 critical Gas City production rules** (mirrored in `js/field-guide.js`):
 - `gc analyze reliability` / `gc costs` / `gc trace show` / `gc metrics status` — Telemetry, token cost, and reconciler traces
 - `gc pack list` / `gc import list && gc import check` / `gc lint .` / `gc skill` — Packs, imports, validation, and skills
 - `gc dolt cleanup` / `gc maintenance status && gc maintenance dolt-gc` — Orphan DB cleanup and Dolt GC maintenance
+- `gc import add https://github.com/behnker/gc-free-router --name freerouter` — Install companion 10-vendor `$0` token waterfall PackV2
+- `gc freerouter serve --daemon` / `gc freerouter status` / `gc freerouter doctor --probe` — Run `:4010/v1` waterfall proxy, inspect 10-vendor health & 9,500-Neuron watermark, and verify `0600` `.env` + `$0-only` policy
+- `gc freerouter models [--ring coding|patrol] [--privacy private|oss]` / `gc freerouter add-key <provider>` / `gc freerouter test` — Query allowlisted `$0` models, save keys via hidden input, and run failover tests
 
 ## Post-Build Wisp Compaction & Dolt Hygiene
 
@@ -323,15 +338,40 @@ Recommended 4-step post-build & Day-2 cleanup process:
    ```
 4. **Reclaim on-disk Dolt blocks:** `gc maintenance dolt-gc && gc maintenance status`.
 
-## Maximizing Free Token Allocations (Cloudflare + app.kilo.ai)
+## Maximizing Free Token Allocations (gc-free-router 10-Vendor Waterfall + Cloudflare AI Gateway)
 
-Combine **Cloudflare Workers AI** (`10,000 free Neurons/day`, resets `00:00 UTC`), **Cloudflare AI Gateway** (free prompt caching & rate-limit failover), and **Kilo Code CLI (`@kilocode/cli` v7.8+)** (`$0/M` models on `app.kilo.ai`) into a 4-tier `city.toml` provider waterfall to cut paid token spend by 70–90%:
+Install the standalone companion Gas City PackV2 **`gc-free-router`** (`[pack] name = "freerouter"`, `schema = 2`) to run a zero-dependency OpenAI-compatible waterfall proxy on `http://127.0.0.1:4010/v1` unifying **10 verified `$0` providers** at **`$0.00` guaranteed API spend**:
 
-- **Tier 0 (Cached Gateway — 0 Tokens/Neurons):** Route OpenAI-compatible requests through Cloudflare AI Gateway (`https://gateway.ai.cloudflare.com/v1/<ACCOUNT_ID>/<GATEWAY>/compat`) so identical deterministic patrol/lint checks hit cache for free.
-- **Tier 1 (Cloudflare 10k Free Neurons/day — Background Dogs & Digests):** Bind `bd.dog`, `gastown.dog`, and lightweight sweeps to `@cf/qwen/qwen2.5-coder-32b-instruct` or `@cf/meta/llama-3.3-70b-instruct-fp8-fast` via `/client/v4/accounts/<ACCOUNT_ID>/ai/v1`.
-- **Tier 2 (`app.kilo.ai` `$0/M` Free Models — Open-Source Polecats & Research Reports):** Install `kilo` (`npm install --prefix ~/.local @kilocode/cli`), authenticate `KILO_API_KEY`, and discover live `:free` models (`kilo models | grep -E ':free|kilo-auto'` → `kilo/kilo-auto/free`, `kilo/z-ai/glm-5.3:free`, `kilo/nvidia/nemotron-3-ultra-550b-a55b:free`, `kilo/nvidia/nemotron-3.5-lightning:free`). Wire `[providers.kilo-free]` in `city.toml` (`command = "$HOME/.local/bin/kilo-gc"`, `args = ["--model", "kilo/kilo-auto/free"]`, `prompt_mode = "flag"`, `prompt_flag = "--prompt"`, `resume_flag = "--session"`, `resume_style = "flag"`, `print_args = ["run", "--auto"]`).
-- **Tier 3 (Frontier Subscription/Paid — Mayor & Refinery Only):** Reserve Antigravity **Carbon** / Claude Opus strictly for `gastown.mayor`, `mol-idea-to-plan`, `mol-review-quorum` synthesis, and `gastown.refinery` merge gating.
-- **Mandatory Privacy Guardrail:** Free community/trial endpoints (`kilo/kilo-auto/free`, `:free` trial models) may log prompts/outputs for provider training — use them on open-source/public rigs and non-sensitive ops, never on proprietary code or secrets.
+```bash
+gc import add https://github.com/behnker/gc-free-router --name freerouter
+save-cloudflare-key              # 1 token (3 perms) -> provisions gas-city-gw 1h cache
+gc freerouter add-key groq       # Hidden-input secret saver into 0600 ~/.config/kilo/.env
+gc freerouter doctor --probe     # Verifies 0600 .env, $0-only guards & upstream reachability
+gc freerouter serve --daemon     # Starts local waterfall proxy on http://127.0.0.1:4010/v1
+gc freerouter status             # Live 10-provider dashboard + 9,500 / 10,000 Neuron watermark
+gc freerouter models --ring coding --privacy private
+gc freerouter test               # Runs gc lint + mock-upstream 429/9,500-Neuron failover tests
+```
+
+- **Smart Virtual Models (Capability Rings):**
+  - `gc-free-coding` (Ring A: Polecats & Refinery code review — prioritizes high-capability coding/reasoning free models).
+  - `gc-free-patrol` (Ring B: Witness, Deacon, Dogs — prioritizes ultra-fast, low-Neuron/high-RPM models + 1h edge cache).
+  - `gc-free-private` (Filters strictly to the 4 `private-safe` zero-training endpoints).
+- **Cloudflare 1-Token / 3-Permission + 2-Header AI Gateway Pattern (`gas-city-gw`):**
+  - One Custom API Token (`Account -> Workers Scripts: Edit`, `Workers AI: Edit`, `AI Gateway: Edit + Run`) saved via `save-cloudflare-key` provisions Authenticated AI Gateway `gas-city-gw` (1h edge prompt cache = **0 tokens burned** on repeated patrols).
+  - **2-Header Separation:** `cf-aig-authorization: Bearer <CF_TOKEN>` authenticates to AI Gateway; `Authorization: Bearer <PROVIDER_KEY>` authenticates cleanly to the upstream LLM.
+  - **9,500-Neuron Billing-Trap Guardrail:** Workers Free hard-stops at 10,000 Neurons/day, whereas Workers Paid ($5/mo) silently bills `$0.011/1k Neurons` past 10k — so `gc-free-router` enforces a hard local pre-flight cutoff at **9,500 Neurons/day** (95% watermark).
+- **All 10 Providers in the Waterfall:**
+  1. **Cloudflare Workers AI** (`https://api.cloudflare.com/client/v4/accounts/<ID>/ai/v1`, 10,000 Neurons/day, **9,500 watermark**, `private-safe`)
+  2. **Groq** (`https://api.groq.com/openai/v1`, free developer RPM/TPD, `Retry-After` cooldown, `private-safe`)
+  3. **Google AI Studio** (`https://generativelanguage.googleapis.com/v1beta/openai/`, `gemini-2.5-flash` 1M context, `oss-only` unpaid tier logs/trains outside EEA)
+  4. **NVIDIA NIM** (`https://integrate.api.nvidia.com/v1`, free prototyping credits / ~40 RPM, `private-safe`)
+  5. **Z.AI / Zhipu** (`https://api.z.ai/api/paas/v4/`, `glm-4.7-flash`, `concurrency=1` semaphore guardrail, `oss-only`)
+  6. **Kilo AI** (`kilo/...:free` on `https://app.kilo.ai/`, strict `:free` suffix allowlist, `oss-only`)
+  7. **OpenCode** (`https://opencode.ai/zen/v1`, strict `$0` Zen catalog IDs, `oss-only`)
+  8. **TokenRouter** (`https://api.tokenrouter.com/v1`, `-free` models + `$0` cap, `oss-only`)
+  9. **BlockRun** (`https://api.blockrun.ai/v1`, `$0` open/flash tier, `x402` paid micropayments disabled, `oss-only`)
+  10. **OVHcloud AI Endpoints** (`https://oai.endpoints.kepler.ai.cloud.ovh.net/v1`, keyless `""` anonymous EU sandbox active out-of-the-box, low-RPM breaker, `private-safe`)
 
 ## Using Gas_City_Tutor as a Gas City Pack
 

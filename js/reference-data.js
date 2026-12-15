@@ -4,7 +4,7 @@
   window.GCT = window.GCT || {};
 
   /* =========================================================================
-   * 1. VERIFIED gc CLI REFERENCE (75 commands across 12 categories)
+   * 1. VERIFIED gc CLI REFERENCE (81 commands across 12 categories)
    * ========================================================================= */
   const CLI_COMMANDS = [
     // --- Getting Started (6) ---
@@ -613,10 +613,58 @@
       tags: ['dolt', 'maintenance', 'dolt-gc', 'gc', 'storage', 'compact', 'wisp', 'health']
     },
 
-    // --- Free Tiers / Kilo & CF (2) ---
+    // --- Free Tiers / FreeRouter & CF (8) ---
+    {
+      id: 'freerouter-import-test',
+      cat: 'Free Tiers / FreeRouter & CF',
+      title: 'Import Standalone gc-free-router PackV2 & Run Failover Tests',
+      cmd: 'gc import add https://github.com/behnker/gc-free-router --name freerouter && gc freerouter test',
+      desc: 'Imports the zero-dependency 10-vendor `$0` token waterfall pack (`schema = 2`) into your city and runs `gc lint` + mock-upstream `429` / `9,500`-Neuron failover tests.',
+      tags: ['freerouter', 'gc-free-router', 'import', 'test', 'pack', 'waterfall', 'free', 'tokens']
+    },
+    {
+      id: 'freerouter-serve',
+      cat: 'Free Tiers / FreeRouter & CF',
+      title: 'Start Local 10-Provider $0 Waterfall Proxy (:4010/v1)',
+      cmd: 'gc freerouter serve --daemon',
+      desc: 'Runs the zero-dependency OpenAI-compatible waterfall proxy on `http://127.0.0.1:4010/v1`, exposing `gc-free-coding` (Ring A), `gc-free-patrol` (Ring B), and `gc-free-private` (`private-safe` zero-training endpoints).',
+      tags: ['freerouter', 'serve', 'daemon', '4010', 'proxy', 'gc-free-coding', 'gc-free-patrol', 'gc-free-private']
+    },
+    {
+      id: 'freerouter-status',
+      cat: 'Free Tiers / FreeRouter & CF',
+      title: 'Live 10-Provider Waterfall & 9,500-Neuron Watermark Dashboard',
+      cmd: 'gc freerouter status',
+      desc: 'Displays live health across all 10 providers (Cloudflare, Groq, Gemini, NVIDIA, Z.AI, Kilo, OpenCode, TokenRouter, BlockRun, keyless OVHcloud EU), `429` cooldown timers, daily token counts, and the Cloudflare `9,500 / 10,000` Neuron hard cutoff.',
+      tags: ['freerouter', 'status', 'neurons', '9500', 'watermark', 'cloudflare', 'ovhcloud', 'cooldown']
+    },
+    {
+      id: 'freerouter-doctor',
+      cat: 'Free Tiers / FreeRouter & CF',
+      title: 'Verify 0600 Secrets, $0-Only Policy Guard & Upstream Reachability',
+      cmd: 'gc freerouter doctor --probe',
+      desc: 'Audits `0600` permissions on `~/.config/kilo/.env`, `$0-only` policy guardrails (`9,500`-Neuron cap, `:free` allowlists, `x402` disabled, Z.AI `concurrency=1`), `cf-aig-authorization` header split, and live provider reachability.',
+      tags: ['freerouter', 'doctor', 'probe', 'security', '0600', 'cf-aig-authorization', 'policy']
+    },
+    {
+      id: 'freerouter-models',
+      cat: 'Free Tiers / FreeRouter & CF',
+      title: 'List Verified $0 Allowlisted Models by Ring & Privacy Tier',
+      cmd: 'gc freerouter models --ring coding --privacy private',
+      desc: 'Lists verified `$0` allowlisted models filtered by capability ring (`--ring coding|patrol`) and repository privacy (`--privacy private|oss`) so proprietary code only sees `private-safe` zero-training models.',
+      tags: ['freerouter', 'models', 'ring', 'coding', 'patrol', 'privacy', 'private-safe', 'oss-only']
+    },
+    {
+      id: 'freerouter-add-key',
+      cat: 'Free Tiers / FreeRouter & CF',
+      title: 'Save Provider API Key & Provision gas-city-gw (Hidden Input)',
+      cmd: 'save-cloudflare-key && gc freerouter add-key groq',
+      desc: '`save-cloudflare-key` (1 token / 3 perms) auto-provisions Authenticated AI Gateway `gas-city-gw` (1h edge cache); `gc freerouter add-key <provider>` saves free vendor keys via hidden terminal input into `0600 ~/.config/kilo/.env`.',
+      tags: ['freerouter', 'add-key', 'save-cloudflare-key', 'gas-city-gw', 'groq', 'gemini', 'nvidia', 'env']
+    },
     {
       id: 'kilo-models-free',
-      cat: 'Free Tiers / Kilo & CF',
+      cat: 'Free Tiers / FreeRouter & CF',
       title: 'List Live $0/M Free Models on app.kilo.ai',
       cmd: "kilo models | grep -E ':free|kilo-auto'",
       desc: 'List live `$0/M` free coding & reasoning models from `app.kilo.ai` (`kilo/kilo-auto/free`, `kilo/z-ai/glm-5.3:free`, `kilo/nvidia/nemotron-3-ultra-550b-a55b:free`).',
@@ -624,11 +672,11 @@
     },
     {
       id: 'kilo-headless-run',
-      cat: 'Free Tiers / Kilo & CF',
-      title: 'Run Autonomous Headless Kilo CLI Task ($0/M)',
-      cmd: 'kilo run --auto -m kilo/kilo-auto/free "Audit tests and report summary"',
-      desc: 'Execute an autonomous headless Kilo CLI run using `$0/M` Auto-Free routing (`kilo/kilo-auto/free`), ideal for zero-cost background probes, Dogs, and OSS rigs.',
-      tags: ['kilo', 'run', 'auto', 'headless', 'free', 'kilo-auto', 'cli', 'tokens']
+      cat: 'Free Tiers / FreeRouter & CF',
+      title: 'Run Autonomous Headless Kilo CLI Task via FreeRouter ($0.00)',
+      cmd: 'kilo run --auto -m freerouter/gc-free-coding "Audit tests and report summary"',
+      desc: 'Execute an autonomous headless Kilo CLI run backed by local `gc-free-router` (`freerouter/gc-free-coding` or `kilo/kilo-auto/free`), ideal for zero-cost background probes, Dogs, and OSS rigs.',
+      tags: ['kilo', 'run', 'auto', 'headless', 'free', 'freerouter', 'kilo-auto', 'cli', 'tokens']
     }
   ];
 
@@ -645,7 +693,7 @@
     { id: 'worker-lifecycle', label: '7. Pool Worker Lifecycle (Hook -> ADR-0009 -> Drain)' },
     { id: 'mail-vs-nudge', label: '8. Nudge vs. Durable Mail + Inbox Zero Protocol' },
     { id: 'agy-toml', label: '9. WSL2 city.toml (Carbon / Neon / Hydrogen + agy-gc)' },
-    { id: 'kilo-cf-free-toml', label: 'Free-Token Waterfall: Cloudflare + app.kilo.ai (city.toml)' }
+    { id: 'kilo-cf-free-toml', label: '10. 10-Vendor Free-Token Waterfall: gc-free-router + gas-city-gw (city.toml)' }
   ];
 
   function escapeShellDoubleQuotes(str) {
@@ -894,83 +942,91 @@
       case 'kilo-cf-free-toml':
         return [
           '# =========================================================================',
-          '# Free-Token Waterfall: Cloudflare Workers AI (10k Neurons/day) + app.kilo.ai',
+          '# 10-Vendor $0 Token Waterfall: gc-free-router (:4010/v1) + gas-city-gw',
           '# Rig: ' + rig + ' | Goal: ' + safeTask,
           '# =========================================================================',
           '',
-          '# 1) ~/.config/kilo/kilo.json — Wire Cloudflare Workers AI + AI Gateway Caching',
+          '# 1) Import PackV2, provision Cloudflare gas-city-gw (1h cache) & add free keys',
+          'gc import add https://github.com/behnker/gc-free-router --name freerouter',
+          'save-cloudflare-key              # 1 token (3 perms) -> cf-aig-authorization + 9,500-Neuron cap',
+          'gc freerouter add-key groq       # Saved into 0600 ~/.config/kilo/.env',
+          'gc freerouter add-key gemini     # (OVHcloud EU keyless "" sandbox active out-of-the-box)',
+          'gc freerouter add-key nvidia',
+          'gc freerouter add-key kilo',
+          'gc freerouter doctor --probe && gc freerouter serve --daemon',
+          '',
+          '# 2) ~/.config/kilo/kilo.json — Point Kilo CLI at local gc-free-router (:4010/v1)',
           'mkdir -p ~/.config/kilo',
           'cat <<\'EOF\' > ~/.config/kilo/kilo.json',
           '{',
           '  "$schema": "https://kilo.ai/config.json",',
           '  "provider": {',
-          '    "cloudflare-workers-ai": {',
+          '    "freerouter": {',
           '      "npm": "@ai-sdk/openai-compatible",',
-          '      "name": "Cloudflare Workers AI (AI Gateway Cached)",',
+          '      "name": "gc-free-router 10-Vendor $0 Waterfall (:4010/v1)",',
           '      "options": {',
-          '        "baseURL": "https://gateway.ai.cloudflare.com/v1/<CF_ACCOUNT_ID>/<CF_GATEWAY_ID>/workers-ai/v1",',
-          '        "apiKey": "{env:CF_API_TOKEN}",',
-          '        "headers": {',
-          '          "cf-aig-cache-ttl": "3600"',
-          '        }',
+          '        "baseURL": "http://127.0.0.1:4010/v1",',
+          '        "apiKey": "freerouter-local-$0-guard"',
           '      },',
           '      "models": {',
-          '        "@cf/qwen/qwen2.5-coder-32b-instruct": { "name": "Qwen 2.5 Coder 32B (10k Neurons/day)" },',
-          '        "@cf/meta/llama-3.3-70b-instruct-fp8-fast": { "name": "Llama 3.3 70B FP8 Fast (10k Neurons/day)" }',
+          '        "gc-free-coding":  { "name": "Ring A: 10-Provider $0 Coding Waterfall" },',
+          '        "gc-free-patrol":  { "name": "Ring B: 1h Edge Cache + Fast Patrols" },',
+          '        "gc-free-private": { "name": "Private-Safe Zero-Training Ring Only" }',
           '      }',
           '    }',
           '  }',
           '}',
           'EOF',
           '',
-          '# 2) ~/gas-city/city.toml — Wisp/Dolt Hygiene + Free Providers + Agent Patches',
+          '# 3) ~/gas-city/city.toml — Wisp/Dolt Hygiene + Capability Rings + Agent Patches',
           '[beads.policies.order_tracking]',
           'delete_after_close = "1h"',
           '',
           '[maintenance.dolt]',
           'enabled = true',
           '',
-          '[providers.kilo-free]',
-          'display_name = "Kilo.ai Auto-Free ($0/M)"',
+          '[providers.freerouter-coding]',
+          'display_name = "gc-free-router Ring A (gc-free-coding · 10-Vendor $0 Waterfall)"',
           'command = "kilo"',
-          'args = ["run", "--auto", "-m", "kilo/kilo-auto/free"]',
+          'args = ["run", "--auto", "-m", "freerouter/gc-free-coding"]',
           'prompt_mode = "arg"',
           'process_names = ["kilo"]',
           '',
-          '[providers.kilo-cf-workers-ai]',
-          'display_name = "Cloudflare Workers AI (10k Free Neurons/day via AI Gateway)"',
+          '[providers.freerouter-patrol]',
+          'display_name = "gc-free-router Ring B (gc-free-patrol · 1h Cache + 9,500-Neuron Cap)"',
           'command = "kilo"',
-          'args = ["run", "--auto", "-m", "cloudflare-workers-ai/@cf/qwen/qwen2.5-coder-32b-instruct"]',
+          'args = ["run", "--auto", "-m", "freerouter/gc-free-patrol"]',
           'prompt_mode = "arg"',
           'process_names = ["kilo"]',
           '',
-          '# Role Patches: Reserve Carbon (agy) for Mayor & Refinery; Dogs & OSS Rig on Free Tiers',
+          '# Role Patches: Reserve Carbon (agy) for Mayor & Refinery; Dogs & OSS Rig on $0 Rings',
           '[[patches.agent]]',
           'name = "gastown.mayor"',
-          'provider = "agy"                 # Carbon: architecture, synthesis & orchestration',
+          'provider = "agy"                  # Carbon: architecture, synthesis & orchestration',
           '',
           '[[patches.agent]]',
           'dir = "' + rig + '"',
           'name = "gastown.refinery"',
-          'provider = "agy"                 # Carbon: rebase verification & conflict resolution',
+          'provider = "agy"                  # Carbon: rebase verification & conflict resolution',
           '',
           '[[patches.agent]]',
           'name = "bd.dog"',
-          'provider = "kilo-cf-workers-ai"  # CF 10k free Neurons/day for Dolt & wisp sweeps',
+          'provider = "freerouter-patrol"    # Ring B: gas-city-gw 1h cache + 9,500-Neuron cap + Groq',
           '',
           '[[patches.agent]]',
           'name = "gastown.dog"',
-          'provider = "kilo-cf-workers-ai"  # CF 10k free Neurons/day for city maintenance',
+          'provider = "freerouter-patrol"    # Ring B: $0 city maintenance sweeps',
           '',
           '[[patches.agent]]',
           'dir = "' + rig + '"',
           'name = "gastown.polecat"',
-          'provider = "kilo-free"           # Kilo $0/M :free models for OSS rig coding beads',
+          'provider = "freerouter-coding"    # Swap to freerouter-private for confidential repos!',
           '',
-          '# 3) Reload config, verify live :free models, and audit spend + wisp health',
+          '# 4) Reload config & inspect live 10-provider waterfall + 9,500-Neuron watermark',
           'gc reload --soft && gc config show',
-          "kilo models | grep -E ':free|kilo-auto'",
-          'gc costs && kilo stats'
+          'gc freerouter status',
+          'gc freerouter models --ring coding',
+          'gc costs'
         ].join('\n');
 
       case 'sling-formula':

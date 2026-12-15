@@ -270,16 +270,29 @@
     },
     {
       id: 'free-token-waterfall-and-privacy-guardrail',
-      title: 'Free-Token Waterfall & Prompt-Privacy Guardrail (Cloudflare + app.kilo.ai)',
+      title: '10-Vendor Free-Token Waterfall & Privacy Ring Guardrail (gc-free-router)',
       category: 'Security & Ops',
       severity: 'Critical',
-      summary: 'Slash paid token burn 70–90% by routing Dogs/patrols to Cloudflare\'s 10k free daily Neurons + AI Gateway cache and open-source work to `kilo/kilo-auto/free`, while keeping private repos on non-logging endpoints.',
-      why: 'Running 30-second health sweeps on frontier `Carbon`/Opus models drains paid quota round-the-clock, whereas sending proprietary code or secrets to free community/trial endpoints on `app.kilo.ai` exposes prompts to upstream logging.',
-      doText: 'Route Dogs/patrols through Cloudflare AI Gateway caching + Workers AI (`10,000` free Neurons/day), route public/open-source Polecats & reports to `kilo/kilo-auto/free` (`@kilocode/cli`), and keep private repos on non-logging providers.',
-      doCode: '# Inspect live $0/M free models via @kilocode/cli (v7.8.40):\nkilo models | grep \':free\'\n# -> kilo/kilo-auto/free, kilo/z-ai/glm-5.3:free, kilo/nvidia/nemotron-3-ultra-550b-a55b:free\n\n# Route public OSS rig audit to kilo-free ($0 paid burn); keep private repos on agy/agy-neon:\ngc sling Gas_City_Tutor/kilo-free "Audit docs & broken links" --on mol-polecat-report',
-      dontText: 'Burn frontier `Carbon`/Opus quota on 30-second health sweeps or send proprietary secrets and private repositories to free trial endpoints that log prompts.',
-      dontCode: '# WRONG: burning frontier Carbon quota on 30s background dog sweeps\n# [[patches.agent]]\n# name = "bd.dog"\n# provider = "agy"\n\n# WRONG: sending proprietary secrets to a prompt-logging :free trial endpoint!\ngc sling private-payments-api/kilo-free "Rotate production Stripe keys" --on mol-do-work',
-      tags: ['cloudflare', 'neurons', 'ai-gateway', 'kilo', 'kilo-free', 'app.kilo.ai', 'privacy', 'tokens']
+      summary: 'Route Dogs/patrols to `gc-free-patrol` and OSS Polecats to `gc-free-coding` across 10 `$0` vendors, while restricting proprietary repos strictly to `gc-free-private` (`private-safe` zero-training endpoints).',
+      why: 'Running 30-second health sweeps on frontier `Carbon`/Opus drains paid quota 24/7, whereas sending proprietary code or secrets to `oss-only` free tiers (Google AI Studio unpaid, Z.AI, Kilo `:free`, OpenCode, TokenRouter, BlockRun) exposes prompts to upstream logging or model training.',
+      doText: 'Use `gc-free-router` (`http://127.0.0.1:4010/v1`) to serve `gc-free-patrol` for Dogs/Witness, `gc-free-coding` for public/OSS rigs, and `gc-free-private` (Cloudflare Workers AI, Groq, NVIDIA NIM, keyless OVHcloud EU) or local `agy-neon` for confidential code.',
+      doCode: '# Inspect verified $0 private-safe vs oss-only models:\ngc freerouter models --ring coding --privacy private\n# -> Cloudflare Workers AI (<=9,500 Neurons), Groq, NVIDIA NIM, OVHcloud EU\n\n# Public OSS rig uses 10-vendor coding ring; private rig uses private-safe ring:\ngc sling Gas_City_Tutor/freerouter-coding "Audit docs & broken links" --on mol-polecat-report\ngc sling private-billing/freerouter-private "Validate schema types" --on mol-polecat-report',
+      dontText: 'Burn frontier `Carbon`/Opus quota on 30-second Dog sweeps or route confidential repositories through `oss-only` prompt-training free endpoints.',
+      dontCode: '# WRONG: burning frontier Carbon quota on 30s background dog sweeps\n# [[patches.agent]]\n# name = "bd.dog"\n# provider = "agy"\n\n# WRONG: sending proprietary secrets to an oss-only prompt-logging free tier!\ngc sling private-payments-api/kilo-free "Rotate production Stripe keys" --on mol-do-work',
+      tags: ['freerouter', 'gc-free-router', 'gc-free-private', 'cloudflare', 'groq', 'nvidia', 'ovhcloud', 'kilo', 'privacy', 'tokens']
+    },
+    {
+      id: 'cloudflare-neuron-watermark-and-gateway-headers',
+      title: 'Cloudflare 9,500-Neuron Watermark & 2-Header AI Gateway Split (gas-city-gw)',
+      category: 'Security & Ops',
+      severity: 'Critical',
+      summary: 'Enforce a hard local 9,500-Neuron/day cutoff on Cloudflare Workers AI and keep `cf-aig-authorization` (AI Gateway) strictly separate from `Authorization` (upstream LLM).',
+      why: 'Workers Free hard-stops at 10,000 Neurons/day, but Workers Paid ($5/mo) removes the hard stop and silently bills `$0.011/1k Neurons` past 10k! Meanwhile, placing your Cloudflare AI Gateway token in `Authorization: Bearer` overwrites the upstream vendor key (Groq, NVIDIA, Gemini) and triggers HTTP 401 failures.',
+      doText: 'Provision Authenticated AI Gateway `gas-city-gw` with 1 token (`save-cloudflare-key`: `Workers Scripts: Edit`, `Workers AI: Edit`, `AI Gateway: Edit + Run`), pass `cf-aig-authorization: Bearer <CF_TOKEN>` alongside `Authorization: Bearer <PROVIDER_KEY>`, and enforce the 9,500-Neuron (95%) local pre-flight cutoff via `gc-free-router`.',
+      doCode: '# 1-token setup -> 0600 ~/.config/kilo/.env + gas-city-gw 1h edge cache:\nsave-cloudflare-key\ngc freerouter doctor --probe\ngc freerouter status   # Verifies 9,500 / 10,000 Neuron hard watermark\n\n# Clean 2-header separation on AI Gateway requests:\n# cf-aig-authorization: Bearer $CF_API_TOKEN   (authenticates to gas-city-gw)\n# Authorization:        Bearer $GROQ_API_KEY   (authenticates to Groq upstream)',
+      dontText: 'Assume Workers Paid stops at 10,000 Neurons/day, stuff your Cloudflare Gateway token into `Authorization: Bearer` for non-Cloudflare upstreams, or leave paid micropayment routes like BlockRun `x402` enabled.',
+      dontCode: '# WRONG: Workers Paid silently bills $0.011/1k Neurons past 10,000 without a 9,500 cap!\n# WRONG: Gateway token overwrites Groq key in Authorization -> HTTP 401!\ncurl https://gateway.ai.cloudflare.com/v1/$ACCT/gas-city-gw/groq/chat/completions \\\n  -H "Authorization: Bearer $CF_API_TOKEN"',
+      tags: ['cloudflare', 'neurons', '9500', 'watermark', 'gas-city-gw', 'cf-aig-authorization', 'ai-gateway', 'freerouter', 'x402']
     }
   ];
 
@@ -428,7 +441,7 @@
         '</div>' +
         '<div class="search-row" style="margin-top:12px;">' +
           '<label class="sr-only" for="fg-search">Search best practices and anti-patterns</label>' +
-          '<input class="input search-input" id="fg-search" type="search" placeholder="Search DO/DON\'T rules (e.g. wisp, dolt-gc, kilo, cloudflare, hook, dep add, refinery, suspend, agy-gc)..." />' +
+          '<input class="input search-input" id="fg-search" type="search" placeholder="Search DO/DON\'T rules (e.g. freerouter, 9500, cf-aig-authorization, wisp, dolt-gc, hook, dep add, refinery, agy-gc)..." />' +
         '</div>' +
         '<div class="pill-group" id="fg-categories" role="group" aria-label="Filter Field Guide Categories" style="margin-bottom:0;"></div>' +
       '</div>' +

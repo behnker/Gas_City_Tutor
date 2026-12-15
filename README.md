@@ -1,8 +1,9 @@
-# Gas_City_Tutor (v2.2 — Lifecycle Hygiene & Free-Token Maximizer Edition)
+# Gas_City_Tutor (v2.3 — 10-Provider Free-Token Waterfall & `gc-free-router` Edition)
 
 - **Live Web App:** <https://gas-city-tutor.ralph-behnke91.workers.dev>
 - **Live AI `/llms.txt`:** <https://gas-city-tutor.ralph-behnke91.workers.dev/llms.txt>
 - **GitHub Repository & Gas City Pack:** <https://github.com/behnker/Gas_City_Tutor>
+- **Companion `$0` Token Router Pack:** <https://github.com/behnker/gc-free-router> (`gc import add https://github.com/behnker/gc-free-router --name freerouter`)
 
 An interactive, zero-dependency web tutor, playbook generator, visual mental-model simulator, simulated `gc` terminal sandbox, and **importable Gas City PackV2 (`gc tutor`)** for mastering **Gas City (`gc`)** + **Antigravity (`agy`)** multi-agent orchestration.
 
@@ -29,29 +30,29 @@ Built specifically to take learners who **know nothing about Gas City** all the 
      - *10. Mail vs. Nudges & Inbox Zero Hygiene* (`gc session nudge` vs. `gc mail send`, restart litmus test, `Read → Process → Archive`)
      - *11. Prompt-Stream Security & WSL2 + `agy-gc` Mastery* (Authenticated control channels, Linux `ext4` placement, `flock` workspace auto-trust)
      - *12. Dolt `:3307` Care, Wisp Compaction & Post-Build Hygiene* (`issues` vs. `wisps`, 4-step hang diagnostics, `delete_after_close = "1h"`, `gc maintenance dolt-gc`)
-     - *13. Free-Tier & Multi-Provider Token Economics (`Cloudflare` + `app.kilo.ai`)* (Cloudflare 10k free Neurons/day, AI Gateway caching/failover, `kilo` CLI `:free` models, and prompt-privacy guardrails)
+     - *13. 10-Provider Free-Token Waterfall (`gc-free-router` + Cloudflare AI Gateway)* (Standalone PackV2 proxy on `127.0.0.1:4010/v1`, all 10 `$0` providers, capability rings `gc-free-coding` / `gc-free-patrol` / `gc-free-private`, Cloudflare 1-token `gas-city-gw` 2-header `cf-aig-authorization` split, and 9,500-Neuron pre-flight cap against the Workers Paid billing trap)
 
 2. **Interactive "What Do You Want to Accomplish?" Playbook Wizard (5 Missions)**
-   - Pick your mission (**Build an Application**, **Ship a Feature / Refactor**, **Run Deep Research / Audit**, **Automate Recurring & Event Tasks**, or **Maximize Free Tokens with Cloudflare + `app.kilo.ai`**) and customize rig setup, git remote mode, scale, and model tiers to generate a visual role/formula pipeline, copyable `gc` script (with post-deploy `gc rig suspend` & wisp hygiene), and mission-specific pitfalls checklist.
+   - Pick your mission (**Build an Application**, **Ship a Feature / Refactor**, **Run Deep Research / Audit**, **Automate Recurring & Event Tasks**, or **Maximize Free Tokens with `gc-free-router` 10-Vendor Waterfall**) and customize rig setup, git remote mode, scale, and model tiers to generate a visual role/formula pipeline, copyable `gc` script (`gc import add https://github.com/behnker/gc-free-router --name freerouter`, `save-cloudflare-key`, `gc freerouter add-key`, `freerouter-coding` / `freerouter-patrol`, `gc freerouter status`, and post-deploy `gc rig suspend` + wisp hygiene), and mission-specific pitfalls checklist.
 
-3. **Real-World Case Studies & Results Showcase**
-   - Explore 6 concrete builds across **Applications**, **Features & Refactors**, **Deep Research**, **Task Automation**, and the **Live Meta Build** of `Gas_City_Tutor` v2 itself — complete with city execution timelines, quantified outcome metrics, deliverable previews, and copyable `gc` orchestration recipes.
+3. **Real-World Case Studies & Results Showcase (7 Production Builds)**
+   - Explore 7 concrete builds across **Applications**, **Features & Refactors**, **Deep Research**, **Task Automation**, the **Live Meta Build** of `Gas_City_Tutor` v2, and the companion **`gc-free-router` Self-Healing 10-Vendor `$0` Token Waterfall Pack** — complete with city execution timelines, quantified outcome metrics, deliverable previews, and copyable `gc` orchestration recipes.
 
 4. **5 Visual Mental-Model Simulators**
    - **Steam Engine Lifecycle Animator:** Step through Bead, Session, Worktree, and Ledger states across `mol-polecat-work`, `mol-do-work`, and `mol-polecat-report`.
    - **`"X needs Y"` Dependency DAG Builder:** Wire tasks visually, catch temporal-inversion mistakes, toggle completions, and watch `gc ready` vs. `gc bd blocked` update live.
    - **Formula & Antigravity Tier Recommender:** Interactive decision matrix matching task traits to the optimal `mol-*` / `gc converge` / `gc order` primitive and Carbon / Neon / Hydrogen tier.
    - **End-to-End "Initiate → Build → Deploy → Wisp/Dolt Cleanup" Visual Pipeline:** Interactive 7-stage visual flowchart & telemetry inspector from `gc rig resume` through parallel convoy execution, Cloudflare/PackV2 publishing, `gc rig suspend`, wisp compaction, and `gc maintenance dolt-gc`.
-   - **Free-Token Waterfall & `city.toml` Optimizer (`Cloudflare` + `app.kilo.ai`):** Interactive calculator & `city.toml` / `kilo.json` generator combining Cloudflare Workers AI (10k free Neurons/day), Cloudflare AI Gateway caching, and `kilo` CLI `:free` models (`kilo/kilo-auto/free`, `kilo/z-ai/glm-5.3:free`, `kilo/nvidia/nemotron-3-ultra-550b-a55b:free`) with automatic Private-Repo prompt-privacy protection.
+   - **10-Provider Free-Token Waterfall, `429` Failover & `city.toml` Generator (`gc-free-router`):** Toggle configured keys across all 10 `$0` vendors (Cloudflare Workers AI, Groq, Google AI Studio, NVIDIA NIM, Z.AI, Kilo `:free`, OpenCode, TokenRouter, BlockRun, and keyless OVHcloud EU active by default), switch capability rings (`gc-free-coding`, `gc-free-patrol`, `gc-free-private`), toggle `Private Repo` vs `OSS Repo` and `Cloudflare AI Gateway (gas-city-gw)`, simulate `429 / 9,500-Neuron Cap` exhaustion for instant sub-40ms failover at `$0.00` guaranteed spend, and copy ready-to-run `gc import add` + `city.toml` snippets.
 
-5. **Browser Terminal Sandbox (5 Guided Missions)**
-   - Practice real `gc` commands (`gc doctor`, `gc rig list/add/resume/suspend`, `gc bd create/dep add/blocked/show`, `gc ready`, `gc sling --on ...`, `gc formula list/show`, `gc convoy create/status/stranded/check`, `gc order list`, `gc converge list`, `gc session list/nudge`, `gc mail inbox/read/archive`) against a stateful in-memory virtual Gas City — completely risk-free before touching a live workspace.
+5. **Browser Terminal Sandbox (5 Guided Missions + `gc freerouter` Emulator)**
+   - Practice real `gc` commands (`gc doctor`, `gc rig list/add/resume/suspend`, `gc bd create/dep add/blocked/show`, `gc ready`, `gc sling --on ...`, `gc formula list/show`, `gc convoy create/status/stranded/check`, `gc order list`, `gc converge list`, `gc session list/nudge`, `gc mail inbox/read/archive`, `gc freerouter status`, `gc freerouter models --ring coding --privacy private`, `gc freerouter doctor --probe`) against a stateful in-memory virtual Gas City — completely risk-free before touching a live workspace.
 
-6. **Best Practices & Anti-Patterns Field Guide (19 `DO` vs. `DON'T` Cards)**
-   - Searchable, category-filterable field guide contrasting right vs. wrong commands for pool dispatch, dependency direction, Refinery rules, worktree boundaries, prompt-stream security, Dolt hangs, wisp compaction, Dolt GC, free-tier privacy guardrails, and WSL2 `ext4`.
+6. **Best Practices & Anti-Patterns Field Guide (20 `DO` vs. `DON'T` Cards)**
+   - Searchable, category-filterable field guide contrasting right vs. wrong commands for pool dispatch, dependency direction, Refinery rules, worktree boundaries, prompt-stream security, Dolt hangs, wisp compaction, Dolt GC, 10-vendor privacy rings (`gc-free-private`), Cloudflare's 9,500-Neuron watermark & `cf-aig-authorization` header split, and WSL2 `ext4`.
 
-7. **75 Searchable `gc` & `kilo` CLI Reference Cards & 10-Pattern Workflow Builder**
-   - One-click copyable CLI cards across every major `gc` namespace (including wisp compaction, Dolt GC, and `kilo` `:free` routing) plus a customizable 10-pattern snippet composer.
+7. **81 Searchable `gc`, `freerouter` & `kilo` CLI Reference Cards & 10-Pattern Workflow Builder**
+   - One-click copyable CLI cards across every major `gc` namespace (including `gc freerouter status/doctor/models/add-key/serve/test`, wisp compaction, Dolt GC, and `kilo` `:free` routing) plus a customizable 10-pattern snippet composer.
 
 8. **12-Question Progressive Mastery Quiz**
    - Scenario questions spanning **Beginner → Builder → Operator** with instant rationales and automatic `localStorage` score persistence (`gas_city_tutor_state_v2`).
@@ -89,8 +90,11 @@ Included in [`.github/workflows/ci-and-deploy.yml`](.github/workflows/ci-and-dep
 `Gas_City_Tutor` is also a valid **PackV2** Gas City pack (`[pack] name = "tutor"`, validated by `gc lint`). Any `gc` user can import it directly into their city:
 
 ```bash
-# Import into any Gas City from GitHub
+# Import Gas_City_Tutor into any Gas City from GitHub
 gc import add https://github.com/behnker/Gas_City_Tutor --name tutor
+
+# Optional companion PackV2: 10-provider $0 token waterfall proxy (:4010/v1)
+gc import add https://github.com/behnker/gc-free-router --name freerouter
 ```
 
 Once imported, users and agents get:
@@ -134,7 +138,7 @@ Open `index.html` directly in any modern browser (`classic <script>` architectur
 
 ## Smoke Test
 
-Run the automated zero-dependency verification suite (HTTP 200 check for all modular assets, `node --check` syntax validation, zero-CDN check, VM DOM boot test across all 4 tracks/12 lessons, widgets, Playbook Wizard, Case Studies Showcase, Field Guide, 3 Simulators, Virtual Terminal command engine, 69 CLI commands, 12-question quiz, 6 labs, and `localStorage` reload hydration):
+Run the automated zero-dependency verification suite (HTTP 200 check for all modular assets, `node --check` syntax validation, zero-CDN check, VM DOM boot test across all 4 tracks/13 lessons, widgets, Playbook Wizard, 7 Case Studies, 20 Field Guide rules, 5 Simulators including the 10-provider `gc-free-router` failover waterfall, Virtual Terminal command engine, 81 CLI commands, 12-question quiz, 6 labs, and `localStorage` reload hydration):
 
 ```bash
 bash smoke-test.sh
@@ -163,13 +167,13 @@ Gas_City_Tutor/
 │   └── styles.css           # Dark Gas City design system (Carbon / Neon / Hydrogen palette)
 ├── js/
 │   ├── utils.js             # Escaping, inline-code formatting, toast & delegated clipboard helper
-│   ├── curriculum.js        # 4 progressive tracks, 12 Zero-to-Mastery lessons & 12 widgets
-│   ├── playbooks.js         # Interactive "What do you want to accomplish?" Playbook Wizard
-│   ├── case-studies.js      # 6 real-world Gas City Case Studies, Results Metrics & Showcases
-│   ├── field-guide.js       # 16 DO vs. DON'T Best Practices & Anti-Patterns cards
-│   ├── simulators.js        # Steam Engine Animator, "X needs Y" DAG Builder & Tier Recommender
-│   ├── terminal-sandbox.js  # Stateful virtual Gas City CLI parser, terminal UI & 5 missions
-│   ├── reference-data.js    # 69 gc CLI cards, 9 workflow templates, 12 quiz Qs & 6 live labs
+│   ├── curriculum.js        # 4 progressive tracks, 13 Zero-to-Mastery lessons & 13 widgets
+│   ├── playbooks.js         # Interactive 5-mission "What do you want to accomplish?" Playbook Wizard
+│   ├── case-studies.js      # 7 real-world Gas City Case Studies, Results Metrics & Showcases
+│   ├── field-guide.js       # 20 DO vs. DON'T Best Practices & Anti-Patterns cards
+│   ├── simulators.js        # 5 Visual Simulators (Lifecycle, DAG, Recommender, Build-to-Cleanup & 10-Vendor Waterfall)
+│   ├── terminal-sandbox.js  # Stateful virtual Gas City + freerouter CLI parser, terminal UI & 5 missions
+│   ├── reference-data.js    # 81 gc/freerouter CLI cards, 10 workflow templates, 12 quiz Qs & 6 live labs
 │   └── app.js               # Main state controller, #hash deep-linking & localStorage v2
 ├── smoke-test.sh            # HTTP + PackV2 + Node.js VM runtime verification suite
 └── README.md                # Hosting, PackV2 (`gc tutor`), architecture & local run guide
