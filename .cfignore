@@ -1,0 +1,18 @@
+# Gas City & Beads local runtime state (never upload to public CDN)
+.beads/
+.beads.gate.lock
+.gc/
+.agents/
+.claude/
+.dolt/
+*.db
+*.lock*
+
+# Repo CI & PackV2 CLI scripts (not needed on static web CDN)
+.git/
+.github/
+commands/
+skills/
+pack.toml
+wrangler.toml
+smoke-test.sh
