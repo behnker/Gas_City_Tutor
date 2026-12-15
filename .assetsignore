@@ -26,3 +26,5 @@ wrangler.toml
 .assetsignore
 smoke-test.sh
 README.md
+scripts
+scripts/**

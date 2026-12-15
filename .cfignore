@@ -16,3 +16,4 @@ skills/
 pack.toml
 wrangler.toml
 smoke-test.sh
+scripts/

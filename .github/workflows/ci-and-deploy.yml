@@ -3,12 +3,15 @@ name: CI & Deploy Gas_City_Tutor
 on:
   push:
     branches:
-      - main
+      - "**"
   pull_request:
   workflow_dispatch:
 
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
+
 concurrency:
-  group: pages
+  group: deploy-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -25,7 +28,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
 
       - name: Set up Python 3
         uses: actions/setup-python@v5
@@ -44,7 +47,8 @@ jobs:
               exit 1
             fi
           done
-          echo "PASS: llms.txt, pack.toml, _headers, and wrangler.toml are present and non-empty"
+          sh -n scripts/set-cloudflare-token.sh
+          echo "PASS: llms.txt, pack.toml, _headers, wrangler.toml, and CLI helper script verified"
 
   deploy-github-pages:
     name: Deploy to GitHub Pages
@@ -71,23 +75,7 @@ jobs:
           set -euo pipefail
           rm -rf _site
           mkdir -p _site
-          rsync -a \
-            --exclude='.git' \
-            --exclude='.git/' \
-            --exclude='.github' \
-            --exclude='.github/' \
-            --exclude='.beads' \
-            --exclude='.beads/' \
-            --exclude='.beads.gate.lock' \
-            --exclude='.gc' \
-            --exclude='.gc/' \
-            --exclude='.agents' \
-            --exclude='.agents/' \
-            --exclude='.claude' \
-            --exclude='.claude/' \
-            --exclude='_site' \
-            --exclude='_site/' \
-            ./ _site/
+          cp -r index.html llms.txt _headers css js _site/
 
       - name: Upload GitHub Pages artifact
         uses: actions/upload-pages-artifact@v3
@@ -98,38 +86,70 @@ jobs:
         id: deployment
         uses: actions/deploy-pages@v4
 
-  # ---------------------------------------------------------------------------
-  # Optional: Actions-driven Cloudflare Pages deploy
-  # ---------------------------------------------------------------------------
-  # Prefer Cloudflare Pages' native Git integration (see wrangler.toml) for
-  # automatic per-branch Polecat preview URLs (<branch>.gas-city-tutor.pages.dev).
-  # If your team prefers deploying to Cloudflare Pages from GitHub Actions,
-  # add repository secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID and
-  # uncomment the job below:
-  #
-  # deploy-cloudflare-pages:
-  #   name: Deploy to Cloudflare Pages
-  #   needs: verify
-  #   if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-  #   runs-on: ubuntu-latest
-  #   permissions:
-  #     contents: read
-  #     deployments: write
-  #   steps:
-  #     - name: Checkout repository
-  #       uses: actions/checkout@v4
-  #     - name: Stage clean static site directory
-  #       run: |
-  #         set -euo pipefail
-  #         rm -rf _site && mkdir -p _site
-  #         rsync -a \
-  #           --exclude='.git/' --exclude='.github/' --exclude='.beads/' \
-  #           --exclude='.beads.gate.lock' --exclude='.gc/' --exclude='.agents/' \
-  #           --exclude='.claude/' --exclude='_site/' \
-  #           ./ _site/
-  #     - name: Publish to Cloudflare Pages
-  #       uses: cloudflare/wrangler-action@v3
-  #       with:
-  #         apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-  #         accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-  #         command: pages deploy _site --project-name=gas-city-tutor
+  deploy-cloudflare:
+    name: Deploy to Cloudflare (Production & Polecat Branch Previews)
+    needs: verify
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      deployments: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Deploy Production or Branch Preview to Cloudflare
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          if [ -z "${CLOUDFLARE_API_TOKEN:-}" ]; then
+            {
+              echo "### Cloudflare Actions Auto-Deploy Standby"
+              echo "Repository secret \`CLOUDFLARE_API_TOKEN\` is not set yet (native Cloudflare GitHub App builds may be active instead)."
+              echo ""
+              echo "To activate smoke-gated GitHub Actions -> Cloudflare deploys from your terminal, run:"
+              echo "\`\`\`bash"
+              echo "/home/ralph/projects/Gas_City_Tutor/scripts/set-cloudflare-token.sh"
+              echo "\`\`\`"
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "SKIP: CLOUDFLARE_API_TOKEN secret not set yet; skipping Actions-driven Wrangler deploy."
+            exit 0
+          fi
+
+          export WRANGLER_HIDE_BANNER=true
+          export CI=true
+
+          if [ "${GITHUB_EVENT_NAME}" != "pull_request" ] && [ "${GITHUB_REF}" = "refs/heads/main" ]; then
+            echo "==> Deploying production main to https://gas-city-tutor.ralph-behnke91.workers.dev"
+            npx --yes wrangler@4 deploy
+            {
+              echo "### Deployed Production to Cloudflare"
+              echo "- **Live App:** https://gas-city-tutor.ralph-behnke91.workers.dev"
+              echo "- **Live `/llms.txt`:** https://gas-city-tutor.ralph-behnke91.workers.dev/llms.txt"
+            } >> "$GITHUB_STEP_SUMMARY"
+          else
+            RAW_REF="${GITHUB_HEAD_REF:-${GITHUB_REF_NAME:-preview}}"
+            SLUG="$(printf '%s' "$RAW_REF" | tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9-]+/-/g; s/^-+//; s/-+$//' | cut -c1-28)"
+            [ -n "$SLUG" ] || SLUG="preview"
+            case "$SLUG" in
+              [a-z]*) ALIAS="$SLUG" ;;
+              *) ALIAS="br-$SLUG" ;;
+            esac
+            echo "==> Uploading Polecat branch preview alias: $ALIAS"
+            OUT="$(npx --yes wrangler@4 versions upload --preview-alias "$ALIAS" 2>&1)"
+            printf '%s\n' "$OUT"
+            PREVIEW_URL="$(printf '%s\n' "$OUT" | grep -Eo 'https://[a-zA-Z0-9._-]+\.workers\.dev' | head -n 1 || true)"
+            {
+              echo "### Deployed Polecat Branch Preview to Cloudflare"
+              echo "- **Branch:** \`$RAW_REF\`"
+              echo "- **Preview URL:** ${PREVIEW_URL:-https://${ALIAS}-gas-city-tutor.ralph-behnke91.workers.dev}"
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
