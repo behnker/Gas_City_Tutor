@@ -896,14 +896,14 @@
         '# Push to GitHub CI, deploy static assets + /llms.txt to Cloudflare, and import PackV2\n' +
         'git push origin main\n' +
         'npx wrangler deploy\n' +
-        'curl -fsSI https://gas-city-tutor.pages.dev/llms.txt\n' +
-        'gc import add https://github.com/gastownhall/Gas_City_Tutor.git --name tutor',
+        'curl -fsSI https://gas-city-tutor.ralph-behnke91.workers.dev/llms.txt\n' +
+        'gc import add https://github.com/behnker/Gas_City_Tutor --name tutor',
       gcCmd:
         '# Push to GitHub CI, deploy static assets + /llms.txt to Cloudflare, and import PackV2\n' +
         'git push origin main\n' +
         'npx wrangler deploy\n' +
-        'curl -fsSI https://gas-city-tutor.pages.dev/llms.txt\n' +
-        'gc import add https://github.com/gastownhall/Gas_City_Tutor.git --name tutor'
+        'curl -fsSI https://gas-city-tutor.ralph-behnke91.workers.dev/llms.txt\n' +
+        'gc import add https://github.com/behnker/Gas_City_Tutor --name tutor'
     },
     {
       num: 6,

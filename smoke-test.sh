@@ -698,3 +698,11 @@ console.log('PASS: Shareable #hash URL deep-linking (#case-studies, #lesson=bead
 
 console.log('ALL GAS_CITY_TUTOR V2 SMOKE TESTS PASSED');
 NODE_EOF
+
+# 10. Guard against stale/placeholder 404 GitHub or pages.dev links across the Tutor
+if grep -rnE '(github\.com/gastownhall/Gas_City_Tutor|github\.com/acme/|github\.com/behnker/oss-|gas-city-tutor\.pages\.dev/llms\.txt)' \
+  index.html llms.txt README.md pack.toml js/ skills/ commands/; then
+  echo "FAIL: Found stale or 404 example URL in Gas_City_Tutor" >&2
+  exit 1
+fi
+echo "PASS: Zero stale or 404 example GitHub URLs across all Tutor modules"

@@ -14,5 +14,5 @@ Flags:
 
 Examples:
   gc tutor onboard-rig ~/projects/billing-api --private --dry-run
-  gc tutor onboard-rig https://github.com/acme/search-ui.git --public
+  gc tutor onboard-rig https://github.com/behnker/gc-free-router.git --public
   gc tutor onboard-rig ~/projects/new-service --name new-service --prefix ns --private

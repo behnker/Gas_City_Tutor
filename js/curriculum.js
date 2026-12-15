@@ -692,7 +692,7 @@
         'gc tutor govern --enable && gc reload --soft\n\n' +
         '# 2. Onboard new private or OSS GitHub repos (--start-suspended + git guards):\n' +
         'gc tutor onboard-rig ~/projects/billing-api --private\n' +
-        'gc tutor onboard-rig https://github.com/behnker/oss-cli.git --public\n\n' +
+        'gc tutor onboard-rig https://github.com/behnker/gc-free-router.git --public\n\n' +
         '# 3. Audit & auto-suspend idle non-HQ rigs after convoys land (0 idle token burn):\n' +
         'gc tutor auto-park --dry-run\n' +
         'gc tutor auto-park --apply',
@@ -2551,7 +2551,7 @@
         label: '1. ~/projects/<repo> (WSL2 ext4)',
         badge: 'Native Linux I/O',
         why: 'Keep every repository in `~/projects/<repo>` on native WSL2 `ext4` (never `/mnt/c/...` 9P). `gc tutor onboard-rig` clones Git URLs or initializes new local directories with `git init -b main`.',
-        cmd: 'gc tutor onboard-rig https://github.com/acme/billing-api.git --private --dry-run'
+        cmd: 'gc tutor onboard-rig ~/projects/billing-api --private --dry-run'
       },
       {
         label: '2. --start-suspended + Unique --prefix',

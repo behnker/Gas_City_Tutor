@@ -401,7 +401,7 @@ When scaling one Gas City across **5–15 GitHub repositories** under `~/project
 3. **Governed Rig Onboarding (`gc tutor onboard-rig`) & Auto-Park (`gc tutor auto-park`):**
    ```bash
    gc tutor onboard-rig ~/projects/billing-api --private
-   gc tutor onboard-rig https://github.com/behnker/oss-cli.git --public
+   gc tutor onboard-rig https://github.com/behnker/gc-free-router.git --public
    gc tutor auto-park --apply  # Suspends idle non-HQ rigs (0 in_progress & 0 ready beads -> 0 patrol burn)
    ```
 

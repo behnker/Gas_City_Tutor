@@ -1634,7 +1634,7 @@
           'gastown      2.0.0    2       builtin:gastown',
           'bd           2.0.0    2       builtin:bd',
           'tutor        2.4.0    2       https://github.com/behnker/Gas_City_Tutor',
-          'freerouter   1.2.0    2       https://github.com/behnker/gc-free-router'
+          'freerouter   2.0.0    2       https://github.com/behnker/gc-free-router'
         ].join('\n');
         return makeResult(cityState, true, 'out', out);
       }

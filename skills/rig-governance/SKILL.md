@@ -47,11 +47,11 @@ Never run bare `gc rig add` and rely on human memory for git exclusions, secret 
 
 ```bash
 # Preview safely first (--dry-run mutates nothing):
-gc tutor onboard-rig https://github.com/acme/payments-api.git --private --dry-run
+gc tutor onboard-rig ~/projects/payments-api --private --dry-run
 
 # Onboard a private or public repo under ~/projects/<name>:
 gc tutor onboard-rig ~/projects/payments-api --private
-gc tutor onboard-rig https://github.com/behnker/oss-widget.git --public
+gc tutor onboard-rig https://github.com/behnker/gc-free-router.git --public
 ```
 
 What `gc tutor onboard-rig` automates in one step:
