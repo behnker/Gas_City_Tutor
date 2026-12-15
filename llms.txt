@@ -198,7 +198,7 @@ gc sling my-app/agy-neon "Audit SQL query hotspots in checkout flow" --on mol-po
 
 ## Best Practices & Anti-Patterns (DO vs DONT)
 
-All **20 critical Gas City production rules** (mirrored in `js/field-guide.js`):
+All **22 critical Gas City production rules** (mirrored in `js/field-guide.js`):
 
 1. **Propulsion Principle (GUPP) — Run Hooked Work Immediately**
    - **DO:** Claim via `gc hook --claim --drain-ack --json`, inspect the bead/molecule, execute each step, verify, close, and immediately run `gc runtime drain-ack`.
@@ -268,6 +268,12 @@ All **20 critical Gas City production rules** (mirrored in `js/field-guide.js`):
 20. **Cloudflare 9,500-Neuron Watermark & 2-Header AI Gateway Split (`gas-city-gw`)**
     - **DO:** Enforce a hard local **9,500-Neuron/day** pre-flight cutoff (defeating the Workers Paid `$0.011/1k` silent overage cliff past 10k) and keep `cf-aig-authorization: Bearer <CF_TOKEN>` separate from `Authorization: Bearer <PROVIDER_KEY>`.
     - **DON'T:** Assume Workers Paid stops at 10,000 Neurons/day or overwrite upstream API keys by placing your Cloudflare Gateway token in `Authorization`.
+21. **Multi-Repo Mayor Prefix Decomposition & 2+1 Terminals**
+    - **DO:** Coordinate 5–15 repositories from **1 Mayor terminal** (`gc session attach gastown.mayor`) + **1 plain shell** for hidden-input secrets/ops + at most **1 optional single-app deep-focus session**. Prefix multi-repo prompts (`[gct] ...`, `[gfr] ...`) so Mayor splits requests into separate rig-scoped beads (`gc bd create --rig <rig>`) and asks a 1-line check if ambiguous.
+    - **DON'T:** Open 10 separate Mayor terminals or force one long chat conversation to hand-edit 5 codebases inline.
+22. **Zero-Prompt Auto-Governance (`gc tutor govern` & `gc tutor onboard-rig`)**
+    - **DO:** Encode `--start-suspended`, `.git/info/exclude`, `.git/hooks/pre-commit` API-key/runtime guards (`gsk_`, `cfut_`, `sk-or-`, `nvapi-`, `AIzaSy`), `delete_after_close = "1h"`, and the `rig-governance` prompt fragment into PackV2 via `gc tutor govern --enable`, `gc tutor onboard-rig`, and `gc tutor auto-park --apply`.
+    - **DON'T:** Rely on human memory across repositories, paste raw API keys into agent chats, or run `git add -A` without `.git/info/exclude` + pre-commit runtime/secret guards.
 
 ## Essential gc CLI Cheat Sheet
 
@@ -315,7 +321,10 @@ All **20 critical Gas City production rules** (mirrored in `js/field-guide.js`):
 - `gc dolt cleanup` / `gc maintenance status && gc maintenance dolt-gc` — Orphan DB cleanup and Dolt GC maintenance
 - `gc import add https://github.com/behnker/gc-free-router --name freerouter` — Install companion 10-vendor `$0` token waterfall PackV2
 - `gc freerouter serve --daemon` / `gc freerouter status` / `gc freerouter doctor --probe` — Run `:4010/v1` waterfall proxy, inspect 10-vendor health & 9,500-Neuron watermark, and verify `0600` `.env` + `$0-only` policy
-- `gc freerouter models [--ring coding|patrol] [--privacy private|oss]` / `gc freerouter add-key <provider>` / `gc freerouter test` — Query allowlisted `$0` models, save keys via hidden input, and run failover tests
+- `gc freerouter models [--ring coding|patrol] [--privacy private|oss]` / `gc freerouter add-key <provider>` / `gc freerouter set-budget <usd>` / `gc freerouter test` — Query allowlisted `$0` models, save keys via hidden input, lock `$0.00` mode or set daily OpenRouter paid cap, and run failover tests
+- `gc tutor govern [--status|--enable|--dry-run]` — Audit or apply the 4-Point City Auto-Governance Tune-Up (`rig-governance` fragment, 1h wisp TTL, Dolt GC, per-rig git/secret guards)
+- `gc tutor onboard-rig <path-or-git-url> [--private|--public] [--dry-run]` — Governed rig onboarding (`--start-suspended`, unique `--prefix`, `.git/info/exclude`, `pre-commit` secret blocker, privacy-matched capability rings)
+- `gc tutor auto-park [--apply|--dry-run] [--keep <rig>] [--json]` — Safe idle-rig detector & auto-suspender (`0` `in_progress` & `0` `ready` beads -> `gc rig suspend <rig>`)
 
 ## Post-Build Wisp Compaction & Dolt Hygiene
 
@@ -361,32 +370,61 @@ gc freerouter test               # Runs gc lint + mock-upstream 429/9,500-Neuron
   - One Custom API Token (`Account -> Workers Scripts: Edit`, `Workers AI: Edit`, `AI Gateway: Edit + Run`) saved via `save-cloudflare-key` provisions Authenticated AI Gateway `gas-city-gw` (1h edge prompt cache = **0 tokens burned** on repeated patrols).
   - **2-Header Separation:** `cf-aig-authorization: Bearer <CF_TOKEN>` authenticates to AI Gateway; `Authorization: Bearer <PROVIDER_KEY>` authenticates cleanly to the upstream LLM.
   - **9,500-Neuron Billing-Trap Guardrail:** Workers Free hard-stops at 10,000 Neurons/day, whereas Workers Paid ($5/mo) silently bills `$0.011/1k Neurons` past 10k — so `gc-free-router` enforces a hard local pre-flight cutoff at **9,500 Neurons/day** (95% watermark).
-- **All 10 Providers in the Waterfall:**
-  1. **Cloudflare Workers AI** (`https://api.cloudflare.com/client/v4/accounts/<ID>/ai/v1`, 10,000 Neurons/day, **9,500 watermark**, `private-safe`)
-  2. **Groq** (`https://api.groq.com/openai/v1`, free developer RPM/TPD, `Retry-After` cooldown, `private-safe`)
-  3. **Google AI Studio** (`https://generativelanguage.googleapis.com/v1beta/openai/`, `gemini-2.5-flash` 1M context, `oss-only` unpaid tier logs/trains outside EEA)
-  4. **NVIDIA NIM** (`https://integrate.api.nvidia.com/v1`, free prototyping credits / ~40 RPM, `private-safe`)
-  5. **Z.AI / Zhipu** (`https://api.z.ai/api/paas/v4/`, `glm-4.7-flash`, `concurrency=1` semaphore guardrail, `oss-only`)
-  6. **Kilo AI** (`kilo/...:free` on `https://app.kilo.ai/`, strict `:free` suffix allowlist, `oss-only`)
-  7. **OpenCode** (`https://opencode.ai/zen/v1`, strict `$0` Zen catalog IDs, `oss-only`)
-  8. **TokenRouter** (`https://api.tokenrouter.com/v1`, `-free` models + `$0` cap, `oss-only`)
-  9. **BlockRun** (`https://api.blockrun.ai/v1`, `$0` open/flash tier, `x402` paid micropayments disabled, `oss-only`)
-  10. **OVHcloud AI Endpoints** (`https://oai.endpoints.kepler.ai.cloud.ovh.net/v1`, keyless `""` anonymous EU sandbox active out-of-the-box, low-RPM breaker, `private-safe`)
+- **All 11 Providers in the `gc-free-router` v1.2 Waterfall (with "Trains on Your Data?" Policy):**
+  1. **Cloudflare Workers AI** (`@cf/qwen/qwen2.5-coder-32b-instruct`, `@cf/meta/llama-3.1-8b-instruct-fast`, 10,000 Neurons/day, **9,500 watermark**, Trains on Data: **`No (Private-Safe)`**)
+  2. **Groq LPU Cloud** (`openai/gpt-oss-120b`, `qwen/qwen3.8-27b`, `openai/gpt-oss-20b`, `Retry-After` cooldown, Trains on Data: **`No (Private-Safe)`**)
+  3. **Google AI Studio** (`gemini-2.5-flash` 1M ctx, `gemini-2.5-flash-lite`, Trains on Data: **`Yes — Free Tier Logs/Trains (OSS Only)`**)
+  4. **NVIDIA NIM** (`qwen/qwen2.5-coder-32b-instruct`, `meta/llama-3.3-70b-instruct`, ~40 RPM, Trains on Data: **`No (Private-Safe)`**)
+  5. **Z.AI / Zhipu** (`glm-4.7-flash`, `concurrency=1` semaphore guardrail, Trains on Data: **`Yes — Free Tier Logs/Trains (OSS Only)`**)
+  6. **Kilo AI Gateway** (`kilo/auto:free`, strict `:free` allowlist, Trains on Data: **`Yes — Free Tier Logs/Trains (OSS Only)`**)
+  7. **OpenCode Console** (`big-pickle`, strict `$0` Zen catalog IDs, Trains on Data: **`Yes — Free Tier Logs/Trains (OSS Only)`**)
+  8. **TokenRouter** (`deepseek/deepseek-chat-free`, `-free` models + `$0` cap, Trains on Data: **`Yes — Free Tier Logs/Trains (OSS Only)`**)
+  9. **BlockRun** (`meta-llama/llama-3.3-70b-instruct:free`, `x402` paid micropayments disabled, Trains on Data: **`Yes — Free Tier Logs/Trains (OSS Only)`**)
+  10. **OVHcloud AI Endpoints** (`DeepSeek-V4.1-Flash-1017`, `Mistral-Small-3.2-24B-Instruct-2506`, keyless `""` anonymous EU sandbox active out-of-the-box, Trains on Data: **`No (Private-Safe)`**)
+  11. **OpenRouter (`:free` + Budgeted Cap)** (`qwen/qwen3-coder:free`, `deepseek/deepseek-chat-v3-0324:free` + opt-in daily USD cap via `gc freerouter set-budget <usd>`, default `$0.00` locked, Trains on Data: **`Yes — Free Tier Logs/Trains (OSS Only)`**)
+
+## Multi-Repo Mayor & Automated Rig Governance (gc tutor govern / onboard-rig / auto-park)
+
+When scaling one Gas City across **5–15 GitHub repositories** under `~/projects/<repo>`, encode governance directly into PackV2 (`gc import add https://github.com/behnker/Gas_City_Tutor --name tutor`) instead of relying on repeated human prompts:
+
+1. **The 2+1 Terminal Architecture & `[prefix]` Decomposition:**
+   - **Terminal 1 (Mayor):** `gc session attach gastown.mayor` — prefix multi-repo goals (`[gct] ...`, `[gfr] ...`); Mayor resolves prefixes via `gc rig list` / `.beads/routes.jsonl`, creates separate rig-scoped beads (`gc bd create --rig <rig>`), and asks a 1-line check if ambiguous.
+   - **Terminal 2 (Plain Shell):** Hidden-input secret entry (`gc freerouter add-key`, `save-cloudflare-key`), `gc tutor govern --enable`, `wrangler deploy`, and `git push`.
+   - **Terminal +1 (Optional Single-Repo Focus):** Interactive 1-on-1 pair session on a single app only when needed.
+2. **4-Point City Auto-Governance Tune-Up (`gc tutor govern`):**
+   ```bash
+   gc tutor govern --status    # Read-only audit (default)
+   gc tutor govern --dry-run   # Preview tomllib-verified city.toml update
+   gc tutor govern --enable    # Installs rig-governance fragment + 1h wisp TTL + Dolt GC + all-rig git/secret guards
+   gc reload --soft && gc doctor
+   ```
+3. **Governed Rig Onboarding (`gc tutor onboard-rig`) & Auto-Park (`gc tutor auto-park`):**
+   ```bash
+   gc tutor onboard-rig ~/projects/billing-api --private
+   gc tutor onboard-rig https://github.com/behnker/oss-cli.git --public
+   gc tutor auto-park --apply  # Suspends idle non-HQ rigs (0 in_progress & 0 ready beads -> 0 patrol burn)
+   ```
 
 ## Using Gas_City_Tutor as a Gas City Pack
 
-`Gas_City_Tutor` ships as a **Gas City PackV2 pack (`tutor`)** (`pack.toml` with `schema = 2`), so any Gas City operator can import it directly into a city to launch the web tutor, query this guide from the terminal, run the verification suite, and inject the `tutor.best-practices` skill into agents:
+`Gas_City_Tutor` v2.4.0 ships as a **Gas City PackV2 pack (`tutor`)** (`pack.toml` with `schema = 2`), bundling the web tutor, `/llms.txt` CLI guide, **reusable Auto-Governance commands**, `template-fragments/rig-governance.template.md`, `doctor/rig-governance/run.sh`, and shared skills `tutor.best-practices` + `tutor.rig-governance`:
 
 ```bash
-# Import Gas_City_Tutor into any Gas City workspace
+# Import Gas_City_Tutor v2.4.0 into any Gas City workspace
 gc import add https://github.com/behnker/Gas_City_Tutor --name tutor
+
+# Enable Zero-Prompt City Auto-Governance, onboard rigs & auto-park idle repos
+gc tutor govern --enable
+gc tutor onboard-rig ~/projects/my-service --private --dry-run
+gc tutor auto-park
 
 # Serve the interactive web tutor locally (supports --port, --host, --hash, --open, --print-url)
 gc tutor serve --port 8080 --open
-gc tutor serve --hash playbooks --print-url
+gc tutor serve --hash "#lesson=multi-repo-governance" --print-url
 
 # Query this /llms.txt reference directly from your terminal
 gc tutor guide --list
+gc tutor guide governance
 gc tutor guide formulas
 gc tutor guide do-dont
 gc tutor guide dolt
@@ -395,7 +433,7 @@ gc tutor guide dolt
 gc tutor test
 ```
 
-Agents in any city importing this pack also gain access to the `tutor.best-practices` skill (`skills/best-practices/SKILL.md`).
+Agents in any city importing this pack gain access to both `tutor.best-practices` (`skills/best-practices/SKILL.md`) and `tutor.rig-governance` (`skills/rig-governance/SKILL.md`).
 
 ### Shareable Web Deep-Links (`#hash` Routes)
 Every workbench, lesson, track, CLI search query, and quiz question in the hosted web app supports shareable `#hash` URLs (and the topbar **Share Link** button copies the exact URL):

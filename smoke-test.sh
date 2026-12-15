@@ -19,7 +19,17 @@ REQUIRED_FILES=(
   "commands/guide/help.md"
   "commands/test/run.sh"
   "commands/test/help.md"
+  "commands/govern/run.sh"
+  "commands/govern/help.md"
+  "commands/onboard-rig/run.sh"
+  "commands/onboard-rig/help.md"
+  "commands/auto-park/run.sh"
+  "commands/auto-park/help.md"
+  "doctor/rig-governance/run.sh"
+  "doctor/rig-governance/doctor.toml"
+  "template-fragments/rig-governance.template.md"
   "skills/best-practices/SKILL.md"
+  "skills/rig-governance/SKILL.md"
   "css/styles.css"
   "js/utils.js"
   "js/curriculum.js"
@@ -52,6 +62,77 @@ for shf in commands/serve/run.sh commands/guide/run.sh commands/test/run.sh; do
   sh -n "$shf"
 done
 
+for bashf in commands/govern/run.sh commands/onboard-rig/run.sh commands/auto-park/run.sh doctor/rig-governance/run.sh; do
+  if [ ! -x "$bashf" ]; then
+    echo "FAIL: PackV2 script '$bashf' must be executable" >&2
+    exit 1
+  fi
+  bash -n "$bashf"
+done
+
+# Verify Go template fragment wrapper syntax
+if ! grep -q '{{ define "rig-governance" }}' template-fragments/rig-governance.template.md || ! grep -q '{{ end }}' template-fragments/rig-governance.template.md; then
+  echo "FAIL: template-fragments/rig-governance.template.md must wrap content in {{ define \"rig-governance\" }} ... {{ end }}" >&2
+  exit 1
+fi
+
+GOVERN_HELP="$(./commands/govern/run.sh --help)"
+case "$GOVERN_HELP" in
+  *"4-Point City Auto-Governance Tune-Up"*) ;;
+  *) echo "FAIL: commands/govern/run.sh --help missing expected summary" >&2; exit 1 ;;
+esac
+
+ONBOARD_PREVIEW="$(./commands/onboard-rig/run.sh /tmp/gct-smoke-rig --name gct-smoke-rig --prefix gsr --private --dry-run)"
+case "$ONBOARD_PREVIEW" in
+  *"[DRY-RUN]"*"--start-suspended"*"freerouter-private"*) ;;
+  *) echo "FAIL: commands/onboard-rig/run.sh --dry-run returned unexpected output: $ONBOARD_PREVIEW" >&2; exit 1 ;;
+esac
+
+AUTOPARK_HELP="$(./commands/auto-park/run.sh --help)"
+case "$AUTOPARK_HELP" in
+  *"gc tutor auto-park"*"--apply"*) ;;
+  *) echo "FAIL: commands/auto-park/run.sh --help missing expected summary" >&2; exit 1 ;;
+esac
+
+DOCTOR_OUT="$(GC_PACK_DIR="$ROOT_DIR" ./doctor/rig-governance/run.sh)"
+case "$DOCTOR_OUT" in
+  *"tutor pack commands executable"*) ;;
+  *) echo "FAIL: doctor/rig-governance/run.sh returned unexpected summary: $DOCTOR_OUT" >&2; exit 1 ;;
+esac
+
+# Isolated mktemp end-to-end test of `govern --enable` + `doctor/rig-governance/run.sh`
+TMP_GOV_DIR="$(mktemp -d)"
+mkdir -p "$TMP_GOV_DIR/city/.beads" "$TMP_GOV_DIR/sample-rig"
+git -C "$TMP_GOV_DIR/sample-rig" init -b main >/dev/null 2>&1
+cat <<'TOML_EOF' > "$TMP_GOV_DIR/city/city.toml"
+[workspace]
+provider = "agy-neon"
+
+[agent_defaults]
+append_fragments = ["command-glossary"]
+TOML_EOF
+printf '{"prefix":"sr","path":"../sample-rig"}\n' > "$TMP_GOV_DIR/city/.beads/routes.jsonl"
+
+set +e
+(cd "$TMP_GOV_DIR/city" && GC_PACK_DIR="$ROOT_DIR" "$ROOT_DIR/doctor/rig-governance/run.sh" >/dev/null)
+PRE_DOC_RC=$?
+set -e
+if [ "$PRE_DOC_RC" -ne 1 ]; then
+  rm -rf "$TMP_GOV_DIR"
+  echo "FAIL: doctor/rig-governance/run.sh expected exit 1 on unconfigured temp city, got $PRE_DOC_RC" >&2
+  exit 1
+fi
+
+GC_PACK_DIR="$ROOT_DIR" ./commands/govern/run.sh --enable --city "$TMP_GOV_DIR/city" >/dev/null
+(cd "$TMP_GOV_DIR/city" && GC_PACK_DIR="$ROOT_DIR" "$ROOT_DIR/doctor/rig-governance/run.sh" >/dev/null)
+if [ ! -x "$TMP_GOV_DIR/sample-rig/.git/hooks/pre-commit" ] || ! grep -qxF ".beads/" "$TMP_GOV_DIR/sample-rig/.git/info/exclude"; then
+  rm -rf "$TMP_GOV_DIR"
+  echo "FAIL: commands/govern/run.sh --enable did not install rig .git/info/exclude + pre-commit hook" >&2
+  exit 1
+fi
+rm -rf "$TMP_GOV_DIR"
+echo "PASS: PackV2 governance scripts (govern, onboard-rig, auto-park, doctor/rig-governance) verified end-to-end"
+
 SERVE_PREVIEW="$(./commands/serve/run.sh --print-url --port 9090 --hash case-studies)"
 case "$SERVE_PREVIEW" in
   *"http://127.0.0.1:9090/#case-studies"*) ;;
@@ -70,11 +151,17 @@ case "$GUIDE_FREEROUTER" in
   *) echo "FAIL: commands/guide/run.sh freerouter missing gc-free-router & 9,500-Neuron docs" >&2; exit 1 ;;
 esac
 
+GUIDE_GOV="$(./commands/guide/run.sh governance)"
+case "$GUIDE_GOV" in
+  *"gc tutor govern"*"onboard-rig"*) ;;
+  *) echo "FAIL: commands/guide/run.sh governance missing multi-repo auto-governance docs" >&2; exit 1 ;;
+esac
+
 if command -v gc >/dev/null 2>&1; then
   gc lint "$ROOT_DIR" >/dev/null
-  echo "PASS: PackV2 validated via gc lint + gc tutor serve/guide/test scripts verified"
+  echo "PASS: PackV2 validated via gc lint + gc tutor serve/guide/test/govern/onboard-rig/auto-park verified"
 else
-  echo "PASS: PackV2 command scripts (serve/guide/test) verified (gc binary not in PATH; skipped gc lint)"
+  echo "PASS: PackV2 command scripts verified (gc binary not in PATH; skipped gc lint)"
 fi
 
 # Pick an ephemeral free port via python3
@@ -142,8 +229,8 @@ const rootDir = process.argv[2];
 const html = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
 const css = fs.readFileSync(path.join(rootDir, 'css/styles.css'), 'utf8');
 const packToml = fs.readFileSync(path.join(rootDir, 'pack.toml'), 'utf8');
-assert(/version\s*=\s*"2\.3\.0"/.test(packToml), 'pack.toml must declare version = "2.3.0"');
-assert(html.includes('v2.3'), 'index.html header badge must reflect v2.3');
+assert(/version\s*=\s*"2\.4\.0"/.test(packToml), 'pack.toml must declare version = "2.4.0"');
+assert(html.includes('v2.4'), 'index.html header badge must reflect v2.4');
 
 // 1. Zero external dependencies check
 assert(!/<script[^>]+src=["']https?:\/\//i.test(html), 'index.html must not load external scripts');
@@ -385,11 +472,11 @@ const storage = createMockStorage();
 const app = bootApp(storage);
 assert(app.api, 'Test handle __GAS_CITY_TUTOR__ should be attached');
 
-// 4. Verify 4 Progressive Tracks & 13 Zero-to-Mastery Lessons
+// 4. Verify 4 Progressive Tracks & 14 Zero-to-Mastery Lessons
 assert.strictEqual(app.api.TRACKS.length, 4, `Expected 4 learning tracks, got ${app.api.TRACKS.length}`);
-assert.strictEqual(app.api.LESSONS.length, 13, `Expected 13 lessons, got ${app.api.LESSONS.length}`);
+assert.strictEqual(app.api.LESSONS.length, 14, `Expected 14 lessons, got ${app.api.LESSONS.length}`);
 const lessonIds = Array.from(app.api.LESSONS, l => l.id);
-['welcome', 'quickstart', 'agents', 'cities', 'rigs', 'beads', 'formulas', 'convoys', 'research-automation', 'comms', 'dolt-ops', 'free-token-economics'].forEach(reqId => {
+['welcome', 'quickstart', 'agents', 'cities', 'rigs', 'beads', 'formulas', 'convoys', 'research-automation', 'comms', 'dolt-ops', 'free-token-economics', 'multi-repo-governance'].forEach(reqId => {
   assert(lessonIds.includes(reqId), `Missing required lesson id: ${reqId}`);
 });
 
@@ -409,31 +496,48 @@ const formulaIds = Array.from(formulasLesson.formulas || [], f => f.id);
   assert(formulaIds.includes(fid), `Missing formula in comparator: ${fid}`);
 });
 
-// Verify Lesson 13 (free-token-economics) covers gc-free-router, 10 providers, 9,500-Neuron cap & cf-aig-authorization
+// Verify Lesson 13 (free-token-economics) & Lesson 14 (multi-repo-governance)
 const freeLesson = app.api.LESSONS.find(l => l.id === 'free-token-economics');
 assert(freeLesson && freeLesson.summary.includes('gc-free-router') && freeLesson.summary.includes('9,500') && freeLesson.summary.includes('cf-aig-authorization'), 'Lesson 13 must cover gc-free-router, 9,500-Neuron watermark, and cf-aig-authorization');
+const govLesson = app.api.LESSONS.find(l => l.id === 'multi-repo-governance');
+assert(govLesson && govLesson.summary.includes('2+1 Terminal') && govLesson.summary.includes('gc tutor govern --enable') && govLesson.summary.includes('gc tutor onboard-rig'), 'Lesson 14 must cover 2+1 Terminal Pattern, gc tutor govern --enable, and gc tutor onboard-rig');
 
-// Verify every lesson widget mounts cleanly without error
+// Verify every lesson widget (including Lesson 14 3-tab widget) mounts cleanly without error
 for (const lesson of app.api.LESSONS) {
   const mount = app.document.createElement('div');
   app.GCT.CURRICULUM.renderLessonWidget(mount, lesson, app.api.appApi);
   assert(mount.innerHTML.trim().length > 20, `Lesson widget for ${lesson.id} rendered empty output`);
 }
-console.log('PASS: 4 tracks, 13 Zero-to-Mastery lessons, roles, tiers, formulas, and all 13 interactive widgets verified');
+const govMount = app.document.createElement('div');
+app.GCT.CURRICULUM.renderLessonWidget(govMount, govLesson, app.api.appApi);
+const govTabs = govMount._childrenBySel && govMount._childrenBySel['[data-w14-tab]'];
+assert(govTabs && govTabs.length === 3, 'Lesson 14 widget must render all 3 interactive tabs');
+govTabs[1].click();
+assert(govMount.innerHTML.includes('--start-suspended') && govMount.innerHTML.includes('.git/info/exclude'), 'Lesson 14 Tab 2 must render 5-Step Multi-Repo Rig Lifecycle');
+govTabs[2].click();
+assert(govMount.innerHTML.includes('gc import add https://github.com/behnker/Gas_City_Tutor --name tutor') && govMount.innerHTML.includes('gc tutor govern --enable'), 'Lesson 14 Tab 3 must render gc tutor govern bundle configurator');
+console.log('PASS: 4 tracks, 14 Zero-to-Mastery lessons, roles, tiers, formulas, and all 14 interactive widgets verified');
 
-// 5. Verify Playbook Wizard (5 missions + gc-free-router), Case Studies (7 showcases) & Field Guide (20 cards)
+// 5. Verify Playbook Wizard (6 missions + multi-repo-governance), Case Studies (7 showcases) & Field Guide (22 cards)
 assert(app.api.PLAYBOOKS && Array.isArray(app.api.PLAYBOOKS.MISSIONS), 'PLAYBOOKS.MISSIONS must be exposed');
-assert(app.api.PLAYBOOKS.MISSIONS.length >= 5, 'Expected at least 5 Playbook Wizard missions (including free-token-stack)');
+assert(app.api.PLAYBOOKS.MISSIONS.length >= 6, 'Expected at least 6 Playbook Wizard missions (including multi-repo-governance)');
 assert(app.api.PLAYBOOKS.MISSIONS.some(m => m.id === 'free-token-stack'), 'Missing free-token-stack playbook mission');
+assert(app.api.PLAYBOOKS.MISSIONS.some(m => m.id === 'multi-repo-governance'), 'Missing multi-repo-governance playbook mission');
 const freePlan = app.api.PLAYBOOKS.generatePlaybookPlan({ missionId: 'free-token-stack', rigName: 'Gas_City_Tutor' });
 ['gc import add https://github.com/behnker/gc-free-router --name freerouter', 'save-cloudflare-key', 'gc freerouter add-key', 'gc freerouter status', 'freerouter-coding', 'freerouter-patrol'].forEach(token => {
   assert(freePlan.script.includes(token), `free-token-stack playbook script missing expected command/provider: ${token}`);
 });
+const govPlan = app.api.PLAYBOOKS.generatePlaybookPlan({ missionId: 'multi-repo-governance', rigName: 'billing-api' });
+['gc tutor govern --enable', 'gc tutor onboard-rig', 'gc tutor auto-park --apply'].forEach(token => {
+  assert(govPlan.script.includes(token), `multi-repo-governance playbook script missing expected command: ${token}`);
+});
 assert(app.byId['playbooks-root'].innerHTML.length > 100, 'Playbook Wizard must render into #playbooks-root');
 
 assert(app.api.FIELD_GUIDE && Array.isArray(app.api.FIELD_GUIDE.ITEMS), 'FIELD_GUIDE.ITEMS must be exposed');
-assert(app.api.FIELD_GUIDE.ITEMS.length >= 20, `Expected >= 20 DO/DONT Field Guide cards, got ${app.api.FIELD_GUIDE.ITEMS.length}`);
+assert(app.api.FIELD_GUIDE.ITEMS.length >= 22, `Expected >= 22 DO/DONT Field Guide cards, got ${app.api.FIELD_GUIDE.ITEMS.length}`);
 assert(app.api.FIELD_GUIDE.ITEMS.some(it => it.id === 'cloudflare-neuron-watermark-and-gateway-headers' && it.doCode.includes('cf-aig-authorization') && it.summary.includes('9,500')), 'Field Guide must include Cloudflare 9,500-Neuron watermark & cf-aig-authorization DO/DONT card');
+assert(app.api.FIELD_GUIDE.ITEMS.some(it => it.id === 'multi-repo-mayor-prefix-and-2-plus-1-terminals' && it.summary.includes('2+1 Terminal')), 'Field Guide must include Multi-Repo Mayor Prefix Decomposition & 2+1 Terminals card');
+assert(app.api.FIELD_GUIDE.ITEMS.some(it => it.id === 'zero-prompt-auto-governance-packv2' && it.doCode.includes('gc tutor govern --enable') && it.doCode.includes('gc tutor onboard-rig')), 'Field Guide must include Zero-Prompt Auto-Governance card');
 assert(app.byId['field-guide-root'].innerHTML.length > 100, 'Field Guide must render into #field-guide-root');
 
 assert(app.api.CASE_STUDIES && Array.isArray(app.api.CASE_STUDIES.STUDIES), 'CASE_STUDIES.STUDIES must be exposed');
@@ -445,16 +549,18 @@ console.log(`PASS: Playbook Wizard (${app.api.PLAYBOOKS.MISSIONS.length} mission
 // 6. Verify 5 Visual Simulators (including Build-to-Cleanup & 10-Provider Free-Token Waterfall) & Interactive Terminal Sandbox
 assert(app.api.SIMULATORS && typeof app.api.SIMULATORS.mountSimulators === 'function', 'SIMULATORS must be exposed');
 assert(Array.isArray(app.api.SIMULATORS.END_TO_END_STAGES) && app.api.SIMULATORS.END_TO_END_STAGES.length === 7, 'Expected 7 END_TO_END_STAGES in Build-to-Wisp-Cleanup visual pipeline');
-assert(Array.isArray(app.api.SIMULATORS.FREE_TOKEN_PROVIDERS) && app.api.SIMULATORS.FREE_TOKEN_PROVIDERS.length === 10, 'Expected all 10 FREE_TOKEN_PROVIDERS in simulators.js');
+assert(Array.isArray(app.api.SIMULATORS.FREE_TOKEN_PROVIDERS) && app.api.SIMULATORS.FREE_TOKEN_PROVIDERS.length === 11, 'Expected all 11 FREE_TOKEN_PROVIDERS (including OpenRouter) in simulators.js');
 const ovhDef = app.api.SIMULATORS.FREE_TOKEN_PROVIDERS.find(p => p.id === 'ovhcloud');
-assert(ovhDef && ovhDef.keyless === true && ovhDef.defaultConfigured === true, 'OVHcloud AI Endpoints must be keyless and active by default');
+assert(ovhDef && ovhDef.keyless === true && ovhDef.defaultConfigured === true && ovhDef.trainsOnDataLabel === 'No (Private-Safe)', 'OVHcloud AI Endpoints must be keyless, active by default, and No (Private-Safe)');
+const orDef = app.api.SIMULATORS.FREE_TOKEN_PROVIDERS.find(p => p.id === 'openrouter');
+assert(orDef && orDef.trainsOnDataLabel === 'Yes — Free Tier Logs/Trains (OSS Only)' && Array.isArray(orDef.activeDefaultModels) && orDef.activeDefaultModels.includes('qwen/qwen3-coder:free'), 'OpenRouter must expose :free active default models and Trains on Data? badge');
 assert(typeof app.api.SIMULATORS.computeFreeTokenWaterfall === 'function', 'computeFreeTokenWaterfall must be exposed');
 const pubWf = app.api.SIMULATORS.computeFreeTokenWaterfall({ privacyMode: 'public', kiloFree: true, cloudflareWorkersAi: true });
 const privWf = app.api.SIMULATORS.computeFreeTokenWaterfall({ privacyMode: 'private', kiloFree: true, cloudflareWorkersAi: true });
 assert(pubWf.paidQuotaSavedPct > 0 && privWf.privacyGuardActive === true && privWf.kiloRoutingAllowed === false, 'Waterfall simulator must enforce privacy guardrail on private repos');
 assert.strictEqual(pubWf.neuronsWatermark, 9500, 'Waterfall simulator must enforce 9,500-Neuron Cloudflare watermark');
-assert.strictEqual(pubWf.orderedProviders.length, 10, 'Waterfall simulator must return all 10 ordered providers');
-assert(pubWf.importBootstrap.includes('gc import add https://github.com/behnker/gc-free-router --name freerouter') && pubWf.cityToml.includes('freerouter-coding'), 'Waterfall generator must output gc import add + freerouter-coding city.toml');
+assert.strictEqual(pubWf.orderedProviders.length, 11, 'Waterfall simulator must return all 11 ordered providers');
+assert(pubWf.importBootstrap.includes('gc import add https://github.com/behnker/gc-free-router --name freerouter') && pubWf.importBootstrap.includes('gc freerouter set-budget') && pubWf.cityToml.includes('freerouter-coding'), 'Waterfall generator must output gc import add + set-budget + freerouter-coding city.toml');
 
 // Verify 429 / 9,500-Neuron instant failover & keyless OVHcloud fallback at $0.00 spend
 const codingPrimary = pubWf.activePrimary.id;
@@ -477,9 +583,17 @@ assert(app.byId['simulators-root'].innerHTML.length > 100, 'Visual Simulators mu
 const simSubTabs = app.byId['simulators-root']._childrenBySel && app.byId['simulators-root']._childrenBySel['[data-sim-subtab]'];
 assert(simSubTabs && simSubTabs.length === 5, 'Visual Simulators must expose 5 sub-tabs');
 simSubTabs[4].click();
-assert(app.byId['sim-active-body'].innerHTML.includes('OVHcloud AI Endpoints') && app.byId['sim-active-body'].innerHTML.includes('gc-free-coding'), 'Waterfall simulator UI must render all 10 providers & capability rings');
+assert(
+  app.byId['sim-active-body'].innerHTML.includes('OVHcloud AI Endpoints') &&
+  app.byId['sim-active-body'].innerHTML.includes('OpenRouter') &&
+  app.byId['sim-active-body'].innerHTML.includes('Trains on Your Data?') &&
+  app.byId['sim-active-body'].innerHTML.includes('No (Private-Safe)') &&
+  app.byId['sim-active-body'].innerHTML.includes('Yes — Free Tier Logs/Trains (OSS Only)') &&
+  app.byId['sim-active-body'].innerHTML.includes('gc-free-coding'),
+  'Waterfall simulator UI must render all 11 providers, Trains on Your Data? badges & capability rings'
+);
 const exhaustBtns = app.byId['sim-active-body']._childrenBySel && app.byId['sim-active-body']._childrenBySel['[data-wf-exhaust]'];
-assert(exhaustBtns && exhaustBtns.length === 10, 'Waterfall simulator UI must render 10 provider 429/Neuron exhaustion toggles');
+assert(exhaustBtns && exhaustBtns.length === 11, 'Waterfall simulator UI must render 11 provider 429/Neuron exhaustion toggles');
 exhaustBtns[0].click();
 assert(app.byId['sim-active-body'].innerHTML.includes('SKIP'), 'Clicking Simulate 429 on #1 provider must render live failover trace skip');
 
@@ -498,14 +612,25 @@ const frStatusRes = app.api.TERMINAL.executeCommand(vCity, 'gc freerouter status
 assert(frStatusRes && frStatusRes.ok && frStatusRes.output.includes('9,500') && frStatusRes.output.includes('OVHcloud'), 'Virtual terminal must support gc freerouter status');
 const frModelsRes = app.api.TERMINAL.executeCommand(vCity, 'gc freerouter models --ring coding --privacy private');
 assert(frModelsRes && frModelsRes.ok && frModelsRes.output.includes('private-safe') && !frModelsRes.output.includes('gemini-2.5-flash '), 'Virtual terminal must support gc freerouter models with --ring & --privacy filters');
-console.log(`PASS: 5 Visual Simulators (7-stage Build-to-Cleanup + 10-Vendor FreeRouter Waterfall) & Stateful Virtual Terminal Sandbox (${app.api.TERMINAL.MISSIONS.length} missions + gc freerouter) verified`);
+const frBudgetRes = app.api.TERMINAL.executeCommand(vCity, 'gc freerouter set-budget 0');
+assert(frBudgetRes && frBudgetRes.ok && frBudgetRes.output.includes('$0.00'), 'Virtual terminal must support gc freerouter set-budget');
+const govRes = app.api.TERMINAL.executeCommand(vCity, 'gc tutor govern --enable');
+assert(govRes && govRes.ok && govRes.output.includes('rig-governance') && vCity.governanceEnabled === true, 'Virtual terminal must support gc tutor govern --enable');
+const onboardRes = app.api.TERMINAL.executeCommand(vCity, 'gc tutor onboard-rig ~/projects/billing-api --private');
+assert(onboardRes && onboardRes.ok && onboardRes.output.includes('freerouter-private') && vCity.rigs.some(r => r.name === 'billing-api' && r.suspended === true), 'Virtual terminal must support gc tutor onboard-rig');
+const autoParkRes = app.api.TERMINAL.executeCommand(vCity, 'gc tutor auto-park');
+assert(autoParkRes && autoParkRes.ok && autoParkRes.output.includes('auto-park'), 'Virtual terminal must support gc tutor auto-park');
+console.log(`PASS: 5 Visual Simulators (7-stage Build-to-Cleanup + 11-Vendor FreeRouter Waterfall) & Stateful Virtual Terminal Sandbox (${app.api.TERMINAL.MISSIONS.length} missions + gc tutor govern & gc freerouter) verified`);
 
-// 7. Verify 81+ CLI Cheat Sheet & 10-Pattern Workflow Builder
-assert(app.api.CLI_COMMANDS.length >= 81, `Expected >= 81 CLI commands, got ${app.api.CLI_COMMANDS.length}`);
+// 7. Verify 86+ CLI Cheat Sheet & 11-Pattern Workflow Builder
+assert(app.api.CLI_COMMANDS.length >= 86, `Expected >= 86 CLI commands, got ${app.api.CLI_COMMANDS.length}`);
 assert(app.api.getFilteredCommands('hook', 'All').some(c => c.cmd.includes('gc hook --claim --drain-ack --json')), 'Search for "hook" must match gc hook');
 assert(app.api.getFilteredCommands('wisps', 'All').length >= 1, 'Search for "wisps" must match wisp compaction commands');
 assert(app.api.getFilteredCommands('kilo', 'All').length >= 1, 'Search for "kilo" must match Kilo CLI free-tier commands');
-assert(app.api.getFilteredCommands('freerouter', 'All').length >= 5, 'Search for "freerouter" must match gc freerouter status/doctor/models/add-key/serve CLI cards');
+assert(app.api.getFilteredCommands('freerouter', 'All').length >= 6, 'Search for "freerouter" must match gc freerouter status/doctor/models/add-key/set-budget/serve CLI cards');
+assert(app.api.getFilteredCommands('govern', 'All').some(c => c.cmd.includes('gc tutor govern')), 'Search for "govern" must match gc tutor govern CLI card');
+assert(app.api.getFilteredCommands('onboard-rig', 'All').some(c => c.cmd.includes('gc tutor onboard-rig')), 'Search for "onboard-rig" must match gc tutor onboard-rig CLI card');
+assert(app.api.getFilteredCommands('auto-park', 'All').some(c => c.cmd.includes('gc tutor auto-park')), 'Search for "auto-park" must match gc tutor auto-park CLI card');
 assert(app.api.getFilteredCommands('order', 'All').length >= 1, 'Search for "order" must match automation orders');
 assert(app.api.getFilteredCommands('converge', 'All').length >= 1, 'Search for "converge" must match convergence loops');
 assert(app.api.getFilteredCommands('agy-gc', 'All').length >= 1, 'Search for "agy-gc" must match WSL2 setup commands');

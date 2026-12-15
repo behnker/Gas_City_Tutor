@@ -293,6 +293,32 @@
       dontText: 'Assume Workers Paid stops at 10,000 Neurons/day, stuff your Cloudflare Gateway token into `Authorization: Bearer` for non-Cloudflare upstreams, or leave paid micropayment routes like BlockRun `x402` enabled.',
       dontCode: '# WRONG: Workers Paid silently bills $0.011/1k Neurons past 10,000 without a 9,500 cap!\n# WRONG: Gateway token overwrites Groq key in Authorization -> HTTP 401!\ncurl https://gateway.ai.cloudflare.com/v1/$ACCT/gas-city-gw/groq/chat/completions \\\n  -H "Authorization: Bearer $CF_API_TOKEN"',
       tags: ['cloudflare', 'neurons', '9500', 'watermark', 'gas-city-gw', 'cf-aig-authorization', 'ai-gateway', 'freerouter', 'x402']
+    },
+    {
+      id: 'multi-repo-mayor-prefix-and-2-plus-1-terminals',
+      title: 'Multi-Repo Mayor Prefix Decomposition & 2+1 Terminals',
+      category: 'Dispatch & Pools',
+      severity: 'Critical',
+      summary: 'Coordinate 5–15 repositories from ONE Mayor terminal using `[prefix]` prompt tags and the 2+1 Terminal Pattern, splitting multi-repo goals into isolated rig-scoped Polecat beads.',
+      why: 'Opening 10 Mayor terminals fragments city coordination, while making one interactive chat directly read and edit 5 codebases inline blows out the context window and causes cross-repo file mistakes.',
+      doText: 'Keep 1 Mayor terminal (`gastown.mayor`), 1 plain shell for hidden-input secrets/deploys, and at most 1 optional single-app deep-focus session; tag prompts with `[prefix]` (`[gct]`, `[gfr]`) and dispatch rig-scoped beads.',
+      doCode: '# Terminal 1 (gastown.mayor) — prefix multi-repo prompts cleanly:\n#   "[gct] Add Lesson 14 governance tab"\n#   "[gfr] Lock daily paid OpenRouter cap to $0.00"\n\nGCT_ID=$(gc bd create --rig Gas_City_Tutor -t task --title "Add Lesson 14 governance tab" --json | jq -r .id)\nGFR_ID=$(gc bd create --rig gc-free-router -t task --title "Lock paid cap to $0.00" --json | jq -r .id)\ngc rig resume Gas_City_Tutor && gc rig resume gc-free-router\ngc sling Gas_City_Tutor/gastown.polecat "$GCT_ID" --on mol-polecat-work\ngc sling gc-free-router/gastown.polecat "$GFR_ID" --on mol-polecat-work',
+      dontText: 'Open 10 separate Mayor terminals or force one long chat session to edit 5 repositories inline without rig-scoped beads.',
+      dontCode: '# WRONG: opening 10 Mayor sessions & grinding 5 repos inline in 1 context window!\n# (Context fills with 40,000 lines of mixed diffs; edits land in the wrong repo\n#  or app beads get filed in ~/gas-city HQ instead of --rig <repo>)',
+      tags: ['multi-repo', 'mayor', 'prefix', '2+1-terminals', 'routes.jsonl', 'polecat', 'context']
+    },
+    {
+      id: 'zero-prompt-auto-governance-packv2',
+      title: 'Zero-Prompt Auto-Governance (gc tutor govern & gc tutor onboard-rig)',
+      category: 'Security & Ops',
+      severity: 'Critical',
+      summary: 'Encode `--start-suspended`, `.git/info/exclude`, `.git/hooks/pre-commit` secret/runtime guards, 1h wisp TTL, and `rig-governance` prompt fragments into PackV2 via `gc tutor govern --enable` and `gc tutor onboard-rig`.',
+      why: 'Relying on human memory across 10+ repositories guarantees someone eventually runs `git add -A` (committing `.beads/`, `.gc/`, or a `gsk_`/`sk-or-` key to GitHub) or leaves idle rigs burning 3,000+ patrol wisps/day.',
+      doText: 'Run `gc tutor govern --enable` once per city, onboard every repo with `gc tutor onboard-rig <repo> [--private|--public]`, and park finished rigs via `gc tutor auto-park --apply`.',
+      doCode: '# 1. One-time city auto-governance tune-up (4 controls + doctor check):\ngc import add https://github.com/behnker/Gas_City_Tutor --name tutor\ngc tutor govern --enable && gc reload --soft\n\n# 2. Governed rig onboarding + automatic idle suspension:\ngc tutor onboard-rig ~/projects/billing-api --private\ngc tutor auto-park --apply   # Suspends idle non-HQ rigs (0 patrol tokens)',
+      dontText: 'Rely on repeated manual prompt reminders, run bare `gc rig add` without `.git/info/exclude` / pre-commit guards, or paste raw API keys into chat.',
+      dontCode: '# WRONG: bare rig add wakes 30s patrols immediately + leaves .beads/ unprotected!\ngc rig add ~/projects/billing-api\ncd ~/projects/billing-api && git add -A && git commit -m "init"\n# ^ Leaks .beads/, .gc/, .agents/, or staged gsk_ / sk-or- keys to GitHub!',
+      tags: ['govern', 'onboard-rig', 'auto-park', 'rig-governance', 'pre-commit', 'exclude', 'packv2', 'secrets']
     }
   ];
 

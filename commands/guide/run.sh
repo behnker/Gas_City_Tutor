@@ -185,6 +185,9 @@ case "$TOPIC_LC" in
   wsl|wsl2|ext4|agy-gc|trust)
     PATTERN='wsl2|ext4|agy-gc|trustedworkspaces'
     ;;
+  govern|governance|multi-repo|onboard-rig|auto-park)
+    PATTERN='rig-governance|auto-governance|multi-repo|onboard-rig|auto-park|tutor govern'
+    ;;
   *)
     PATTERN="$(printf '%s' "$TOPIC_LC" | sed -e 's/[][(){}.+*?^$|\\]/\\&/g' -e 's/[-_ ]/[-_ ]*/g')"
     ;;

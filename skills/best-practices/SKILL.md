@@ -1,6 +1,6 @@
 ---
 name: best-practices
-description: High-authority Gas City (gc) & Antigravity (agy) operational best practices for Mayors, Polecats, Witnesses, Refineries, Deacons, and pool workers — covering Propulsion & Hook protocol, "X needs Y" DAG dependencies, pool dispatch without --assignee, the 7-formula selection matrix, convoys/converge/orders, nudge-vs-mail hygiene, rig git/lifecycle rules, prompt-stream security, Dolt :3307 hang diagnostics, WSL2 ext4 + agy-gc auto-trust, wisp compaction, and the gc-free-router 10-provider $0 token waterfall (9,500-Neuron cap + 2-header Cloudflare AI Gateway).
+description: High-authority Gas City (gc) & Antigravity (agy) operational best practices for Mayors, Polecats, Witnesses, Refineries, Deacons, and pool workers — covering Propulsion & Hook protocol, "X needs Y" DAG dependencies, pool dispatch without --assignee, the 7-formula selection matrix, convoys/converge/orders, nudge-vs-mail hygiene, rig git/lifecycle rules, prompt-stream security, Dolt :3307 hang diagnostics, WSL2 ext4 + agy-gc auto-trust, wisp compaction, the gc-free-router 11-provider $0/budgeted token waterfall, and Multi-Repo Auto-Governance (gc tutor govern, onboard-rig, auto-park).
 ---
 
 # Gas City (`gc`) + Antigravity (`agy`) Operational Best Practices
@@ -201,8 +201,21 @@ Use this skill whenever coordinating, dispatching, executing, reviewing, or trou
   - Install via `gc import add https://github.com/behnker/gc-free-router --name freerouter` and run `gc freerouter serve --daemon` (`http://127.0.0.1:4010/v1`) to unify **10 verified `$0` providers** behind three Smart Virtual Models:
     - `gc-free-coding` (Ring A: Polecats & Refinery code review — high-capability coding/reasoning free models)
     - `gc-free-patrol` (Ring B: Witness, Deacon, Dogs — ultra-fast, high-RPM / edge-cached models)
-    - `gc-free-private` (Filters strictly to the 4 `private-safe` zero-training endpoints: **Cloudflare Workers AI**, **Groq**, **NVIDIA NIM**, and keyless **OVHcloud AI Endpoints** EU sandbox; excludes the 6 `oss-only` tiers: Google AI Studio unpaid, Z.AI `concurrency=1`, Kilo `:free`, OpenCode, TokenRouter, BlockRun `x402=OFF`).
+    - `gc-free-private` (Filters strictly to the 4 `No (Private-Safe)` zero-training endpoints: **Cloudflare Workers AI**, **Groq**, **NVIDIA NIM**, and keyless **OVHcloud AI Endpoints** EU sandbox; excludes the 7 `oss-only` logging/training free tiers: Google AI Studio unpaid, Z.AI `concurrency=1`, Kilo `:free`, OpenRouter `:free`, OpenCode, TokenRouter, BlockRun `x402=OFF`).
+    - Paid OpenRouter models (`gc-paid-budget`) stay locked at `$0.00` (`403 PAID_MODEL_BLOCKED`) unless explicitly capped via `gc freerouter set-budget <usd_per_day>`.
   - **Cloudflare 1-Token / 2-Header AI Gateway (`gas-city-gw`) & 9,500-Neuron Guardrail:**
     - Run `save-cloudflare-key` with 1 Custom API Token (`Workers Scripts: Edit`, `Workers AI: Edit`, `AI Gateway: Edit + Run`) to provision `gas-city-gw` (1h edge prompt cache = 0 tokens burned on repeated patrols) and save upstream keys via hidden-input `gc freerouter add-key <provider>` into `0600 ~/.config/kilo/.env`.
     - Strictly separate headers: `cf-aig-authorization: Bearer <CF_TOKEN>` authenticates to AI Gateway; `Authorization: Bearer <PROVIDER_KEY>` authenticates to the upstream LLM.
     - Workers Free hard-stops at 10,000 Neurons/day, whereas Workers Paid ($5/mo) silently bills `$0.011/1k Neurons` past 10k — always enforce the **9,500-Neuron/day (95% watermark)** local pre-flight cutoff and verify via `gc freerouter status` and `gc freerouter doctor --probe`.
+
+---
+
+## 10. Multi-Repo Mayor & Zero-Prompt Auto-Governance (`gc tutor govern`)
+
+- **2+1 Terminal Architecture & `[prefix]` Decomposition:**
+  - Run **1 Mayor terminal** (`gc session attach gastown.mayor`), **1 plain shell** for hidden-input secret entry (`gc freerouter add-key`, `wrangler`, `git push`), and at most **1 optional per-repo deep-focus session** — never open 10 Mayor terminals or edit 5 apps inline in one chat.
+  - Prefix multi-repo prompts (`[gct] ...`, `[gfr] ...`) so Mayor maps prefixes via `gc rig list` / `.beads/routes.jsonl` into separate rig-scoped beads (`gc bd create --rig <rig>`), asking a 1-line check if ambiguous.
+- **PackV2 Auto-Governance Primitives (`tutor` v2.4.0):**
+  - `gc tutor govern --enable` installs `template-fragments/rig-governance.template.md` (`"rig-governance"` in `[agent_defaults] append_fragments`), enforces `[beads.policies.order_tracking] delete_after_close = "1h"` + `[maintenance.dolt] enabled = true`, and backfills `.git/info/exclude` + pre-commit runtime/secret protection across every registered rig.
+  - `gc tutor onboard-rig <path-or-git-url> [--private|--public]` registers repos `--include gastown --start-suspended` with unique `--prefix`, `.git/info/exclude` (`.beads/`, `.gc/`, `.agents/`, `.claude/`, `.gitignore`), `.git/hooks/pre-commit` (`gsk_`, `cfut_`, `sk-or-`, `nvapi-`, `AIzaSy`), and privacy-matched `freerouter-private` vs `freerouter-coding` bindings.
+  - `gc tutor auto-park [--apply | --dry-run]` inspects active non-HQ rigs and suspends idle rigs (`0` `in_progress` & `0` `ready` beads) so dormant projects burn **0 patrol tokens** (see companion skill `tutor.rig-governance`).

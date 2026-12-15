@@ -12,7 +12,9 @@
 .git/
 .github/
 commands/
+doctor/
 skills/
+template-fragments/
 pack.toml
 wrangler.toml
 smoke-test.sh

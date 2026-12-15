@@ -4,7 +4,7 @@
   window.GCT = window.GCT || {};
 
   /* =========================================================================
-   * 1. VERIFIED gc CLI REFERENCE (81 commands across 12 categories)
+   * 1. VERIFIED gc CLI REFERENCE (86 commands across 13 categories)
    * ========================================================================= */
   const CLI_COMMANDS = [
     // --- Getting Started (6) ---
@@ -660,7 +660,15 @@
       title: 'Save Provider API Key & Provision gas-city-gw (Hidden Input)',
       cmd: 'save-cloudflare-key && gc freerouter add-key groq',
       desc: '`save-cloudflare-key` (1 token / 3 perms) auto-provisions Authenticated AI Gateway `gas-city-gw` (1h edge cache); `gc freerouter add-key <provider>` saves free vendor keys via hidden terminal input into `0600 ~/.config/kilo/.env`.',
-      tags: ['freerouter', 'add-key', 'save-cloudflare-key', 'gas-city-gw', 'groq', 'gemini', 'nvidia', 'env']
+      tags: ['freerouter', 'add-key', 'save-cloudflare-key', 'gas-city-gw', 'groq', 'gemini', 'nvidia', 'openrouter', 'env']
+    },
+    {
+      id: 'freerouter-set-budget',
+      cat: 'Free Tiers / FreeRouter & CF',
+      title: 'Lock $0.00 Mode or Set Daily OpenRouter Paid Cap',
+      cmd: 'gc freerouter set-budget 0',
+      desc: 'Sets the maximum daily USD spend cap for opt-in paid OpenRouter calls (`gc-paid-budget`). Defaults to `0` (`$0.00` strict mode, returning `403 PAID_MODEL_BLOCKED` on any paid model); pass e.g. `2.00` to cap paid OpenRouter spillover at `$2.00/day`.',
+      tags: ['freerouter', 'set-budget', 'openrouter', 'budget', 'gc-paid-budget', 'cap', 'zero-dollar', 'tokens']
     },
     {
       id: 'kilo-models-free',
@@ -677,6 +685,40 @@
       cmd: 'kilo run --auto -m freerouter/gc-free-coding "Audit tests and report summary"',
       desc: 'Execute an autonomous headless Kilo CLI run backed by local `gc-free-router` (`freerouter/gc-free-coding` or `kilo/kilo-auto/free`), ideal for zero-cost background probes, Dogs, and OSS rigs.',
       tags: ['kilo', 'run', 'auto', 'headless', 'free', 'freerouter', 'kilo-auto', 'cli', 'tokens']
+    },
+
+    // --- Auto-Governance (gc tutor) (4) ---
+    {
+      id: 'tutor-govern',
+      cat: 'Auto-Governance (gc tutor)',
+      title: 'Enable 4-Point City Auto-Governance Tune-Up',
+      cmd: 'gc tutor govern --enable && gc reload --soft',
+      desc: 'Installs `template-fragments/rig-governance.template.md` (`append_fragments`), enforces `[beads.policies.order_tracking] delete_after_close = "1h"`, `[maintenance.dolt] enabled = true`, and per-rig `.git/info/exclude` + pre-commit secret guards. Pass `--status` or `--dry-run` to preview.',
+      tags: ['tutor', 'govern', 'rig-governance', 'auto-governance', 'exclude', 'pre-commit', 'wisp', 'city.toml']
+    },
+    {
+      id: 'tutor-onboard-rig',
+      cat: 'Auto-Governance (gc tutor)',
+      title: 'Onboard Local or GitHub Repo with Dormant & Secret Guards',
+      cmd: 'gc tutor onboard-rig ~/projects/billing-api --private',
+      desc: 'Clones/inits `<path-or-git-url>` under `~/projects/`, derives a collision-free `--prefix`, runs `gc rig add --include gastown --start-suspended`, writes `.git/info/exclude` + executable `pre-commit` API-key blocker, and prints `freerouter-private` vs `freerouter-coding` bindings (`--dry-run` safe preview).',
+      tags: ['tutor', 'onboard-rig', 'rig', 'add', 'start-suspended', 'private', 'public', 'pre-commit', 'exclude']
+    },
+    {
+      id: 'tutor-auto-park',
+      cat: 'Auto-Governance (gc tutor)',
+      title: 'Audit & Auto-Suspend Idle Non-HQ Rigs (0 Patrol Burn)',
+      cmd: 'gc tutor auto-park --apply',
+      desc: 'Inspects non-HQ rigs via `gc rig list` and checks `in_progress` + `ready` beads. Defaults to `--dry-run`; with `--apply`, runs `gc rig suspend <rig>` on every idle rig (`--keep <rig>` to exclude, `--json` for structured output).',
+      tags: ['tutor', 'auto-park', 'rig', 'suspend', 'idle', 'tokens', 'wisp', 'multi-repo']
+    },
+    {
+      id: 'tutor-serve-guide',
+      cat: 'Auto-Governance (gc tutor)',
+      title: 'Serve Offline Web Tutor & Query Terminal Field Guide',
+      cmd: 'gc tutor serve --hash "#lesson=multi-repo-governance" --open && gc tutor guide --list',
+      desc: 'Launches the zero-dependency interactive `Gas_City_Tutor` v2.4 web workbench locally over HTTP (`--print-url` for headless preview) or queries `/llms.txt` topics straight from the terminal.',
+      tags: ['tutor', 'serve', 'guide', 'llms.txt', 'pack', 'offline', 'multi-repo']
     }
   ];
 
@@ -693,7 +735,8 @@
     { id: 'worker-lifecycle', label: '7. Pool Worker Lifecycle (Hook -> ADR-0009 -> Drain)' },
     { id: 'mail-vs-nudge', label: '8. Nudge vs. Durable Mail + Inbox Zero Protocol' },
     { id: 'agy-toml', label: '9. WSL2 city.toml (Carbon / Neon / Hydrogen + agy-gc)' },
-    { id: 'kilo-cf-free-toml', label: '10. 10-Vendor Free-Token Waterfall: gc-free-router + gas-city-gw (city.toml)' }
+    { id: 'kilo-cf-free-toml', label: '10. 11-Vendor Free-Token Waterfall: gc-free-router + gas-city-gw (city.toml)' },
+    { id: 'multi-repo-governance', label: '11. Multi-Repo Auto-Governance: gc tutor govern + onboard-rig + auto-park' }
   ];
 
   function escapeShellDoubleQuotes(str) {
@@ -1027,6 +1070,31 @@
           'gc freerouter status',
           'gc freerouter models --ring coding',
           'gc costs'
+        ].join('\n');
+
+      case 'multi-repo-governance':
+        return [
+          '# =========================================================================',
+          '# Multi-Repo Mayor & Zero-Prompt Auto-Governance (Gas_City_Tutor v2.4 PackV2)',
+          '# Target Rig: ' + rig + ' | Goal: ' + safeTask,
+          '# =========================================================================',
+          '',
+          '# 1) Import tutor PackV2 & enable 4-Point City Auto-Governance Tune-Up',
+          'gc import add https://github.com/behnker/Gas_City_Tutor --name tutor',
+          'gc tutor govern --dry-run',
+          'gc tutor govern --enable && gc reload --soft',
+          '',
+          '# 2) Onboard repository (--start-suspended + unique --prefix + .git/info/exclude + pre-commit guard)',
+          'gc tutor onboard-rig ~/projects/' + rig + ' --name ' + rig + ' --private',
+          '',
+          '# 3) Wake -> Dispatch rig-scoped bead -> Auto-Park idle non-HQ rigs',
+          'gc rig resume ' + rig,
+          'BEAD_ID=$(gc bd create --rig ' + rig + ' --type task --priority 1 --title "' + safeTask + '" --json | jq -r .id)',
+          'gc sling ' + target + ' "$BEAD_ID" --on ' + formula,
+          '',
+          '# 4) Once convoys finish, suspend idle rigs automatically (0 patrol token burn)',
+          'gc tutor auto-park --dry-run',
+          'gc tutor auto-park --apply'
         ].join('\n');
 
       case 'sling-formula':

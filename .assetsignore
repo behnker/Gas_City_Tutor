@@ -18,8 +18,12 @@
 .github/**
 commands
 commands/**
+doctor
+doctor/**
 skills
 skills/**
+template-fragments
+template-fragments/**
 pack.toml
 wrangler.toml
 .cfignore

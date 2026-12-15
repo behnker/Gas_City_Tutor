@@ -78,7 +78,7 @@
       fullTitle: 'Track 4 — Production Ops, Security & Hygiene (Operator)',
       badge: 'Operator',
       level: 'Operator',
-      desc: 'Enforce nudge-first Inbox Zero, defend prompt streams, compact Dolt wisps, and run a 10-vendor $0 waterfall with gc-free-router.'
+      desc: 'Enforce nudge-first Inbox Zero, defend prompt streams, compact Dolt wisps, run an 11-vendor $0 waterfall with gc-free-router, and scale multi-repo Mayor auto-governance.'
     }
   ];
 
@@ -637,10 +637,10 @@
       id: 'free-token-economics',
       trackId: 'operations',
       num: '13',
-      title: '10-Provider Free-Token Waterfall (gc-free-router + Cloudflare AI Gateway)',
-      subtitle: 'Standalone PackV2 (:4010/v1), 10 $0 vendors, 9,500-Neuron cap & 2-header gas-city-gw',
+      title: '11-Provider Free-Token Waterfall (gc-free-router + Cloudflare AI Gateway)',
+      subtitle: 'Standalone PackV2 (:4010/v1), 11 $0/budgeted vendors, "Trains on Data?" badges, 9,500-Neuron cap & gas-city-gw',
       estMinutes: 13,
-      tags: ['gc-free-router PackV2', '10 Free Providers', '9,500-Neuron Watermark', 'cf-aig-authorization', 'Capability Rings'],
+      tags: ['gc-free-router v1.2', '11 Providers', 'Trains on Data? Guard', '9,500-Neuron Watermark', 'cf-aig-authorization'],
       whyItMatters:
         'An always-on Gas City running 30-second patrols, Dogs, research probes, and OSS Polecats will drain paid frontier quota or hit single-vendor 429 walls — and upgrading Cloudflare to Workers Paid ($5/mo) silently bills $0.011/1k Neurons past 10k unless a local pre-flight breaker cuts off at 9,500 Neurons.',
       summary:
@@ -665,7 +665,41 @@
       callout: {
         type: 'warn',
         title: 'Two Traps Defeated: Workers Paid 10k-Neuron Overage & Gateway Header Collision',
-        text: 'Never assume Workers Paid stops at 10,000 Neurons/day (`$0.011/1k` silent billing kicks in at 10,001 — enforce the 9,500-Neuron local watermark!), never put your Cloudflare Gateway token in `Authorization` (use `cf-aig-authorization` so upstream Groq/NVIDIA/Gemini keys stay intact), and always use `gc-free-private` on proprietary repositories so the 6 `oss-only` training/logging tiers are excluded.'
+        text: 'Never assume Workers Paid stops at 10,000 Neurons/day (`$0.011/1k` silent billing kicks in at 10,001 — enforce the 9,500-Neuron local watermark!), never put your Cloudflare Gateway token in `Authorization` (use `cf-aig-authorization` so upstream Groq/NVIDIA/Gemini keys stay intact), and always use `gc-free-private` on proprietary repositories so `oss-only` training/logging tiers (including OpenRouter `:free`) are excluded.'
+      }
+    },
+    {
+      id: 'multi-repo-governance',
+      trackId: 'operations',
+      num: '14',
+      title: 'Multi-Repo Mayor & Automated Rig Governance',
+      subtitle: '2+1 Terminal Pattern, [prefix] prompt decomposition, gc tutor onboard-rig, auto-park & govern',
+      estMinutes: 11,
+      tags: ['Multi-Repo Mayor', '2+1 Terminals', 'gc tutor govern', 'gc tutor onboard-rig', 'gc tutor auto-park', 'Zero-Prompt Hygiene'],
+      whyItMatters:
+        'Scaling from 1 repository to 5–15 repositories breaks ad-hoc habits: opening 10 Mayor terminals burns context and sanity, bare `gc rig add` forgets `.git/info/exclude` and leaks `.beads/` or API keys to GitHub, and leaving idle rigs unsuspended burns thousands of patrol wisps/day.',
+      summary:
+        'A single **Mayor** (`gastown.mayor` on Carbon) cleanly orchestrates an entire portfolio of repositories under `~/projects/<repo>` when paired with **PackV2 Auto-Governance** (`gc import add https://github.com/behnker/Gas_City_Tutor --name tutor`). Operators work from the **2+1 Terminal Architecture** (1 Mayor terminal for `[prefix]` multi-repo decomposition, 1 plain host shell for hidden-input secrets/deploys, and 1 optional deep-focus session for single-app pair design). Running **`gc tutor govern --enable`** installs the `{{ define "rig-governance" }}` prompt fragment into `[agent_defaults] append_fragments`, enforces `delete_after_close = "1h"` on `order:*` wisps + `[maintenance.dolt] enabled = true`, and protects every registered rig with `.git/info/exclude` + an executable `.git/hooks/pre-commit` runtime/secret guard — while **`gc tutor onboard-rig`** and **`gc tutor auto-park`** automate dormant registration, privacy-matched capability rings (`freerouter-private` vs `freerouter-coding`), and 0-idle-token sleep.',
+      keyTakeaways: [
+        '2+1 Terminal Pattern & `[prefix]` Decomposition: Keep 1 Mayor terminal (`gc session attach gastown.mayor`), 1 plain shell for secrets/ops (`gc freerouter add-key`, `wrangler`, `git push`), and at most 1 optional single-repo deep-focus session. Tag multi-repo requests by `[prefix]` (e.g. `[gct]` vs `[gfr]`) so Mayor files separate rig-scoped beads and asks a 1-line check if ambiguous.',
+        '5-Step Governed Rig Lifecycle (`gc tutor onboard-rig`): Clone/init under `~/projects/<repo>`, register `--include gastown --start-suspended` with an auto-unique `--prefix`, write `.beads/` + `.gc/` + `.agents/` + `.claude/` + `.gitignore` into `.git/info/exclude`, install `.git/hooks/pre-commit` blocking runtime paths & raw key prefixes (`gsk_`, `cfut_`, `sk-or-`, `nvapi-`, `AIzaSy`), and bind `freerouter-private` (private) vs `freerouter-coding` (public OSS).',
+        'Wake -> Dispatch -> Auto-Park (`gc tutor auto-park`): Resume target rigs on demand (`gc rig resume <rig>`), sling work to pools without `--assignee`, and run `gc tutor auto-park --apply` (default `--dry-run`) to suspend idle non-HQ rigs (`0` `in_progress` & `0` `ready` beads) for **0 idle patrol token burn**.',
+        'Zero-Prompt City Tune-Up (`gc tutor govern --enable`): Encodes all 4 governance controls into `city.toml`, `template-fragments/rig-governance.template.md`, and per-rig git hooks once — audited continuously via `gc doctor` (`doctor/rig-governance/run.sh`).'
+      ],
+      command:
+        '# 1. Import Gas_City_Tutor PackV2 & enable 4-point City Auto-Governance:\n' +
+        'gc import add https://github.com/behnker/Gas_City_Tutor --name tutor\n' +
+        'gc tutor govern --enable && gc reload --soft\n\n' +
+        '# 2. Onboard new private or OSS GitHub repos (--start-suspended + git guards):\n' +
+        'gc tutor onboard-rig ~/projects/billing-api --private\n' +
+        'gc tutor onboard-rig https://github.com/behnker/oss-cli.git --public\n\n' +
+        '# 3. Audit & auto-suspend idle non-HQ rigs after convoys land (0 idle token burn):\n' +
+        'gc tutor auto-park --dry-run\n' +
+        'gc tutor auto-park --apply',
+      callout: {
+        type: 'success',
+        title: 'Encode Rules in PackV2 Once, Never Repeat Prompts Again',
+        text: 'Never rely on human memory to remind agents not to commit `.beads/` or leak `gsk_` / `sk-or-` keys. `gc tutor govern --enable` injects `rig-governance` into `[agent_defaults] append_fragments` AND backs it with deterministic `.git/info/exclude` + `pre-commit` hooks across every rig.'
       }
     }
   ];
@@ -731,6 +765,17 @@
       privacyFilter: 'all',
       selectedProvider: 'cloudflare',
       configBlueprint: 'gc-import'
+    },
+    multiRepoGovernance: {
+      tab: 'terminals',
+      promptSample: 'dual-prefix',
+      lifecycleStep: 0,
+      tunings: {
+        fragment: true,
+        wispTtl: true,
+        doltGc: true,
+        gitGuards: true
+      }
     }
   };
 
@@ -2236,13 +2281,26 @@
         num: '10',
         name: 'OVHcloud AI Endpoints',
         privacy: 'private-safe',
-        badge: 'Keyless "" EU · private-safe',
+        badge: 'Keyless "" EU · No Training (Private-Safe)',
         tagCls: 'tag-neon',
         consoleUrl: 'https://endpoints.ai.cloud.ovh.net/',
         endpoint: 'https://oai.endpoints.kepler.ai.cloud.ovh.net/v1',
-        cost: '$0 anonymous keyless `""` EU sandbox (`Qwen2.5-Coder-32B-Instruct`, `Meta-Llama-3_3-70B-Instruct`)',
-        guardrail: 'Works out-of-the-box with ZERO keys configured! Includes a low-RPM circuit breaker and EU GDPR zero-training privacy.',
+        cost: '$0 anonymous keyless `""` EU sandbox (`DeepSeek-V4.1-Flash-1017`, `Mistral-Small-3.2-24B-Instruct-2506`, `Meta-Llama-3_3-70B-Instruct`)',
+        guardrail: 'Trains on Your Data? No (Private-Safe). Works out-of-the-box with ZERO keys configured + EU GDPR privacy.',
         cmd: '# Works immediately with 0 keys, or add optional free token for higher RPM:\ngc freerouter add-key ovhcloud'
+      },
+      {
+        id: 'openrouter',
+        num: '11',
+        name: 'OpenRouter (:free + Budgeted Cap)',
+        privacy: 'oss-only',
+        badge: ':free + Daily USD Cap · Logs/Trains (OSS Only)',
+        tagCls: 'tag-amber',
+        consoleUrl: 'https://openrouter.ai/settings/keys',
+        endpoint: 'https://openrouter.ai/api/v1',
+        cost: '$0 `:free` models (`qwen/qwen3-coder:free`, `deepseek/deepseek-chat-v3-0324:free`) + opt-in daily USD cap (`gc freerouter set-budget <usd>`, default `$0.00` locked)',
+        guardrail: 'Trains on Your Data? Yes — Free Tier Logs/Trains (OSS Only). Paid models stay 403-locked unless unlocked via `gc freerouter set-budget`.',
+        cmd: 'gc freerouter add-key openrouter\ngc freerouter set-budget 0   # Lock strict $0.00-only mode (or e.g. 2.00 for $2/day cap)'
       }
     ];
 
@@ -2440,6 +2498,283 @@
     });
   }
 
+  /* ---- Lesson 14 Widget: Multi-Repo Mayor & Automated Rig Governance ---- */
+  function renderMultiRepoGovernanceWidget(containerEl) {
+    const st = widgetState.multiRepoGovernance;
+
+    const promptCases = {
+      'dual-prefix': {
+        label: '1. Multi-Repo Prefixed Prompt ([gct] + [gfr])',
+        userMsg: '[gct] Add Lesson 14 governance configurator widget\n[gfr] Lock daily OpenRouter paid cap to $0.00 and run doctor probe',
+        verdictTag: 'CLEAN 2-RIG SPLIT · 0 CONTEXT BLOAT',
+        verdictCls: 'tag-hydrogen',
+        explanation: 'Mayor matches `[gct]` → `Gas_City_Tutor` and `[gfr]` → `gc-free-router` via `.beads/routes.jsonl`, files separate rig-scoped beads, wakes only those two rigs, and dispatches Polecats without reading thousands of lines inline.',
+        commands:
+          '# Mayor resolves prefixes from gc rig list / .beads/routes.jsonl:\n' +
+          'GCT_ID=$(gc bd create --rig Gas_City_Tutor -t feature -p 1 --title "Add Lesson 14 governance configurator widget" --json | jq -r .id)\n' +
+          'GFR_ID=$(gc bd create --rig gc-free-router -t task -p 1 --title "Lock daily OpenRouter paid cap to $0.00 and run doctor probe" --json | jq -r .id)\n' +
+          'gc convoy create "Cross-Repo Governance Sync" "$GCT_ID" "$GFR_ID"\n' +
+          'gc rig resume Gas_City_Tutor && gc rig resume gc-free-router\n' +
+          'gc sling Gas_City_Tutor/gastown.polecat "$GCT_ID" --on mol-polecat-work\n' +
+          'gc sling gc-free-router/gastown.polecat "$GFR_ID" --on mol-polecat-work'
+      },
+      'mixed-privacy': {
+        label: '2. Mixed OSS + Private Repo Dispatch ([gct] + [pay])',
+        userMsg: '[gct] Document pre-commit secret guard in Field Guide\n[pay] Add Stripe webhook signature verification & unit tests',
+        verdictTag: 'PRIVACY-RING ISOLATED (OSS vs PRIVATE-SAFE)',
+        verdictCls: 'tag-neon',
+        explanation: 'Public `Gas_City_Tutor` (`[gct]`) routes to the 11-vendor `freerouter-coding` waterfall, whereas private `payments-api` (`[pay]`) stays strictly locked to `freerouter-private` (zero-training `private-safe` endpoints only!).',
+        commands:
+          '# Separate rig stores + separate privacy capability rings:\n' +
+          'gc rig resume Gas_City_Tutor && gc rig resume payments-api\n' +
+          'gc sling Gas_City_Tutor/freerouter-coding "Document pre-commit secret guard in Field Guide" --on mol-do-work\n' +
+          'gc sling payments-api/freerouter-private "Add Stripe webhook signature verification & unit tests" --on mol-polecat-work\n' +
+          '# Once convoys close, park idle rigs automatically:\n' +
+          'gc tutor auto-park --apply'
+      },
+      'ambiguous': {
+        label: '3. Ambiguous Unprefixed Prompt (1-Line Check)',
+        userMsg: 'Tighten the rate-limit retry timeout and add a smoke assertion',
+        verdictTag: 'AMBIGUOUS TARGET · ASK 1-LINE CHECK FIRST',
+        verdictCls: 'tag-amber',
+        explanation: 'Because multiple rigs (`gc-free-router` and `payments-api`) implement rate-limit retries and no `[prefix]` was given, `rig-governance` instructs Mayor to ask a crisp 1-line check instead of guessing or filing in City HQ!',
+        commands:
+          '# Mayor checks registered prefixes first:\n' +
+          'gc rig list\n' +
+          '# Mayor replies with a 1-line check before creating beads:\n' +
+          '# "Target [gfr] (gc-free-router) or [pay] (payments-api) for the rate-limit retry timeout?"'
+      }
+    };
+
+    const lifecycleSteps = [
+      {
+        label: '1. ~/projects/<repo> (WSL2 ext4)',
+        badge: 'Native Linux I/O',
+        why: 'Keep every repository in `~/projects/<repo>` on native WSL2 `ext4` (never `/mnt/c/...` 9P). `gc tutor onboard-rig` clones Git URLs or initializes new local directories with `git init -b main`.',
+        cmd: 'gc tutor onboard-rig https://github.com/acme/billing-api.git --private --dry-run'
+      },
+      {
+        label: '2. --start-suspended + Unique --prefix',
+        badge: '0 Idle Registration Cost',
+        why: '`gc tutor onboard-rig` auto-derives a collision-free short `--prefix` against `city.toml` and `.beads/routes.jsonl`, and registers `--include gastown --start-suspended` so attaching 15 repos spawns **0 background patrols**.',
+        cmd: 'gc rig add ~/projects/billing-api --name billing-api --prefix ba --include gastown --start-suspended'
+      },
+      {
+        label: '3. .git/info/exclude + Pre-Commit Secret Guard',
+        badge: 'Zero GitHub Leaks',
+        why: 'Idempotently appends `.beads/`, `.gc/`, `.agents/`, `.claude/`, and `.gitignore` to `.git/info/exclude` (without dirtying tracked project `.gitignore` files) and installs an executable `.git/hooks/pre-commit` guard blocking runtime folders and raw API keys (`gsk_`, `cfut_`, `sk-or-`, `nvapi-`, `AIzaSy`).',
+        cmd: 'cat ~/projects/billing-api/.git/info/exclude\ntest -x ~/projects/billing-api/.git/hooks/pre-commit && echo "Pre-commit guard active"'
+      },
+      {
+        label: '4. Wake -> Sling -> Auto-Park (0 Idle Burn)',
+        badge: '0 Patrol Tokens When Idle',
+        why: 'Wake a rig only when dispatching (`gc rig resume <rig>`), sling beads without `--assignee`, and run `gc tutor auto-park --apply` once convoys complete so idle rigs with `0` `in_progress` and `0` `ready` beads suspend automatically.',
+        cmd: 'gc rig resume billing-api\ngc sling billing-api/gastown.polecat "Add invoice PDF endpoint" --on mol-polecat-work\n# After Refinery merges & closes convoy:\ngc tutor auto-park --apply'
+      },
+      {
+        label: '5. Privacy-Matched Capability Rings',
+        badge: 'Private-Safe vs OSS',
+        why: '`gc tutor onboard-rig` detects GitHub repo visibility (`gh repo view --json isPrivate` or `--private`/`--public`) and binds private rigs strictly to `freerouter-private` (`No (Private-Safe)` zero-training vendors) while public OSS rigs use `freerouter-coding` / `freerouter-patrol`.',
+        cmd: '[[patches.agent]]\ndir = "billing-api"\nname = "gastown.polecat"\nprovider = "freerouter-private"   # Private repo -> 4 zero-training endpoints only!'
+      }
+    ];
+
+    const tuningsMeta = [
+      {
+        key: 'fragment',
+        title: '1. Install `rig-governance` Prompt Fragment',
+        sub: 'Copies `template-fragments/rig-governance.template.md` (`{{ define "rig-governance" }}`) & appends `"rig-governance"` to `[agent_defaults] append_fragments`.'
+      },
+      {
+        key: 'wispTtl',
+        title: '2. Cap `order:*` Wisp Retention to 1 Hour',
+        sub: 'Sets `[beads.policies.order_tracking] delete_after_close = "1h"` in `city.toml` (prevents 10,000+ closed wisp hydration stalls).'
+      },
+      {
+        key: 'doltGc',
+        title: '3. Enable Automated Dolt Store Compaction',
+        sub: 'Sets `[maintenance.dolt] enabled = true` in `city.toml` so `dolt-gc` reclaims unreferenced storage chunks.'
+      },
+      {
+        key: 'gitGuards',
+        title: '4. Enforce `.git/info/exclude` & Pre-Commit Secret Guards on All Rigs',
+        sub: 'Backfills `.beads/`, `.gc/`, `.agents/`, `.claude/` exclusions + `gsk_`/`cfut_`/`sk-or-`/`nvapi-`/`AIzaSy` pre-commit blocker across every registered rig.'
+      }
+    ];
+
+    const enabledCount = tuningsMeta.filter(function (t) { return Boolean(st.tunings[t.key]); }).length;
+
+    const bundleLines = [
+      '# 1. Import Gas_City_Tutor v2.4 PackV2 (bundles commands + skill + doctor + template-fragment)',
+      'gc import add https://github.com/behnker/Gas_City_Tutor --name tutor',
+      'gc tutor govern --dry-run   # Safe tomllib preview'
+    ];
+    if (enabledCount === 4) {
+      bundleLines.push('gc tutor govern --enable    # Applies all 4 auto-governance controls idempotently');
+    } else {
+      bundleLines.push('gc tutor govern --status    # (' + enabledCount + '/4 controls selected below; --enable applies all 4)');
+    }
+    bundleLines.push(
+      'gc reload --soft',
+      'gc doctor                   # Runs doctor/rig-governance/run.sh health check',
+      ''
+    );
+
+    if (st.tunings.gitGuards) {
+      bundleLines.push(
+        '# 2. Onboard additional GitHub or local repos with automatic git/secret guards',
+        'gc tutor onboard-rig ~/projects/my-private-api --private',
+        'gc tutor auto-park --apply  # Suspend idle non-HQ rigs (0 patrol token burn)',
+        ''
+      );
+    }
+
+    bundleLines.push('# --- Resulting ~/gas-city/city.toml Auto-Governance Blocks ---');
+    if (st.tunings.fragment) {
+      bundleLines.push(
+        '[agent_defaults]',
+        'append_fragments = ["command-glossary", "operational-awareness", "resources", "rig-governance"]',
+        ''
+      );
+    }
+    if (st.tunings.wispTtl) {
+      bundleLines.push(
+        '[beads.policies.order_tracking]',
+        'delete_after_close = "1h"',
+        ''
+      );
+    }
+    if (st.tunings.doltGc) {
+      bundleLines.push(
+        '[maintenance.dolt]',
+        'enabled = true'
+      );
+    }
+
+    const generatedBundle = bundleLines.join('\n').trim();
+    const activeCase = promptCases[st.promptSample] || promptCases['dual-prefix'];
+    const activeStep = lifecycleSteps[st.lifecycleStep] || lifecycleSteps[0];
+
+    let bodyHtml = '';
+    if (st.tab === 'terminals') {
+      bodyHtml =
+        '<div class="grid-3" style="margin-bottom:12px;">' +
+          '<div class="mini-card" style="border-color:var(--carbon);">' +
+            '<h4><span>Terminal 1 · Mayor</span><span class="tag tag-carbon">Carbon (`agy`)</span></h4>' +
+            '<div style="font-family:var(--mono);font-size:0.75rem;color:var(--neon);margin-bottom:5px;">gc session attach gastown.mayor</div>' +
+            '<p style="font-size:0.8rem;">Single control tower for all 5–15 repos. Splits `[prefix]` prompts into rig-scoped beads, wires convoys, and reads summary reports — zero raw file-edit bloat.</p>' +
+          '</div>' +
+          '<div class="mini-card" style="border-color:var(--hydrogen);">' +
+            '<h4><span>Terminal 2 · Ops &amp; Secrets</span><span class="tag tag-hydrogen">Plain Shell</span></h4>' +
+            '<div style="font-family:var(--mono);font-size:0.75rem;color:var(--hydrogen);margin-bottom:5px;">gc freerouter add-key · wrangler</div>' +
+            '<p style="font-size:0.8rem;">Standard bash/zsh terminal for hidden-input secret entry (`0600 ~/.config/kilo/.env`), `gc tutor govern --enable`, `git push`, and `gc tutor auto-park`.</p>' +
+          '</div>' +
+          '<div class="mini-card" style="border-color:var(--amber);">' +
+            '<h4><span>Terminal +1 · Deep Focus</span><span class="tag tag-amber">Optional 1-App</span></h4>' +
+            '<div style="font-family:var(--mono);font-size:0.75rem;color:var(--amber);margin-bottom:5px;">cd ~/projects/&lt;one-app&gt; &amp;&amp; agy</div>' +
+            '<p style="font-size:0.8rem;">Open at most ONE direct repo session when pair-designing tricky UI/algorithms on a single app. Never open 10 Mayor terminals across 10 repos!</p>' +
+          '</div>' +
+        '</div>' +
+        '<div class="lesson-kicker" style="margin-bottom:6px;">Interactive Multi-Repo `[prefix]` Prompt Decomposer</div>' +
+        '<div class="pill-group">' +
+          Object.keys(promptCases).map(function (k) {
+            return '<button class="pill-btn ' + (st.promptSample === k ? 'active' : '') + '" data-w14-prompt="' + escapeHtml(k) + '" type="button">' + escapeHtml(promptCases[k].label) + '</button>';
+          }).join('') +
+        '</div>' +
+        '<div class="mini-card" style="background:var(--bg-1);">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">' +
+            '<strong>Operator Message to `gastown.mayor`</strong>' +
+            '<span class="tag ' + activeCase.verdictCls + '">' + escapeHtml(activeCase.verdictTag) + '</span>' +
+          '</div>' +
+          '<pre style="margin:0 0 8px;font-size:0.8rem;"><code>' + escapeHtml(activeCase.userMsg) + '</code></pre>' +
+          '<p style="margin:0 0 10px;color:var(--text-1);font-size:0.84rem;">' + formatInlineCode(activeCase.explanation) + '</p>' +
+          renderCopySnippet(activeCase.commands, 'Copy Dispatch') +
+        '</div>';
+    } else if (st.tab === 'lifecycle') {
+      bodyHtml =
+        '<div class="pill-group">' +
+          lifecycleSteps.map(function (s, idx) {
+            return '<button class="pill-btn ' + (idx === st.lifecycleStep ? 'active' : '') + '" data-w14-step="' + idx + '" type="button">' + escapeHtml(s.label) + '</button>';
+          }).join('') +
+        '</div>' +
+        '<div class="mini-card" style="background:var(--bg-1);">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">' +
+            '<strong>' + escapeHtml(activeStep.label) + '</strong>' +
+            '<span class="tag tag-neon">' + escapeHtml(activeStep.badge) + '</span>' +
+          '</div>' +
+          '<p style="margin:0 0 10px;color:var(--text-1);font-size:0.85rem;">' + formatInlineCode(activeStep.why) + '</p>' +
+          renderCopySnippet(activeStep.cmd, 'Copy') +
+        '</div>';
+    } else {
+      bodyHtml =
+        '<p style="margin:0 0 10px;font-size:0.84rem;color:var(--text-1);">Check or uncheck any of the <strong>4 City Auto-Governance Tunings</strong> below to preview and copy the exact `gc import add` + `gc tutor govern --enable` + `city.toml` bundle:</p>' +
+        '<div class="grid-2" style="margin-bottom:12px;">' +
+          tuningsMeta.map(function (t) {
+            const on = Boolean(st.tunings[t.key]);
+            return (
+              '<button class="mini-card clickable ' + (on ? 'selected' : '') + '" data-w14-tune="' + escapeHtml(t.key) + '" type="button" style="text-align:left;color:var(--text-0);border-color:' + (on ? 'var(--hydrogen)' : 'var(--border)') + ';">' +
+                '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:5px;">' +
+                  '<strong style="font-size:0.86rem;">' + formatInlineCode(t.title) + '</strong>' +
+                  '<span class="tag ' + (on ? 'tag-hydrogen' : 'tag-amber') + '">' + (on ? '✓ ENABLED' : 'OFF') + '</span>' +
+                '</div>' +
+                '<p style="margin:0;font-size:0.78rem;color:var(--text-2);">' + formatInlineCode(t.sub) + '</p>' +
+              '</button>'
+            );
+          }).join('') +
+        '</div>' +
+        '<div class="mini-card" style="background:var(--bg-1);">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">' +
+            '<strong>Generated Zero-Prompt Auto-Governance Bundle (' + enabledCount + '/4 Active)</strong>' +
+            '<span class="tag ' + (enabledCount === 4 ? 'tag-hydrogen' : 'tag-amber') + '">' + (enabledCount === 4 ? 'FULL 4-POINT GOVERNANCE' : 'CUSTOM SUBSET') + '</span>' +
+          '</div>' +
+          renderCopySnippet(generatedBundle, 'Copy Governance Bundle') +
+        '</div>';
+    }
+
+    containerEl.innerHTML =
+      '<div class="interactive-box">' +
+        '<div class="interactive-title">' +
+          '<span>Interactive Multi-Repo Mayor &amp; `gc tutor govern` Configurator</span>' +
+          '<span class="tag tag-hydrogen">' + enabledCount + '/4 Auto-Governance Controls</span>' +
+        '</div>' +
+        '<div class="pill-group" style="border-bottom:1px solid var(--border);padding-bottom:10px;">' +
+          '<button class="pill-btn ' + (st.tab === 'terminals' ? 'active' : '') + '" data-w14-tab="terminals" type="button">1. 2+1 Terminals &amp; `[prefix]` Decomposition</button>' +
+          '<button class="pill-btn ' + (st.tab === 'lifecycle' ? 'active' : '') + '" data-w14-tab="lifecycle" type="button">2. 5-Step Multi-Repo Rig Lifecycle</button>' +
+          '<button class="pill-btn ' + (st.tab === 'govern' ? 'active' : '') + '" data-w14-tab="govern" type="button">3. `gc tutor govern` Bundle Configurator</button>' +
+        '</div>' +
+        bodyHtml +
+      '</div>';
+
+    containerEl.querySelectorAll('[data-w14-tab]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        st.tab = btn.getAttribute('data-w14-tab');
+        renderMultiRepoGovernanceWidget(containerEl);
+      });
+    });
+
+    containerEl.querySelectorAll('[data-w14-prompt]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        st.promptSample = btn.getAttribute('data-w14-prompt');
+        renderMultiRepoGovernanceWidget(containerEl);
+      });
+    });
+
+    containerEl.querySelectorAll('[data-w14-step]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        st.lifecycleStep = Number(btn.getAttribute('data-w14-step'));
+        renderMultiRepoGovernanceWidget(containerEl);
+      });
+    });
+
+    containerEl.querySelectorAll('[data-w14-tune]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        const key = btn.getAttribute('data-w14-tune');
+        st.tunings[key] = !st.tunings[key];
+        renderMultiRepoGovernanceWidget(containerEl);
+      });
+    });
+  }
+
   /* ---- Master Widget Dispatcher ---- */
   function renderLessonWidget(containerEl, lesson, appApi) {
     if (!containerEl || !lesson) return;
@@ -2482,6 +2817,9 @@
         break;
       case 'free-token-economics':
         renderFreeTokenEconomicsWidget(containerEl, lesson, appApi);
+        break;
+      case 'multi-repo-governance':
+        renderMultiRepoGovernanceWidget(containerEl, lesson, appApi);
         break;
       default:
         containerEl.innerHTML = '';

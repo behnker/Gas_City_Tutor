@@ -157,6 +157,29 @@
         'Routing proprietary/private repositories onto `oss-only` free tiers (Google AI Studio unpaid, Z.AI, Kilo `:free`, OpenCode, TokenRouter, BlockRun) instead of `gc-free-private` (Cloudflare, Groq, NVIDIA, OVHcloud EU).',
         'Downgrading `gastown.mayor` or `gastown.refinery` to small patrol models — multi-rig planning and rebase conflict resolution belong on Carbon (`agy`).'
       ]
+    },
+    {
+      id: 'multi-repo-governance',
+      num: '06',
+      title: 'Scale to Multiple GitHub Repos with Zero-Prompt Auto-Governance',
+      shortTitle: 'Multi-Repo Governance',
+      tagline: 'gc import add tutor -> gc tutor govern --enable -> gc tutor onboard-rig -> [prefix] Mayor -> gc tutor auto-park --apply',
+      defaultGoal: 'Onboard multiple private & OSS GitHub repos under one Mayor with automatic git/secret guards and 0-idle-burn auto-parking',
+      tags: ['gc tutor govern', 'gc tutor onboard-rig', 'gc tutor auto-park', '2+1 Terminals', '[prefix] Routing'],
+      whyItWorks:
+        'Importing `Gas_City_Tutor` v2.4 (`gc import add https://github.com/behnker/Gas_City_Tutor --name tutor`) and running `gc tutor govern --enable` encodes multi-repo hygiene straight into `city.toml`, `template-fragments/rig-governance.template.md`, and per-rig Git hooks. A single Carbon Mayor decomposes `[prefix]` prompts into isolated rig-scoped beads without cross-repo context bloat, `gc tutor onboard-rig` attaches repos `--start-suspended` with `.git/info/exclude` + pre-commit API-key guards + privacy-matched capability rings, and `gc tutor auto-park --apply` suspends idle rigs so dormant projects burn zero tokens.',
+      bestPractices: [
+        'Run `gc tutor govern --enable && gc reload --soft` once per city to install `rig-governance` in `[agent_defaults] append_fragments`, cap `order:*` wisp TTL at `1h`, enable `[maintenance.dolt]`, and backfill git/secret guards across all existing rigs.',
+        'Operate from the 2+1 Terminal Pattern: 1 Mayor terminal (`gc session attach gastown.mayor`), 1 plain shell for hidden-input secret entry (`gc freerouter add-key`, `wrangler`, `git push`), and at most 1 optional single-repo deep-focus session.',
+        'Onboard every new repo via `gc tutor onboard-rig <path-or-git-url> [--private|--public]` so `--start-suspended`, unique `--prefix`, `.git/info/exclude`, `.git/hooks/pre-commit` (`gsk_`, `cfut_`, `sk-or-`, `nvapi-`, `AIzaSy`), and `freerouter-private` vs `freerouter-coding` bindings happen automatically.',
+        'Prefix multi-repo Mayor requests (`[gct] ...` / `[gfr] ...`) and run `gc tutor auto-park --apply` after convoys close so idle non-HQ rigs return to `SUSPENDED` at 0 patrol tokens.'
+      ],
+      pitfalls: [
+        'Opening 10 separate Mayor terminals across 10 repos or forcing one chat session to edit 5 codebases inline instead of dispatching rig-scoped Polecats.',
+        'Running bare `gc rig add` without `--start-suspended` or `.git/info/exclude`, unleashing immediate 30s patrol wisp churn and dirtying `git status` with `.beads/` and `.gc/`.',
+        'Pasting raw API keys into agent chats or staging secrets without `.git/hooks/pre-commit` secret scanning.',
+        'Leaving 10 inactive rigs unsuspended 24/7 instead of parking idle rigs with `gc tutor auto-park --apply`.'
+      ]
     }
   ];
 
@@ -868,6 +891,86 @@
         'gc bd sql "SELECT status, issue_type, count(*) FROM wisps GROUP BY status, issue_type"',
         'gc order sweep-tracking --confirm',
         'gc maintenance dolt-gc && gc maintenance status'
+      ];
+    } else if (mission.id === 'multi-repo-governance') {
+      recommendedFormula = 'gc tutor govern + onboard-rig + ' + execFormula + ' + auto-park';
+      const privacyFlag = modelStrategy === 'free-waterfall-cf-kilo' ? '--public' : '--private';
+      const ringChoice = privacyFlag === '--private' ? 'freerouter-private' : 'freerouter-coding';
+
+      steps = [
+        {
+          num: '01',
+          title: 'Import tutor PackV2 & Enable 4-Point Governance',
+          role: 'City Governance',
+          formula: 'gc tutor govern --enable',
+          tier: 'Zero-Prompt Policy',
+          tierTone: 'hydrogen',
+          desc: 'Installs `template-fragments/rig-governance.template.md` (`append_fragments`), `delete_after_close = "1h"`, `[maintenance.dolt]`, and backfills git/secret guards on all existing rigs.'
+        },
+        {
+          num: '02',
+          title: 'Governed Rig Onboarding (--start-suspended)',
+          role: 'Pack Command',
+          formula: 'gc tutor onboard-rig',
+          tier: privacyFlag === '--private' ? 'freerouter-private' : 'freerouter-coding',
+          tierTone: privacyFlag === '--private' ? 'amber' : 'neon',
+          desc: 'Clones/inits `~/projects/' + rigName + '`, derives a unique `--prefix`, writes `.git/info/exclude` + executable `pre-commit` API-key guard, and binds `' + ringChoice + '`.'
+        },
+        {
+          num: '03',
+          title: '2+1 Terminals & [prefix] Mayor Decomposition',
+          role: 'gastown.mayor (Carbon)',
+          formula: '[prefix] -> gc bd create --rig',
+          tier: tiers.plannerLabel,
+          tierTone: tiers.plannerTone,
+          desc: 'Send multi-repo goals from 1 Mayor terminal using `[prefix]` tags; Mayor splits requests into isolated rig-scoped beads and asks a 1-line check if ambiguous.'
+        },
+        {
+          num: '04',
+          title: 'Wake -> Parallel Convoy Dispatch -> Verify',
+          role: isLocalGit ? 'Provider Pool' : 'Polecat + Refinery',
+          formula: execFormula,
+          tier: tiers.workerLabel,
+          tierTone: tiers.workerTone,
+          desc: 'Wake `' + rigName + '` (`gc rig resume ' + rigName + '`), sling work to `' + execPool + '` without `--assignee`, and land verified commits.'
+        },
+        {
+          num: '05',
+          title: 'Zero-Idle-Burn Auto-Park & Doctor Audit',
+          role: 'Auto-Park & Doctor',
+          formula: 'gc tutor auto-park --apply',
+          tier: '0 Idle Tokens',
+          tierTone: 'hydrogen',
+          desc: 'Inspect with `gc tutor auto-park` and suspend every non-HQ rig with `0` `in_progress` and `0` `ready` beads via `gc tutor auto-park --apply` + `gc doctor`.'
+        }
+      ];
+
+      scriptLines = [
+        '# =====================================================================',
+        '# Mission 06: Scale to Multiple GitHub Repos with Zero-Prompt Auto-Governance',
+        '# Rig: ' + rigName + ' | Git: ' + gitSetup + ' | Mode: ' + scaleMode + ' | Models: ' + modelStrategy,
+        '# Goal: ' + goalSummary,
+        '# =====================================================================',
+        '',
+        '# 1. Import Gas_City_Tutor v2.4 PackV2 & apply the 4-Point City Auto-Governance Tune-Up',
+        'gc import add https://github.com/behnker/Gas_City_Tutor --name tutor',
+        'gc tutor govern --dry-run',
+        'gc tutor govern --enable && gc reload --soft',
+        '',
+        '# 2. Onboard target repo (--start-suspended + unique --prefix + .git/info/exclude + pre-commit guard)',
+        'gc tutor onboard-rig ~/projects/' + rigName + ' --name ' + rigName + ' ' + privacyFlag + ' --dry-run',
+        'gc tutor onboard-rig ~/projects/' + rigName + ' --name ' + rigName + ' ' + privacyFlag,
+        '',
+        '# 3. Wake target rig & dispatch rig-scoped bead (2+1 Terminal Pattern via Mayor or CLI)',
+        'gc rig resume ' + rigName,
+        'TASK_ID=$(gc bd create --rig ' + rigName + ' --type task --priority 1 --title "' + safeGoal + '" --json | jq -r .id)',
+        'gc sling ' + execPool + ' "$TASK_ID" --on ' + execFormula,
+        'gc rig status ' + rigName,
+        '',
+        '# 4. Once convoys/beads complete, auto-park all idle non-HQ rigs (0 patrol token burn!)',
+        'gc tutor auto-park --dry-run',
+        'gc tutor auto-park --apply',
+        'gc tutor govern --status && gc doctor'
       ];
     }
 

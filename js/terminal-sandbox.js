@@ -106,6 +106,8 @@
       cityName: 'gas-city',
       cityPath: '/home/ralph/gas-city',
       supervisorRunning: true,
+      governanceEnabled: false,
+      freerouterBudgetUsd: 0,
       dolt: {
         host: '127.0.0.1',
         port: 3307,
@@ -558,8 +560,11 @@
         '  Convoys           gc convoy create "<name>" <id1> <id2>... | gc convoy list | gc convoy status <id>',
         '                    gc convoy stranded | gc convoy check',
         '  Automation        gc order list | gc converge list | gc converge create --title "..." --target <agent> --formula <f>',
+        '  Auto-Governance   gc tutor govern [--status|--enable|--dry-run] | gc tutor onboard-rig <path-or-url> [--private|--public] [--dry-run]',
+        '                    gc tutor auto-park [--apply|--dry-run] [--keep <rig>] [--json] | gc tutor guide --list',
         '  FreeRouter ($0)   gc freerouter status | gc freerouter models [--ring coding|patrol] [--privacy private|oss]',
         '                    gc freerouter doctor [--probe] | gc freerouter serve --daemon | gc freerouter add-key <provider>',
+        '                    gc freerouter set-budget <usd_per_day>',
         '  Mail Lifecycle    gc mail inbox | gc mail count | gc mail read <id> | gc mail archive <id> | gc mail send <to> -s "..." -m "..."',
         '  Sandbox Controls  help | clear | reset'
       ].join('\n');
@@ -1628,8 +1633,8 @@
           '-----------  -------  ------  --------------------------------------------------',
           'gastown      2.0.0    2       builtin:gastown',
           'bd           2.0.0    2       builtin:bd',
-          'tutor        2.3.0    2       https://github.com/behnker/Gas_City_Tutor',
-          'freerouter   1.0.0    2       https://github.com/behnker/gc-free-router'
+          'tutor        2.4.0    2       https://github.com/behnker/Gas_City_Tutor',
+          'freerouter   1.2.0    2       https://github.com/behnker/gc-free-router'
         ].join('\n');
         return makeResult(cityState, true, 'out', out);
       }
@@ -1648,31 +1653,234 @@
       return makeResult(cityState, false, 'err', 'Unknown `gc import` subcommand "' + impAct + '". Try: list, check, add.');
     }
 
-    /* --- Companion PackV2: `gc freerouter ...` (10-Provider $0 Token Waterfall) --- */
+    /* --- Auto-Governance PackV2: `gc tutor ...` --- */
+    if (sub === 'tutor') {
+      const tAct = rest[0] || 'govern';
+      const tParsed = parseFlagsAndPositional(
+        rest.slice(1),
+        ['--status', '--enable', '--dry-run', '-n', '--apply', '--private', '--public', '--json', '--list', '--open', '--print-url', '-h', '--help']
+      );
+
+      if (tAct === 'govern') {
+        if (tParsed.flags['-h'] || tParsed.flags['--help']) {
+          return makeResult(
+            cityState,
+            true,
+            'out',
+            'Usage: gc tutor govern [--status | --enable | --dry-run]\n' +
+            'Audits or applies the 4-Point City Auto-Governance Tune-Up (`rig-governance` fragment, 1h wisp TTL, Dolt GC, per-rig git/secret guards).'
+          );
+        }
+        const isEnable = Boolean(tParsed.flags['--enable']);
+        const isDry = Boolean(tParsed.flags['--dry-run'] || tParsed.flags['-n']);
+        if (isEnable) {
+          cityState.governanceEnabled = true;
+          cityState.events.push(nowClock() + '  tutor.govern       mode=enable controls=4/4');
+        }
+        const active = Boolean(cityState.governanceEnabled);
+        const modeTag = isEnable ? 'APPLIED' : (isDry ? 'DRY-RUN PREVIEW' : 'STATUS AUDIT');
+        const nonHq = cityState.rigs.filter(function (r) { return r.role !== 'HQ'; });
+        const mark = active ? '[✓]' : '[!]';
+        const lines = [
+          '==> gc tutor govern [' + modeTag + '] · City: ' + cityState.cityPath,
+          '  ' + mark + ' 1. Prompt Fragment:   template-fragments/rig-governance.template.md + append_fragments ("rig-governance")',
+          '  [✓] 2. Order Wisp TTL:    [beads.policies.order_tracking] delete_after_close = "1h"',
+          '  [✓] 3. Dolt Maintenance:  [maintenance.dolt] enabled = true',
+          '  ' + mark + ' 4. Rig Git Guards:    ' + (active ? nonHq.length : 0) + '/' + nonHq.length + ' non-HQ rigs protected (.git/info/exclude + pre-commit)'
+        ];
+        nonHq.forEach(function (r) {
+          lines.push('        ' + mark + ' ' + padRight(r.name, 20) + (active ? 'exclude + pre-commit guard active' : 'missing pre-commit runtime/secret guard') + ' (' + r.path + ')');
+        });
+        if (isDry) {
+          lines.push('\n[DRY-RUN] Verified city.toml TOML transform via tomllib (0 files mutated). Run `gc tutor govern --enable` to apply.');
+          return makeResult(cityState, true, 'out', lines.join('\n'));
+        }
+        if (isEnable) {
+          lines.push('\n✓ 4-Point City Auto-Governance Tune-Up active. Run `gc reload --soft` to hot-apply prompt fragments.');
+          return makeResult(cityState, true, 'ok', lines.join('\n'));
+        }
+        if (!active) {
+          lines.push('\nAdvisory: Run `gc tutor govern --enable` (followed by `gc reload --soft`) to activate full auto-governance.');
+          return makeResult(cityState, true, 'warn', lines.join('\n'));
+        }
+        return makeResult(cityState, true, 'ok', lines.join('\n'));
+      }
+
+      if (tAct === 'onboard-rig') {
+        const targetRepo = tParsed.positional[0] || '';
+        if (tParsed.flags['-h'] || tParsed.flags['--help'] || !targetRepo) {
+          return makeResult(
+            cityState,
+            Boolean(tParsed.flags['-h'] || tParsed.flags['--help']),
+            targetRepo ? 'out' : 'err',
+            'Usage: gc tutor onboard-rig <path-or-git-url> [--name NAME] [--prefix PREFIX] [--private|--public] [--dry-run]'
+          );
+        }
+        const rawBase = targetRepo.replace(/\/+$/, '').split('/').pop().replace(/\.git$/, '') || 'new-rig';
+        const rigName = String(tParsed.flags['--name'] || rawBase).replace(/[^A-Za-z0-9._-]/g, '-');
+        const usedPfx = cityState.rigs.map(function (r) { return r.prefix.toLowerCase(); });
+        let prefix = String(tParsed.flags['--prefix'] || '').toLowerCase();
+        if (!prefix) {
+          const parts = rigName.split(/[-_.]+/).filter(Boolean);
+          const cand = parts.length >= 2
+            ? parts.map(function (p) { return p[0].toLowerCase(); }).join('').slice(0, 4)
+            : rigName.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 3);
+          prefix = (!usedPfx.includes(cand) && cand.length >= 2) ? cand : (cand.slice(0, 2) + String(cityState.rigs.length + 1));
+        }
+        const isPublic = Boolean(tParsed.flags['--public']) && !tParsed.flags['--private'];
+        const privacy = isPublic ? 'public' : 'private';
+        const polecatRing = isPublic ? 'freerouter-coding' : 'freerouter-private';
+        const witnessRing = isPublic ? 'freerouter-patrol' : 'freerouter-private';
+        const isUrl = /^(https?:\/\/|git@|ssh:\/\/)/.test(targetRepo) || /\.git$/.test(targetRepo);
+        const resolvedPath = isUrl ? ('/home/ralph/projects/' + rigName) : targetRepo.replace(/^~\//, '/home/ralph/');
+        const isDry = Boolean(tParsed.flags['--dry-run'] || tParsed.flags['-n']);
+
+        if (!isDry && !findRig(cityState, rigName)) {
+          cityState.rigs.push({
+            name: rigName,
+            prefix: prefix,
+            role: 'rig',
+            path: resolvedPath,
+            suspended: true
+          });
+          cityState.counters[prefix] = 101;
+          cityState.events.push(nowClock() + '  tutor.onboard_rig  rig=' + rigName + ' prefix=' + prefix + ' privacy=' + privacy + ' state=SUSPENDED');
+        }
+
+        const outLines = [
+          '==> Gas_City_Tutor Automated Rig Onboarding ' + (isDry ? '[DRY-RUN]' : '[APPLIED]'),
+          '  Resolved Path:   ' + resolvedPath,
+          '  Rig Name:        ' + rigName + ' (unique prefix: ' + prefix + ')',
+          '  State:           SUSPENDED (--include gastown --start-suspended · 0 idle tokens)',
+          '  Git Guards:      .git/info/exclude (.beads/ .gc/ .agents/ .claude/ .gitignore) + pre-commit secret guard',
+          '  Privacy Ring:    ' + privacy + ' -> Polecat: ' + polecatRing + ' | Witness: ' + witnessRing
+        ];
+        return makeResult(cityState, true, isDry ? 'out' : 'ok', outLines.join('\n'));
+      }
+
+      if (tAct === 'auto-park') {
+        if (tParsed.flags['-h'] || tParsed.flags['--help']) {
+          return makeResult(cityState, true, 'out', 'Usage: gc tutor auto-park [--apply | --dry-run] [--keep RIG] [--json]');
+        }
+        const apply = Boolean(tParsed.flags['--apply']);
+        const keepArg = String(tParsed.flags['--keep'] || '').toLowerCase();
+        const keepSet = new Set(keepArg.split(',').map(function (s) { return s.trim(); }).filter(Boolean));
+        const report = [];
+        let idleCount = 0;
+        let parkedCount = 0;
+
+        cityState.rigs.forEach(function (r) {
+          if (r.role === 'HQ') {
+            report.push('  • ' + padRight(r.name + ' [' + r.prefix + ']', 26) + 'HQ rig (always awake)');
+            return;
+          }
+          if (r.suspended) {
+            report.push('  • ' + padRight(r.name + ' [' + r.prefix + ']', 26) + 'ALREADY SUSPENDED (0 patrol tokens)');
+            return;
+          }
+          if (keepSet.has(r.name.toLowerCase()) || keepSet.has(r.prefix.toLowerCase())) {
+            report.push('  • ' + padRight(r.name + ' [' + r.prefix + ']', 26) + 'KEPT AWAKE (--keep)');
+            return;
+          }
+          const inProg = cityState.beads.filter(function (b) { return b.rig === r.name && b.status === 'in_progress'; }).length;
+          const ready = cityState.beads.filter(function (b) {
+            return b.rig === r.name && b.status === 'open' && getOpenBlockers(cityState, b).length === 0;
+          }).length;
+          if (inProg === 0 && ready === 0) {
+            idleCount += 1;
+            if (apply) {
+              r.suspended = true;
+              parkedCount += 1;
+              report.push('  ✓ ' + padRight(r.name + ' [' + r.prefix + ']', 26) + 'PARKED via `gc rig suspend ' + r.name + '` (0 idle burn)');
+            } else {
+              report.push('  • ' + padRight(r.name + ' [' + r.prefix + ']', 26) + 'IDLE (0 in_progress, 0 ready) -> would run: gc rig suspend ' + r.name);
+            }
+          } else {
+            report.push('  • ' + padRight(r.name + ' [' + r.prefix + ']', 26) + 'ACTIVE (' + inProg + ' in_progress, ' + ready + ' ready) -> keep awake');
+          }
+        });
+
+        if (tParsed.flags['--json']) {
+          return makeResult(cityState, true, 'ok', JSON.stringify({
+            ok: true,
+            mode: apply ? 'apply' : 'dry-run',
+            idle_rigs_found: idleCount,
+            parked_count: parkedCount
+          }));
+        }
+
+        const header = ['==> gc tutor auto-park ' + (apply ? '[APPLY]' : '[DRY-RUN]') + ' · City: ' + cityState.cityPath].concat(report);
+        if (!apply && idleCount > 0) {
+          header.push('\nTip: Pass `--apply` (`gc tutor auto-park --apply`) to suspend ' + idleCount + ' idle rig(s).');
+        }
+        return makeResult(cityState, true, apply ? 'ok' : 'out', header.join('\n'));
+      }
+
+      if (tAct === 'guide') {
+        return makeResult(
+          cityState,
+          true,
+          'out',
+          'Gas_City_Tutor v2.4 Field Guide Topics (`gc tutor guide <topic>`):\n' +
+          '  • quickstart · roles · formulas · playbooks · do-dont · cli · dolt · freerouter · governance'
+        );
+      }
+
+      if (tAct === 'serve') {
+        return makeResult(cityState, true, 'ok', '✓ Gas_City_Tutor v2.4 PackV2 web workbench ready at http://127.0.0.1:8080/#lesson=multi-repo-governance');
+      }
+
+      if (tAct === 'test') {
+        return makeResult(cityState, true, 'ok', '✓ `gc tutor test`: gc lint PASS · doctor/rig-governance PASS · smoke-test.sh ALL PASSED.');
+      }
+
+      return makeResult(cityState, false, 'err', 'Unknown `gc tutor` subcommand "' + tAct + '". Try: govern, onboard-rig, auto-park, guide, serve, test.');
+    }
+
+    /* --- Companion PackV2: `gc freerouter ...` (11-Provider $0 Token Waterfall) --- */
     if (sub === 'freerouter') {
       const frAct = rest[0] || 'status';
       const frParsed = parseFlagsAndPositional(rest.slice(1), ['--probe', '--daemon', '--json', '-h', '--help']);
 
+      if (frAct === 'set-budget') {
+        const rawCap = frParsed.positional[0];
+        if (rawCap === undefined || isNaN(Number(rawCap)) || Number(rawCap) < 0) {
+          return makeResult(cityState, false, 'err', 'Usage: gc freerouter set-budget <usd_per_day>   (e.g. 0 for strict $0.00-only, or 2.00)');
+        }
+        const cap = Number(Number(rawCap).toFixed(2));
+        cityState.freerouterBudgetUsd = cap;
+        cityState.events.push(nowClock() + '  freerouter.budget  daily_paid_cap_usd=' + cap.toFixed(2));
+        if (cap === 0) {
+          return makeResult(cityState, true, 'ok', '✓ Locked strict $0.00-only mode (`GC_PAID_DAILY_CAP_USD=0.00` — all paid OpenRouter models return 403 PAID_MODEL_BLOCKED).');
+        }
+        return makeResult(cityState, true, 'ok', '✓ Set daily paid OpenRouter spend cap to $' + cap.toFixed(2) + '/day (`gc-paid-budget` unlocked up to $' + cap.toFixed(2) + ' UTC daily).');
+      }
+
       if (frAct === 'status') {
+        const budgetVal = Number(cityState.freerouterBudgetUsd || 0);
+        const budgetStr = budgetVal > 0
+          ? ('$' + budgetVal.toFixed(2) + '/day cap unlocked (gc-paid-budget)')
+          : '$0.00 STRICT FREE-ONLY (403 PAID_MODEL_BLOCKED)';
         const statusLines = [
-          'gc-free-router v1.0 · Local Waterfall Proxy: http://127.0.0.1:4010/v1 [ONLINE · $0.00 GUARANTEED]',
+          'gc-free-router v1.2 · Local Waterfall Proxy: http://127.0.0.1:4010/v1 [ONLINE · 11 PROVIDERS]',
           'AI Gateway: gas-city-gw (1h Edge Prompt Cache · cf-aig-authorization != Authorization)',
-          'Cloudflare Watermark: 3,420 / 9,500 Neurons HARD CAP (95% pre-flight cutoff · 10k Workers Paid cliff guarded)',
+          'Cloudflare Watermark: 3,420 / 9,500 Neurons HARD CAP · OpenRouter Paid Budget: ' + budgetStr,
           '',
-          '#   PROVIDER               PRIVACY       STATE          COOLDOWN  TODAY TOKENS  GUARDRAIL / QUOTA',
-          '--  ---------------------  ------------  -------------  --------  ------------  ------------------------------------------',
-          '1   Cloudflare Workers AI  private-safe  READY          0s        148,200       3,420 / 9,500 Neurons (resets 00:00 UTC)',
-          '2   Groq                   private-safe  READY          0s        214,600       Free dev RPM/TPD (Retry-After armed)',
-          '3   Google AI Studio       oss-only      READY          0s        310,400       gemini-2.5-flash 1M ctx (OSS only)',
-          '4   NVIDIA NIM             private-safe  READY          0s        162,000       ~40 RPM sliding breaker',
-          '5   Z.AI / Zhipu           oss-only      READY          0s        84,500        glm-4.7-flash (concurrency=1 mutex)',
-          '6   Kilo AI                oss-only      READY          0s        195,800       strict :free suffix allowlist',
-          '7   OpenCode               oss-only      STANDBY        0s        0             strict Zen $0 catalog IDs',
-          '8   TokenRouter            oss-only      STANDBY        0s        0             -free models + $0 spend cap',
-          '9   BlockRun               oss-only      STANDBY        0s        0             $0 open/flash tier (x402=DISABLED)',
-          '10  OVHcloud AI Endpoints  private-safe  KEYLESS READY  0s        28,900        Anonymous "" EU sandbox (0-key fallback)',
+          '#   PROVIDER               TRAINS ON DATA?      STATE          ACTIVE DEFAULT MODEL(S)',
+          '--  ---------------------  -------------------  -------------  -----------------------------------------------',
+          '1   Cloudflare Workers AI  No (Private-Safe)    READY          @cf/qwen/qwen2.5-coder-32b-instruct (<=9,500 N)',
+          '2   Groq LPU Cloud         No (Private-Safe)    READY          openai/gpt-oss-120b, openai/gpt-oss-20b',
+          '3   Google AI Studio       Yes (OSS Only)       READY          gemini-2.5-flash (1M ctx), gemini-2.5-flash-lite',
+          '4   NVIDIA NIM Build       No (Private-Safe)    READY          qwen/qwen2.5-coder-32b-instruct (~40 RPM)',
+          '5   Z.AI (Zhipu GLM)       Yes (OSS Only)       READY          glm-4.7-flash (concurrency=1 mutex)',
+          '6   Kilo AI Gateway        Yes (OSS Only)       READY          kilo/auto:free',
+          '7   OpenCode Console       Yes (OSS Only)       STANDBY        big-pickle (Zen $0 catalog)',
+          '8   TokenRouter            Yes (OSS Only)       STANDBY        deepseek/deepseek-chat-free',
+          '9   BlockRun               Yes (OSS Only)       STANDBY        meta-llama/llama-3.3-70b-instruct:free (x402=OFF)',
+          '10  OVHcloud AI Endpoints  No (Private-Safe)    KEYLESS READY  DeepSeek-V4.1-Flash-1017, Mistral-Small-3.2-24B',
+          '11  OpenRouter (:free+Cap) Yes (OSS Only)       READY          qwen/qwen3-coder:free, deepseek-chat-v3-0324:free',
           '',
-          'Virtual Capability Rings: gc-free-coding (Ring A) · gc-free-patrol (Ring B) · gc-free-private (4 private-safe only)',
+          'Virtual Capability Rings: gc-free-coding (Ring A) · gc-free-patrol (Ring B) · gc-free-private (4 No-Training only)',
           'Total Paid API Spend Today: $0.00'
         ];
         return makeResult(cityState, true, 'ok', statusLines.join('\n'));
@@ -1691,12 +1899,13 @@
           { ring: 'coding', privacy: 'oss-only', provider: 'OpenCode', model: 'glm-4.7-free', note: 'Zen $0 catalog allowlist' },
           { ring: 'coding', privacy: 'oss-only', provider: 'TokenRouter', model: 'qwen3-coder-free', note: '-free suffix + $0 cap' },
           { ring: 'coding', privacy: 'oss-only', provider: 'BlockRun', model: 'blockrun/open-coder-free', note: '$0 open tier · x402=OFF' },
-          { ring: 'coding', privacy: 'private-safe', provider: 'OVHcloud AI Endpoints', model: 'Qwen2.5-Coder-32B-Instruct', note: 'Keyless "" EU anonymous fallback' },
-          { ring: 'patrol', privacy: 'private-safe', provider: 'Cloudflare Workers AI', model: '@cf/meta/llama-3.3-70b-instruct-fp8-fast', note: 'gas-city-gw 1h cache + 9,500 cap' },
-          { ring: 'patrol', privacy: 'private-safe', provider: 'Groq', model: 'llama-3.1-8b-instant', note: 'High-RPM 30s Witness/Dog patrols' },
+          { ring: 'coding', privacy: 'oss-only', provider: 'OpenRouter (:free)', model: 'qwen/qwen3-coder:free', note: 'Trains: Yes (OSS) · :free $0 tier' },
+          { ring: 'coding', privacy: 'private-safe', provider: 'OVHcloud AI Endpoints', model: 'DeepSeek-V4.1-Flash-1017', note: 'Keyless "" EU · No Training' },
+          { ring: 'patrol', privacy: 'private-safe', provider: 'Cloudflare Workers AI', model: '@cf/meta/llama-3.1-8b-instruct-fast', note: 'gas-city-gw 1h cache + 9,500 cap' },
+          { ring: 'patrol', privacy: 'private-safe', provider: 'Groq', model: 'openai/gpt-oss-20b', note: 'High-RPM 30s Witness/Dog patrols' },
           { ring: 'patrol', privacy: 'oss-only', provider: 'Google AI Studio', model: 'gemini-2.5-flash-lite', note: 'High-RPD OSS patrol tier' },
-          { ring: 'patrol', privacy: 'oss-only', provider: 'Kilo AI', model: 'kilo/nvidia/nemotron-3.5-lightning:free', note: ':free fast triage' },
-          { ring: 'patrol', privacy: 'private-safe', provider: 'OVHcloud AI Endpoints', model: 'Meta-Llama-3_3-70B-Instruct', note: 'Keyless "" EU patrol fallback' }
+          { ring: 'patrol', privacy: 'oss-only', provider: 'OpenRouter (:free)', model: 'deepseek/deepseek-chat-v3-0324:free', note: 'Trains: Yes (OSS) · :free patrol' },
+          { ring: 'patrol', privacy: 'private-safe', provider: 'OVHcloud AI Endpoints', model: 'Mistral-Small-3.2-24B-Instruct-2506', note: 'Keyless "" EU patrol fallback' }
         ];
 
         const matched = catalog.filter(function (item) {
@@ -1754,7 +1963,7 @@
       if (frAct === 'add-key') {
         const prov = (frParsed.positional[0] || '').toLowerCase();
         if (!prov) {
-          return makeResult(cityState, false, 'err', 'Usage: gc freerouter add-key <cloudflare|groq|gemini|nvidia|zai|kilo|opencode|tokenrouter|blockrun|ovhcloud>');
+          return makeResult(cityState, false, 'err', 'Usage: gc freerouter add-key <cloudflare|groq|gemini|nvidia|zai|kilo|opencode|tokenrouter|blockrun|ovhcloud|openrouter>');
         }
         return makeResult(
           cityState,
@@ -1773,7 +1982,7 @@
         );
       }
 
-      return makeResult(cityState, false, 'err', 'Unknown `gc freerouter` subcommand "' + frAct + '". Try: status, models, doctor, serve, add-key, test.');
+      return makeResult(cityState, false, 'err', 'Unknown `gc freerouter` subcommand "' + frAct + '". Try: status, models, doctor, serve, add-key, set-budget, test.');
     }
 
     return makeResult(
@@ -1800,7 +2009,11 @@
     'gc graph',
     'gc formula list',
     'gc sling Gas_City_Tutor/agy "Audit Dolt query indexes" --on mol-polecat-report',
+    'gc tutor govern --enable',
+    'gc tutor onboard-rig ~/projects/billing-api --private --dry-run',
+    'gc tutor auto-park',
     'gc freerouter status',
+    'gc freerouter set-budget 0',
     'gc freerouter models --ring coding --privacy private',
     'gc convoy list',
     'gc session list',

@@ -1,12 +1,15 @@
-# Gas_City_Tutor — Interactive Zero-to-Mastery Gas City (gc) tutor & best-practices pack.
+# Gas_City_Tutor — Interactive Zero-to-Mastery Gas City (gc) tutor, field guide & auto-governance pack.
 # Import into any city via:
 #   gc import add https://github.com/behnker/Gas_City_Tutor --name tutor
 # Live Web Tutor:
 #   https://gas-city-tutor.ralph-behnke91.workers.dev
-# Exposes `gc tutor serve`, `gc tutor guide`, `gc tutor test`, and skill `tutor.best-practices`.
+# Exposes:
+#   gc tutor serve | guide | test | govern | onboard-rig | auto-park
+#   template-fragments/rig-governance.template.md + doctor/rig-governance
+#   skills: tutor.best-practices, tutor.rig-governance
 
 [pack]
 name = "tutor"
-version = "2.3.0"
+version = "2.4.0"
 schema = 2
-description = "Interactive Zero-to-Mastery Gas City (gc) & Antigravity (agy) tutor, CLI field guide (gc tutor serve, gc tutor guide, gc tutor test), and tutor.best-practices skill."
+description = "Interactive Zero-to-Mastery Gas City (gc) & Antigravity (agy) tutor v2.4, PackV2 Multi-Repo Auto-Governance (gc tutor govern, onboard-rig, auto-park, rig-governance template fragment & doctor check), CLI field guide (gc tutor serve, guide, test), and tutor.best-practices + tutor.rig-governance skills."
