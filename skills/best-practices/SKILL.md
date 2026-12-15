@@ -189,3 +189,15 @@ Use this skill whenever coordinating, dispatching, executing, reviewing, or trou
 - **WSL2 Native `ext4` & `agy-gc` `flock` Auto-Trust:**
   - Keep cities (`$HOME/gas-city`) and rigs (`$HOME/projects/...`) on native Linux `ext4` — never `/mnt/c/...` (9P protocol latency stalls Dolt and git worktrees).
   - Launch headless Antigravity workers through an `agy-gc` wrapper that acquires `flock ~/.gemini/antigravity-cli/.trusted-workspaces.lock`, atomically appends `$(pwd -P)` to `.trustedWorkspaces` in `~/.gemini/antigravity-cli/settings.json` via `jq`, and `exec`s `agy "$@"`, preventing interactive workspace-trust hangs in newly spawned worktrees.
+
+---
+
+## 9. Post-Build Wisp Compaction & Free-Token Waterfall (Cloudflare + `app.kilo.ai`)
+
+- **Wisp Hygiene (`issues` vs. `wisps`):**
+  - `issues` hold durable Capability Ledger history; `wisps` hold ephemeral `order:*` runs (~3,000+/day from 30s health orders), molecule steps, and session heartbeats. Note that `gc bd list --all` only reads `issues` and omits `wisps`.
+  - Always set `[beads.policies.order_tracking] delete_after_close = "1h"` and `[maintenance.dolt] enabled = true` in `city.toml`, suspend idle rigs (`gc rig suspend <rig>`), audit `gc bd sql "SELECT status, count(*) FROM wisps GROUP BY status"`, batch-prune expired `>1h` closed `order:*` wisps via `gc bd delete --from-file`, and run `gc maintenance dolt-gc`.
+- **4-Tier Free-Token Waterfall (`Cloudflare` + `app.kilo.ai`):**
+  - Offload high-frequency Dogs/digests to **Cloudflare Workers AI** (`10,000 free Neurons/day`, resets `00:00 UTC`) fronted by **Cloudflare AI Gateway** (0-token prompt caching + failover).
+  - Offload open-source Polecats and `mol-polecat-report` spikes to **Kilo Code CLI (`@kilocode/cli`)** `$0/M` models (`kilo/kilo-auto/free`, `kilo/z-ai/glm-5.3:free`, `kilo/nvidia/nemotron-3-ultra-550b-a55b:free`), reserving frontier Carbon/Opus strictly for `Mayor`, `mol-idea-to-plan`, and `Refinery`.
+  - **Privacy Guardrail:** Never route confidential/proprietary code to `:free` trial endpoints that log prompts; keep private repos on non-logging Cloudflare Workers AI or paid/subscription providers.

@@ -294,7 +294,7 @@
     const csBadge = document.getElementById('badge-case-studies');
     if (csBadge) csBadge.textContent = (caseStudies.length || 6) + ' Builds';
     const simBadge = document.getElementById('badge-simulators');
-    if (simBadge) simBadge.textContent = '3 Sims';
+    if (simBadge) simBadge.textContent = '5 Sims';
     const termBadge = document.getElementById('badge-terminal');
     if (termBadge) termBadge.textContent = missionsDone + '/' + totalMissions;
     const fgBadge = document.getElementById('badge-field-guide');

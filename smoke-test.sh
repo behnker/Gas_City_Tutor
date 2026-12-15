@@ -376,11 +376,11 @@ const storage = createMockStorage();
 const app = bootApp(storage);
 assert(app.api, 'Test handle __GAS_CITY_TUTOR__ should be attached');
 
-// 4. Verify 4 Progressive Tracks & 12 Zero-to-Mastery Lessons
+// 4. Verify 4 Progressive Tracks & 13 Zero-to-Mastery Lessons
 assert.strictEqual(app.api.TRACKS.length, 4, `Expected 4 learning tracks, got ${app.api.TRACKS.length}`);
-assert.strictEqual(app.api.LESSONS.length, 12, `Expected 12 lessons, got ${app.api.LESSONS.length}`);
+assert.strictEqual(app.api.LESSONS.length, 13, `Expected 13 lessons, got ${app.api.LESSONS.length}`);
 const lessonIds = Array.from(app.api.LESSONS, l => l.id);
-['welcome', 'quickstart', 'agents', 'cities', 'rigs', 'beads', 'formulas', 'convoys', 'research-automation', 'comms'].forEach(reqId => {
+['welcome', 'quickstart', 'agents', 'cities', 'rigs', 'beads', 'formulas', 'convoys', 'research-automation', 'comms', 'dolt-ops', 'free-token-economics'].forEach(reqId => {
   assert(lessonIds.includes(reqId), `Missing required lesson id: ${reqId}`);
 });
 
@@ -406,15 +406,16 @@ for (const lesson of app.api.LESSONS) {
   app.GCT.CURRICULUM.renderLessonWidget(mount, lesson, app.api.appApi);
   assert(mount.innerHTML.trim().length > 20, `Lesson widget for ${lesson.id} rendered empty output`);
 }
-console.log('PASS: 4 tracks, 12 Zero-to-Mastery lessons, roles, tiers, formulas, and all 12 interactive widgets verified');
+console.log('PASS: 4 tracks, 13 Zero-to-Mastery lessons, roles, tiers, formulas, and all 13 interactive widgets verified');
 
-// 5. Verify Playbook Wizard & Best-Practices Field Guide
+// 5. Verify Playbook Wizard (5 missions) & Best-Practices Field Guide (19 cards)
 assert(app.api.PLAYBOOKS && Array.isArray(app.api.PLAYBOOKS.MISSIONS), 'PLAYBOOKS.MISSIONS must be exposed');
-assert(app.api.PLAYBOOKS.MISSIONS.length >= 4, 'Expected at least 4 Playbook Wizard missions (Apps, Features, Research, Automation)');
+assert(app.api.PLAYBOOKS.MISSIONS.length >= 5, 'Expected at least 5 Playbook Wizard missions (including free-token-stack)');
+assert(app.api.PLAYBOOKS.MISSIONS.some(m => m.id === 'free-token-stack'), 'Missing free-token-stack playbook mission');
 assert(app.byId['playbooks-root'].innerHTML.length > 100, 'Playbook Wizard must render into #playbooks-root');
 
 assert(app.api.FIELD_GUIDE && Array.isArray(app.api.FIELD_GUIDE.ITEMS), 'FIELD_GUIDE.ITEMS must be exposed');
-assert(app.api.FIELD_GUIDE.ITEMS.length >= 12, `Expected >= 12 DO/DONT Field Guide cards, got ${app.api.FIELD_GUIDE.ITEMS.length}`);
+assert(app.api.FIELD_GUIDE.ITEMS.length >= 19, `Expected >= 19 DO/DONT Field Guide cards, got ${app.api.FIELD_GUIDE.ITEMS.length}`);
 assert(app.byId['field-guide-root'].innerHTML.length > 100, 'Field Guide must render into #field-guide-root');
 
 assert(app.api.CASE_STUDIES && Array.isArray(app.api.CASE_STUDIES.STUDIES), 'CASE_STUDIES.STUDIES must be exposed');
@@ -422,8 +423,13 @@ assert(app.api.CASE_STUDIES.STUDIES.length >= 5, `Expected >= 5 Case Studies, go
 assert(app.byId['case-studies-root'].innerHTML.length > 100, 'Case Studies Showcase must render into #case-studies-root');
 console.log(`PASS: Playbook Wizard (${app.api.PLAYBOOKS.MISSIONS.length} missions), Case Studies (${app.api.CASE_STUDIES.STUDIES.length} showcases) & Field Guide (${app.api.FIELD_GUIDE.ITEMS.length} DO/DONT cards) verified`);
 
-// 6. Verify 3 Visual Simulators & Interactive Browser Terminal Sandbox
+// 6. Verify 5 Visual Simulators (including Build-to-Cleanup & Free-Token Waterfall) & Interactive Terminal Sandbox
 assert(app.api.SIMULATORS && typeof app.api.SIMULATORS.mountSimulators === 'function', 'SIMULATORS must be exposed');
+assert(Array.isArray(app.api.SIMULATORS.END_TO_END_STAGES) && app.api.SIMULATORS.END_TO_END_STAGES.length === 7, 'Expected 7 END_TO_END_STAGES in Build-to-Wisp-Cleanup visual pipeline');
+assert(typeof app.api.SIMULATORS.computeFreeTokenWaterfall === 'function', 'computeFreeTokenWaterfall must be exposed');
+const pubWf = app.api.SIMULATORS.computeFreeTokenWaterfall({ privacyMode: 'public', kiloFree: true, cloudflareWorkersAi: true });
+const privWf = app.api.SIMULATORS.computeFreeTokenWaterfall({ privacyMode: 'private', kiloFree: true, cloudflareWorkersAi: true });
+assert(pubWf.paidQuotaSavedPct > 0 && privWf.privacyGuardActive === true && privWf.kiloRoutingAllowed === false, 'Waterfall simulator must enforce privacy guardrail on private repos');
 assert(app.byId['simulators-root'].innerHTML.length > 100, 'Visual Simulators must render into #simulators-root');
 
 assert(app.api.TERMINAL && typeof app.api.TERMINAL.createVirtualCity === 'function', 'TERMINAL engine must be exposed');
@@ -437,11 +443,13 @@ const createRes = app.api.TERMINAL.executeCommand(vCity, 'gc bd create "Build au
 assert(createRes && String(createRes.output || '').length > 5, 'Virtual terminal must execute gc bd create');
 const reportRes = app.api.TERMINAL.executeCommand(vCity, 'gc sling Gas_City_Tutor/gastown.polecat "Audit Dolt queries" --on mol-polecat-report');
 assert(reportRes && String(reportRes.output || '').length > 5, 'Virtual terminal must execute gc sling --on mol-polecat-report');
-console.log(`PASS: 3 Visual Simulators & Stateful Virtual Terminal Sandbox (${app.api.TERMINAL.MISSIONS.length} missions) verified`);
+console.log(`PASS: 5 Visual Simulators (7-stage Build-to-Cleanup + Free-Token Waterfall) & Stateful Virtual Terminal Sandbox (${app.api.TERMINAL.MISSIONS.length} missions) verified`);
 
-// 7. Verify 48+ CLI Cheat Sheet & Workflow Builder
-assert(app.api.CLI_COMMANDS.length >= 45, `Expected >= 45 CLI commands, got ${app.api.CLI_COMMANDS.length}`);
+// 7. Verify 75+ CLI Cheat Sheet & 10-Pattern Workflow Builder
+assert(app.api.CLI_COMMANDS.length >= 75, `Expected >= 75 CLI commands, got ${app.api.CLI_COMMANDS.length}`);
 assert(app.api.getFilteredCommands('hook', 'All').some(c => c.cmd.includes('gc hook --claim --drain-ack --json')), 'Search for "hook" must match gc hook');
+assert(app.api.getFilteredCommands('wisps', 'All').length >= 1, 'Search for "wisps" must match wisp compaction commands');
+assert(app.api.getFilteredCommands('kilo', 'All').length >= 1, 'Search for "kilo" must match Kilo CLI free-tier commands');
 assert(app.api.getFilteredCommands('order', 'All').length >= 1, 'Search for "order" must match automation orders');
 assert(app.api.getFilteredCommands('converge', 'All').length >= 1, 'Search for "converge" must match convergence loops');
 assert(app.api.getFilteredCommands('agy-gc', 'All').length >= 1, 'Search for "agy-gc" must match WSL2 setup commands');

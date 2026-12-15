@@ -302,6 +302,37 @@ All **16 critical Gas City production rules** (mirrored in `js/field-guide.js`):
 - `gc pack list` / `gc import list && gc import check` / `gc lint .` / `gc skill` — Packs, imports, validation, and skills
 - `gc dolt cleanup` / `gc maintenance status && gc maintenance dolt-gc` — Orphan DB cleanup and Dolt GC maintenance
 
+## Post-Build Wisp Compaction & Dolt Hygiene
+
+Gas City's Dolt backend separates durable **`issues`** (your permanent Capability Ledger: epics, tasks, bugs, convoys) from ephemeral **`wisps`** (vapor-phase operational records: 30-second `order:*` runs like `dolt-health`/`beads-health`/`gate-sweep`, compiled molecule step beads, and session/patrol heartbeats). Because built-in orders generate **~3,000+ wisps/day**, leaving the default `7d` order-tracking retention causes `wisps` to exceed 10,000+ rows — stalling `gc status` cache hydration and causing 60s `gc doctor` timeouts (`gc bd list --all` only queries `issues` and misses `wisps`).
+
+Recommended 4-step post-build & Day-2 cleanup process:
+1. **Bound order-tracking retention & enable Dolt GC in `city.toml`:**
+   ```toml
+   [beads.policies.order_tracking]
+   delete_after_close = "1h"   # Retains latest 10 closed runs per order automatically
+
+   [maintenance.dolt]
+   enabled = true              # Enables weekly loop + manual `gc maintenance dolt-gc`
+   ```
+2. **Park idle rigs after deployment:** `gc rig suspend <rig>` stops Witness patrol wisp churn on inactive projects (`gc rig resume <rig>` to wake).
+3. **Audit & batch-reclaim expired `order:*` wisps when needed:**
+   ```bash
+   gc bd sql "SELECT status, issue_type, count(*) FROM wisps GROUP BY status, issue_type"
+   # Batch-delete >1h closed order:* wisps in chunks via `gc bd delete --from-file ids.txt --force`
+   ```
+4. **Reclaim on-disk Dolt blocks:** `gc maintenance dolt-gc && gc maintenance status`.
+
+## Maximizing Free Token Allocations (Cloudflare + app.kilo.ai)
+
+Combine **Cloudflare Workers AI** (`10,000 free Neurons/day`, resets `00:00 UTC`), **Cloudflare AI Gateway** (free prompt caching & rate-limit failover), and **Kilo Code CLI (`@kilocode/cli` v7.8+)** (`$0/M` models on `app.kilo.ai`) into a 4-tier `city.toml` provider waterfall to cut paid token spend by 70–90%:
+
+- **Tier 0 (Cached Gateway — 0 Tokens/Neurons):** Route OpenAI-compatible requests through Cloudflare AI Gateway (`https://gateway.ai.cloudflare.com/v1/<ACCOUNT_ID>/<GATEWAY>/compat`) so identical deterministic patrol/lint checks hit cache for free.
+- **Tier 1 (Cloudflare 10k Free Neurons/day — Background Dogs & Digests):** Bind `bd.dog`, `gastown.dog`, and lightweight sweeps to `@cf/qwen/qwen2.5-coder-32b-instruct` or `@cf/meta/llama-3.3-70b-instruct-fp8-fast` via `/client/v4/accounts/<ACCOUNT_ID>/ai/v1`.
+- **Tier 2 (`app.kilo.ai` `$0/M` Free Models — Open-Source Polecats & Research Reports):** Install `kilo` (`npm install --prefix ~/.local @kilocode/cli`), authenticate `KILO_API_KEY`, and discover live `:free` models (`kilo models | grep -E ':free|kilo-auto'` → `kilo/kilo-auto/free`, `kilo/z-ai/glm-5.3:free`, `kilo/nvidia/nemotron-3-ultra-550b-a55b:free`, `kilo/nvidia/nemotron-3.5-lightning:free`). Wire `[providers.kilo-free]` in `city.toml` (`command = "$HOME/.local/bin/kilo-gc"`, `args = ["--model", "kilo/kilo-auto/free"]`, `prompt_mode = "flag"`, `prompt_flag = "--prompt"`, `resume_flag = "--session"`, `resume_style = "flag"`, `print_args = ["run", "--auto"]`).
+- **Tier 3 (Frontier Subscription/Paid — Mayor & Refinery Only):** Reserve Antigravity **Carbon** / Claude Opus strictly for `gastown.mayor`, `mol-idea-to-plan`, `mol-review-quorum` synthesis, and `gastown.refinery` merge gating.
+- **Mandatory Privacy Guardrail:** Free community/trial endpoints (`kilo/kilo-auto/free`, `:free` trial models) may log prompts/outputs for provider training — use them on open-source/public rigs and non-sensitive ops, never on proprietary code or secrets.
+
 ## Using Gas_City_Tutor as a Gas City Pack
 
 `Gas_City_Tutor` ships as a **Gas City PackV2 pack (`tutor`)** (`pack.toml` with `schema = 2`), so any Gas City operator can import it directly into a city to launch the web tutor, query this guide from the terminal, run the verification suite, and inject the `tutor.best-practices` skill into agents:

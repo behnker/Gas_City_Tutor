@@ -1,4 +1,4 @@
-# Gas_City_Tutor (v2.1 — Cloud-Ready & Gas City PackV2 Edition)
+# Gas_City_Tutor (v2.2 — Lifecycle Hygiene & Free-Token Maximizer Edition)
 
 - **Live Web App:** <https://gas-city-tutor.ralph-behnke91.workers.dev>
 - **Live AI `/llms.txt`:** <https://gas-city-tutor.ralph-behnke91.workers.dev/llms.txt>
@@ -12,7 +12,7 @@ Built specifically to take learners who **know nothing about Gas City** all the 
 
 ## What's Inside (9 Interactive Workbenches)
 
-1. **Progressive Learning Path (4 Tracks · 12 Interactive Lessons)**
+1. **Progressive Learning Path (4 Tracks · 13 Interactive Lessons)**
    - **Track 1 — Foundations (Start from Zero):**
      - *01. Welcome to Gas City: The Steam Engine Mental Model* (Propulsion Principle, Capability Ledger, single chatbot vs. multi-agent city)
      - *02. Your First 15 Minutes: From `gc init` to First Shipped Task* (`gc start`, `gc doctor`, `gc rig add`, `gc rig resume`, `gc dashboard`)
@@ -28,27 +28,30 @@ Built specifically to take learners who **know nothing about Gas City** all the 
    - **Track 4 — Production Ops, Security & Hygiene:**
      - *10. Mail vs. Nudges & Inbox Zero Hygiene* (`gc session nudge` vs. `gc mail send`, restart litmus test, `Read → Process → Archive`)
      - *11. Prompt-Stream Security & WSL2 + `agy-gc` Mastery* (Authenticated control channels, Linux `ext4` placement, `flock` workspace auto-trust)
-     - *12. Dolt `:3307` Care, Diagnostics & Troubleshooting* (4-step bounded non-fatal hang diagnostics before restart, `gc dolt cleanup`, `gc handoff`)
+     - *12. Dolt `:3307` Care, Wisp Compaction & Post-Build Hygiene* (`issues` vs. `wisps`, 4-step hang diagnostics, `delete_after_close = "1h"`, `gc maintenance dolt-gc`)
+     - *13. Free-Tier & Multi-Provider Token Economics (`Cloudflare` + `app.kilo.ai`)* (Cloudflare 10k free Neurons/day, AI Gateway caching/failover, `kilo` CLI `:free` models, and prompt-privacy guardrails)
 
-2. **Interactive "What Do You Want to Accomplish?" Playbook Wizard**
-   - Pick your mission (**Build an Application**, **Ship a Feature / Refactor**, **Run Deep Research / Audit**, or **Automate Recurring & Event Tasks**) and customize rig setup, git remote mode, scale, and model tiers to generate a visual role/formula pipeline, copyable `gc` script, and mission-specific pitfalls checklist.
+2. **Interactive "What Do You Want to Accomplish?" Playbook Wizard (5 Missions)**
+   - Pick your mission (**Build an Application**, **Ship a Feature / Refactor**, **Run Deep Research / Audit**, **Automate Recurring & Event Tasks**, or **Maximize Free Tokens with Cloudflare + `app.kilo.ai`**) and customize rig setup, git remote mode, scale, and model tiers to generate a visual role/formula pipeline, copyable `gc` script (with post-deploy `gc rig suspend` & wisp hygiene), and mission-specific pitfalls checklist.
 
 3. **Real-World Case Studies & Results Showcase**
    - Explore 6 concrete builds across **Applications**, **Features & Refactors**, **Deep Research**, **Task Automation**, and the **Live Meta Build** of `Gas_City_Tutor` v2 itself — complete with city execution timelines, quantified outcome metrics, deliverable previews, and copyable `gc` orchestration recipes.
 
-4. **3 Visual Mental-Model Simulators**
+4. **5 Visual Mental-Model Simulators**
    - **Steam Engine Lifecycle Animator:** Step through Bead, Session, Worktree, and Ledger states across `mol-polecat-work`, `mol-do-work`, and `mol-polecat-report`.
    - **`"X needs Y"` Dependency DAG Builder:** Wire tasks visually, catch temporal-inversion mistakes, toggle completions, and watch `gc ready` vs. `gc bd blocked` update live.
    - **Formula & Antigravity Tier Recommender:** Interactive decision matrix matching task traits to the optimal `mol-*` / `gc converge` / `gc order` primitive and Carbon / Neon / Hydrogen tier.
+   - **End-to-End "Initiate → Build → Deploy → Wisp/Dolt Cleanup" Visual Pipeline:** Interactive 7-stage visual flowchart & telemetry inspector from `gc rig resume` through parallel convoy execution, Cloudflare/PackV2 publishing, `gc rig suspend`, wisp compaction, and `gc maintenance dolt-gc`.
+   - **Free-Token Waterfall & `city.toml` Optimizer (`Cloudflare` + `app.kilo.ai`):** Interactive calculator & `city.toml` / `kilo.json` generator combining Cloudflare Workers AI (10k free Neurons/day), Cloudflare AI Gateway caching, and `kilo` CLI `:free` models (`kilo/kilo-auto/free`, `kilo/z-ai/glm-5.3:free`, `kilo/nvidia/nemotron-3-ultra-550b-a55b:free`) with automatic Private-Repo prompt-privacy protection.
 
 5. **Browser Terminal Sandbox (5 Guided Missions)**
    - Practice real `gc` commands (`gc doctor`, `gc rig list/add/resume/suspend`, `gc bd create/dep add/blocked/show`, `gc ready`, `gc sling --on ...`, `gc formula list/show`, `gc convoy create/status/stranded/check`, `gc order list`, `gc converge list`, `gc session list/nudge`, `gc mail inbox/read/archive`) against a stateful in-memory virtual Gas City — completely risk-free before touching a live workspace.
 
-6. **Best Practices & Anti-Patterns Field Guide (`DO` vs. `DON'T`)**
-   - Searchable, category-filterable field guide contrasting right vs. wrong commands for pool dispatch, dependency direction, Refinery rules, worktree boundaries, prompt-stream security, Dolt hangs, and WSL2 `ext4`.
+6. **Best Practices & Anti-Patterns Field Guide (19 `DO` vs. `DON'T` Cards)**
+   - Searchable, category-filterable field guide contrasting right vs. wrong commands for pool dispatch, dependency direction, Refinery rules, worktree boundaries, prompt-stream security, Dolt hangs, wisp compaction, Dolt GC, free-tier privacy guardrails, and WSL2 `ext4`.
 
-7. **69 Searchable `gc` CLI Reference Cards & 9-Pattern Workflow Builder**
-   - One-click copyable CLI cards across every major `gc` namespace plus a customizable 9-pattern snippet composer.
+7. **75 Searchable `gc` & `kilo` CLI Reference Cards & 10-Pattern Workflow Builder**
+   - One-click copyable CLI cards across every major `gc` namespace (including wisp compaction, Dolt GC, and `kilo` `:free` routing) plus a customizable 10-pattern snippet composer.
 
 8. **12-Question Progressive Mastery Quiz**
    - Scenario questions spanning **Beginner → Builder → Operator** with instant rationales and automatic `localStorage` score persistence (`gas_city_tutor_state_v2`).

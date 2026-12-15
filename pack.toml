@@ -7,6 +7,6 @@
 
 [pack]
 name = "tutor"
-version = "2.1.0"
+version = "2.2.0"
 schema = 2
 description = "Interactive Zero-to-Mastery Gas City (gc) & Antigravity (agy) tutor, CLI field guide (gc tutor serve, gc tutor guide, gc tutor test), and tutor.best-practices skill."
