@@ -621,7 +621,868 @@
   }
 
   /* =========================================================================
-   * 4. INTERACTIVE WORKBENCH UI MOUNT (`mountSimulators`)
+   * 4. END-TO-END BUILD -> DEPLOY -> WISP/DOLT CLEANUP PIPELINE (7 Stages)
+   * ========================================================================= */
+  const END_TO_END_STAGES = [
+    {
+      num: 1,
+      code: '01',
+      id: 'initiate-wake',
+      phase: 'BUILD & VERIFY',
+      phaseTagClass: 'tag-neon',
+      archZone: 'initiate',
+      shortTitle: 'Initiate & Wake Rig',
+      title: '01 · Initiate & Wake Rig',
+      summary: 'Resume the dormant rig (`gc rig resume <rig>`), verify supervisor & Dolt `:3307` health, and frame the build via a Mayor architecture interview or `mol-idea-to-plan` PRD + parallel design exploration.',
+      highlights: [
+        'Newly attached or parked rigs start suspended — always run `gc rig resume <rig>` before dispatching pool work.',
+        '`gastown.mayor` (Carbon) interviews for constraints or runs `mol-idea-to-plan` (6 review legs + human gate + 6 design legs).',
+        'Durable intent enters the rig `.beads` `issues` table while ephemeral wisp churn remains near zero.'
+      ],
+      activeWorkers: '1 active (gastown.mayor · Carbon + rig Witness waking)',
+      issuesRows: '42 durable rows (+1 Epic / PRD bead)',
+      wispsRows: '18 ephemeral wisps (rig wake check)',
+      doltHealth: 'HEALTHY · 14 ms SQL · 18 MB store',
+      telemetry: {
+        activeWorkers: '1 active',
+        activeWorkersDetail: 'gastown.mayor [Carbon] + rig/witness waking (pools 0/6)',
+        activeWorkersPct: 20,
+        issuesCount: 42,
+        issuesRows: '42 durable rows',
+        issuesDetail: '+1 Epic / PRD spec bead recorded in permanent Capability Ledger',
+        wispsCount: 18,
+        wispsBloatedCount: 18,
+        wispsRows: '18 wisps',
+        wispsDetail: 'Minimal startup health wisps; pools idle until convoy sling',
+        doltStatus: 'HEALTHY',
+        doltTagClass: 'tag-hydrogen',
+        doltHealth: '14 ms query · 18 MB chunks',
+        doltDetail: 'Dolt :3307 responsive; gc status cache hydration <40 ms'
+      },
+      stateSnapshot:
+        'rig_state: AWAKE (resumed from dormant)\n' +
+        'planner:   gastown.mayor -> mol-idea-to-plan\n' +
+        'artifacts: .prd-reviews/ + .designs/ + modular file contract\n' +
+        'git_tree:  branch main (clean @ baseline)',
+      commands:
+        '# Wake dormant rig & kick off PRD / architecture decomposition\n' +
+        'gc rig resume Gas_City_Tutor\n' +
+        'gc status\n' +
+        'IDEA=$(gc bd create "Gas_City_Tutor v2.2 Epic" --rig Gas_City_Tutor -t epic -p 1 --json | jq -r .id)\n' +
+        'gc sling Gas_City_Tutor/agy "$IDEA" --on mol-idea-to-plan',
+      gcCmd:
+        '# Wake dormant rig & kick off PRD / architecture decomposition\n' +
+        'gc rig resume Gas_City_Tutor\n' +
+        'gc status\n' +
+        'IDEA=$(gc bd create "Gas_City_Tutor v2.2 Epic" --rig Gas_City_Tutor -t epic -p 1 --json | jq -r .id)\n' +
+        'gc sling Gas_City_Tutor/agy "$IDEA" --on mol-idea-to-plan'
+    },
+    {
+      num: 2,
+      code: '02',
+      id: 'scaffold-convoy',
+      phase: 'BUILD & VERIFY',
+      phaseTagClass: 'tag-neon',
+      archZone: 'dag',
+      shortTitle: 'Scaffold & "X needs Y" Convoy',
+      title: '02 · Scaffold & "X needs Y" Convoy',
+      summary: 'Mayor commits the shared modular contract scaffold first, files scoped task beads (`gc bd create --rig <rig>`), wires `"X needs Y"` dependencies (`gc bd dep add <dependent> <prerequisite>`), verifies `gc bd blocked`, and groups everything with `gc convoy create`.',
+      highlights: [
+        'Scaffold shared exports (`window.GCT.*`) once on `main` so parallel workers own disjoint files with zero merge collisions.',
+        'Always read `gc bd dep add <dependent> <prerequisite>` aloud as **"X needs Y"** and confirm via `gc bd blocked`.',
+        '`gc convoy create` binds every task into a single live progress tracker (`closed / total`) without pre-assigning workers.'
+      ],
+      activeWorkers: '2 active (Mayor wiring DAG + rig Witness ready)',
+      issuesRows: '48 durable rows (+5 scoped tasks + 1 convoy)',
+      wispsRows: '24 ephemeral wisps (DAG & convoy metadata)',
+      doltHealth: 'HEALTHY · 16 ms SQL · 18 MB store',
+      telemetry: {
+        activeWorkers: '2 active',
+        activeWorkersDetail: 'gastown.mayor [Carbon] + rig/witness [Neon] · 0 pool workers',
+        activeWorkersPct: 30,
+        issuesCount: 48,
+        issuesRows: '48 durable rows',
+        issuesDetail: '+5 file-scoped task beads + 1 release convoy wired via "X needs Y"',
+        wispsCount: 24,
+        wispsBloatedCount: 310,
+        wispsRows: '24 wisps',
+        wispsDetail: '3 root tasks READY (0 blockers), 2 integration tasks BLOCKED',
+        doltStatus: 'HEALTHY',
+        doltTagClass: 'tag-hydrogen',
+        doltHealth: '16 ms query · 18 MB chunks',
+        doltDetail: 'DAG edges indexed in Dolt; gc graph & gc bd blocked instant'
+      },
+      stateSnapshot:
+        'scaffold:  committed modular contracts on main\n' +
+        'ready:     3 parallel module beads (0 open blockers)\n' +
+        'blocked:   1 integration/deploy bead (waiting on module beads)\n' +
+        'convoy:    gct-fxl tracking 0/4 closed',
+      commands:
+        '# File scoped rig beads, wire "X needs Y", verify blocked queue & create convoy\n' +
+        'SIM=$(gc bd create "Add Simulators 4 & 5 in js/simulators.js" --rig Gas_City_Tutor -t task -p 1 --json | jq -r .id)\n' +
+        'CUR=$(gc bd create "Add Lesson 13 & Field Guide cards" --rig Gas_City_Tutor -t task -p 1 --json | jq -r .id)\n' +
+        'SHIP=$(gc bd create "Integrate v2.2 badges, smoke-test.sh & deploy" --rig Gas_City_Tutor -t task -p 1 --json | jq -r .id)\n' +
+        'gc bd dep add "$SHIP" "$SIM"   # SHIP needs SIM\n' +
+        'gc bd dep add "$SHIP" "$CUR"   # SHIP needs CUR\n' +
+        'gc bd blocked --rig Gas_City_Tutor\n' +
+        'gc convoy create "Gas_City_Tutor v2.2 Release" "$SIM" "$CUR" "$SHIP"',
+      gcCmd:
+        '# File scoped rig beads, wire "X needs Y", verify blocked queue & create convoy\n' +
+        'SIM=$(gc bd create "Add Simulators 4 & 5 in js/simulators.js" --rig Gas_City_Tutor -t task -p 1 --json | jq -r .id)\n' +
+        'CUR=$(gc bd create "Add Lesson 13 & Field Guide cards" --rig Gas_City_Tutor -t task -p 1 --json | jq -r .id)\n' +
+        'SHIP=$(gc bd create "Integrate v2.2 badges, smoke-test.sh & deploy" --rig Gas_City_Tutor -t task -p 1 --json | jq -r .id)\n' +
+        'gc bd dep add "$SHIP" "$SIM"   # SHIP needs SIM\n' +
+        'gc bd dep add "$SHIP" "$CUR"   # SHIP needs CUR\n' +
+        'gc bd blocked --rig Gas_City_Tutor\n' +
+        'gc convoy create "Gas_City_Tutor v2.2 Release" "$SIM" "$CUR" "$SHIP"'
+    },
+    {
+      num: 3,
+      code: '03',
+      id: 'parallel-grind',
+      phase: 'BUILD & VERIFY',
+      phaseTagClass: 'tag-carbon',
+      archZone: 'grind',
+      shortTitle: 'Parallel Multi-Tier Pool Grind',
+      title: '03 · Parallel Multi-Tier Pool Grind',
+      summary: '`gc sling` dispatches unblocked beads across multi-tier pools **without `--assignee`**; Reconciler `scale_check` spawns workers; each worker atomically claims hidden wisps via `gc hook --claim --drain-ack --json`, refreshes heartbeat leases, and isolates commits (`mol-polecat-work` worktrees or `flock` modular ownership).',
+      highlights: [
+        'Never pass `--assignee` when slinging to a pool — unclaimed routed wisps are what trigger Reconciler `scale_check` to spawn workers.',
+        'Workers MUST claim via `gc hook --claim --drain-ack --json` (never `gc bd ready`, which hides unclaimed ephemeral wisps) and run `gc bd heartbeat`.',
+        'Commit isolation uses either dedicated `.gc/worktrees/` branches (`mol-polecat-work`) or serialized `flock /tmp/gct-git.lock` per owned module (`mol-do-work`).'
+      ],
+      activeWorkers: '5 active (3 parallel pool workers + Witness + Mayor)',
+      issuesRows: '48 durable rows (3 IN_PROGRESS · leases healthy)',
+      wispsRows: '62 ephemeral wisps (molecule steps + 30s patrols)',
+      doltHealth: 'ACTIVE · 24 ms SQL · 19 MB store',
+      telemetry: {
+        activeWorkers: '5 active',
+        activeWorkersDetail: '3 parallel pool workers (Carbon/Neon/Kilo) + Witness + Mayor',
+        activeWorkersPct: 88,
+        issuesCount: 48,
+        issuesRows: '48 durable rows',
+        issuesDetail: '3 tasks IN_PROGRESS with active 4m heartbeat leases; 1 task BLOCKED',
+        wispsCount: 62,
+        wispsBloatedCount: 2940,
+        wispsRows: '62 wisps',
+        wispsDetail: '15 mol-do-work / mol-polecat-work step wisps + Witness 30s patrol ticks',
+        doltStatus: 'ACTIVE',
+        doltTagClass: 'tag-neon',
+        doltHealth: '24 ms query · 19 MB chunks',
+        doltDetail: 'Concurrent wisp claims & heartbeat lease updates flowing cleanly'
+      },
+      stateSnapshot:
+        'pool_slots: agy-1 [WORKING], agy-neon-1 [WORKING], kilo-free-1 [WORKING]\n' +
+        'claim_hook: gc hook --claim --drain-ack --json -> claimed step wisp\n' +
+        'isolation:  mol-polecat-work worktrees OR flock /tmp/gct-git.lock\n' +
+        'witness:    all worker leases healthy (<60s since last heartbeat)',
+      commands:
+        '# 1. Dispatch ready beads to pools WITHOUT --assignee\n' +
+        'gc sling Gas_City_Tutor/agy "$SIM" --on mol-do-work\n' +
+        'gc sling Gas_City_Tutor/agy-neon "$CUR" --on mol-do-work\n\n' +
+        '# 2. Inside each spawned pool worker: claim wisp, heartbeat lease & isolate commit\n' +
+        'gc hook --claim --drain-ack --json\n' +
+        'gc bd update "$SIM" --claim && gc bd heartbeat "$SIM"\n' +
+        'node --check js/simulators.js\n' +
+        'flock /tmp/gct-git.lock sh -c \'git add js/simulators.js && git commit -m "feat(simulators): add v2.2 simulators"\'',
+      gcCmd:
+        '# 1. Dispatch ready beads to pools WITHOUT --assignee\n' +
+        'gc sling Gas_City_Tutor/agy "$SIM" --on mol-do-work\n' +
+        'gc sling Gas_City_Tutor/agy-neon "$CUR" --on mol-do-work\n\n' +
+        '# 2. Inside each spawned pool worker: claim wisp, heartbeat lease & isolate commit\n' +
+        'gc hook --claim --drain-ack --json\n' +
+        'gc bd update "$SIM" --claim && gc bd heartbeat "$SIM"\n' +
+        'node --check js/simulators.js\n' +
+        'flock /tmp/gct-git.lock sh -c \'git add js/simulators.js && git commit -m "feat(simulators): add v2.2 simulators"\''
+    },
+    {
+      num: 4,
+      code: '04',
+      id: 'verify-land',
+      phase: 'BUILD & VERIFY',
+      phaseTagClass: 'tag-hydrogen',
+      archZone: 'verify',
+      shortTitle: 'Verification Gate & Convoy Land',
+      title: '04 · Verification Gate & Convoy Land',
+      summary: 'Run automated verification (`bash smoke-test.sh`, `gc lint`), land merges via Refinery or record ADR-0009 typed outcomes (`gc.work_outcome=shipped` + `gc.work_commit`), exit cleanly via `gc runtime drain-ack`, and run `gc convoy check` to auto-close the completed convoy.',
+      highlights: [
+        'Every shipped bead records `gc.outcome=pass`, `gc.work_outcome=shipped`, `gc.work_commit=<SHA>`, and `gc.work_verification` in the Capability Ledger.',
+        'Ephemeral workers MUST finish with `gc runtime drain-ack` so pool slots release immediately with zero zombie processes.',
+        '`gc convoy check` verifies all tracked child beads are closed and transitions the parent convoy to `CLOSED`.'
+      ],
+      activeWorkers: '1 active (workers drained via drain-ack · 0 zombies)',
+      issuesRows: '48 durable rows (4/4 tasks CLOSED · convoy landed)',
+      wispsRows: '74 ephemeral wisps (molecule steps closed)',
+      doltHealth: 'HEALTHY · 19 ms SQL · 20 MB store',
+      telemetry: {
+        activeWorkers: '1 active',
+        activeWorkersDetail: '3/3 pool workers ran gc runtime drain-ack & exited; Witness awake',
+        activeWorkersPct: 18,
+        issuesCount: 48,
+        issuesRows: '48 durable rows',
+        issuesDetail: 'All tasks CLOSED with ADR-0009 gc.work_commit SHAs; convoy 100% complete',
+        wispsCount: 74,
+        wispsBloatedCount: 5820,
+        wispsRows: '74 wisps',
+        wispsDetail: 'Step & drain wisps closed (sitting in wisps table until TTL / prune)',
+        doltStatus: 'HEALTHY',
+        doltTagClass: 'tag-hydrogen',
+        doltHealth: '19 ms query · 20 MB chunks',
+        doltDetail: 'Full work -> commit -> verification lineage committed to Dolt'
+      },
+      stateSnapshot:
+        'smoke_gate: bash smoke-test.sh PASS · gc lint PASS\n' +
+        'ledger:     gc.work_outcome=shipped · gc.work_commit=7a91e3c\n' +
+        'workers:    DRAINED (gc runtime drain-ack acknowledged)\n' +
+        'convoy:     gct-fxl -> CLOSED (all children complete)',
+      commands:
+        '# Verify full suite + PackV2 lint, record ADR-0009 shipped outcome, drain & close convoy\n' +
+        'bash smoke-test.sh && gc lint .\n' +
+        'COMMIT=$(git rev-parse HEAD)\n' +
+        'gc bd update "$SHIP" --set-metadata gc.outcome=pass --set-metadata gc.work_outcome=shipped \\\n' +
+        '  --set-metadata gc.work_commit="$COMMIT" --set-metadata gc.work_branch=main --status=closed\n' +
+        'gc convoy check\n' +
+        'gc runtime drain-ack',
+      gcCmd:
+        '# Verify full suite + PackV2 lint, record ADR-0009 shipped outcome, drain & close convoy\n' +
+        'bash smoke-test.sh && gc lint .\n' +
+        'COMMIT=$(git rev-parse HEAD)\n' +
+        'gc bd update "$SHIP" --set-metadata gc.outcome=pass --set-metadata gc.work_outcome=shipped \\\n' +
+        '  --set-metadata gc.work_commit="$COMMIT" --set-metadata gc.work_branch=main --status=closed\n' +
+        'gc convoy check\n' +
+        'gc runtime drain-ack'
+    },
+    {
+      num: 5,
+      code: '05',
+      id: 'cloud-publish',
+      phase: 'CLOUD PUBLISH',
+      phaseTagClass: 'tag-neon',
+      archZone: 'deploy',
+      shortTitle: 'Cloud Publish & PackV2',
+      title: '05 · Cloud Publish & PackV2 Distribution',
+      summary: 'Push verified `main` to GitHub -> GitHub Actions runs the headless smoke gate -> deploy static web assets + `/llms.txt` to Cloudflare Pages/Workers (`npx wrangler deploy`) -> distribute the PackV2 commands/skills into any Gas City (`gc import add <repo> --name tutor`).',
+      highlights: [
+        'GitHub Actions runs `bash smoke-test.sh` (Node VM harness + local HTTP check) before publishing to Cloudflare edge.',
+        'Serving `/llms.txt` alongside `index.html` lets external AI agents ingest your city playbooks at zero runtime compute cost.',
+        '`gc import add <repo> --name tutor` mounts `gc tutor serve`, `gc tutor guide`, and `skills/best-practices/SKILL.md` into any city.'
+      ],
+      activeWorkers: '1 active (rig Witness still patrolling every 30s!)',
+      issuesRows: '48 durable rows (release SHA permanently linked)',
+      wispsRows: '86 ephemeral wisps (+120/hr idle patrol churn starting!)',
+      doltHealth: 'WATCH · 34 ms SQL (idle rig still ticking)',
+      telemetry: {
+        activeWorkers: '1 active',
+        activeWorkersDetail: 'Deploy finished, BUT rig Witness/dispatcher still running 30s patrols!',
+        activeWorkersPct: 16,
+        issuesCount: 48,
+        issuesRows: '48 durable rows',
+        issuesDetail: 'Durable release history complete; 0 open backlog items remain',
+        wispsCount: 86,
+        wispsBloatedCount: 8150,
+        wispsRows: '86 wisps (+rising)',
+        wispsDetail: 'Notice: idle unparked rig + 30s orders add ~120 wisps/hr (~3,000+/day)!',
+        doltStatus: 'WATCH',
+        doltTagClass: 'tag-amber',
+        doltHealth: '34 ms query · 23 MB chunks',
+        doltDetail: 'Shipped live! Next critical Day-2 move: park the idle rig to stop churn'
+      },
+      stateSnapshot:
+        'github_ci:  main pushed -> smoke-test.sh workflow GREEN\n' +
+        'cloudflare: npx wrangler deploy -> live edge + /llms.txt 200 OK\n' +
+        'pack_v2:    gc import add <repo> --name tutor -> commands mounted\n' +
+        'day2_alert: rig still awake with 0 open tasks (generating patrol wisps)',
+      commands:
+        '# Push to GitHub CI, deploy static assets + /llms.txt to Cloudflare, and import PackV2\n' +
+        'git push origin main\n' +
+        'npx wrangler deploy\n' +
+        'curl -fsSI https://gas-city-tutor.pages.dev/llms.txt\n' +
+        'gc import add https://github.com/gastownhall/Gas_City_Tutor.git --name tutor',
+      gcCmd:
+        '# Push to GitHub CI, deploy static assets + /llms.txt to Cloudflare, and import PackV2\n' +
+        'git push origin main\n' +
+        'npx wrangler deploy\n' +
+        'curl -fsSI https://gas-city-tutor.pages.dev/llms.txt\n' +
+        'gc import add https://github.com/gastownhall/Gas_City_Tutor.git --name tutor'
+    },
+    {
+      num: 6,
+      code: '06',
+      id: 'park-idle-rig',
+      phase: 'DAY-2 HYGIENE',
+      phaseTagClass: 'tag-amber',
+      archZone: 'park',
+      shortTitle: 'Park Idle Rig (Stop Churn)',
+      title: '06 · Park Idle Rig (Stop Wisp Churn)',
+      summary: 'Run `gc rig suspend <rig>` as soon as the rig backlog is drained so per-rig Witness, Refinery, and order dispatchers stop running 30-second patrols and generating thousands of new patrol wisps on an idle repository.',
+      highlights: [
+        'An awake rig with 0 open beads still runs 30s Witness/order ticks — burning free/paid tokens and writing ~2,880–3,000+ wisps/day.',
+        '`gc rig suspend <rig>` cleanly stops per-rig background sessions while preserving 100% of your Git history and `.beads` data.',
+        'Whenever new work arrives tomorrow, one `gc rig resume <rig>` wakes the rig back up in seconds.'
+      ],
+      activeWorkers: '0 rig sessions (parked via gc rig suspend · 0 token burn)',
+      issuesRows: '48 durable rows (100% preserved while suspended)',
+      wispsRows: '86 ephemeral wisps (growth FROZEN at +0/hr)',
+      doltHealth: 'STABILIZED · 0 idle writes/min (ready for GC)',
+      telemetry: {
+        activeWorkers: '0 rig sessions',
+        activeWorkersDetail: 'Gas_City_Tutor SUSPENDED — Witness & patrol orders cleanly parked',
+        activeWorkersPct: 0,
+        issuesCount: 48,
+        issuesRows: '48 durable rows',
+        issuesDetail: 'All 48 permanent Capability Ledger beads remain queryable anytime',
+        wispsCount: 86,
+        wispsBloatedCount: 10420,
+        wispsRows: '86 wisps (frozen)',
+        wispsDetail: 'New patrol wisp creation halted (+0/hr vs +3,000+/day when unparked!)',
+        doltStatus: 'STABILIZED',
+        doltTagClass: 'tag-neon',
+        doltHealth: '17 ms query · 0 idle writes',
+        doltDetail: 'Churn stopped; ready for Step 07 Wisp Compaction & Dolt chunk GC'
+      },
+      stateSnapshot:
+        'rig_status: SUSPENDED (gc rig suspend Gas_City_Tutor)\n' +
+        'patrols:    0 running (stopped 30s Witness & order:* wisp loop)\n' +
+        'token_burn: $0.00 / 0 Neurons while parked\n' +
+        'wake_cmd:   gc rig resume Gas_City_Tutor (whenever next sprint starts)',
+      commands:
+        '# Verify 0 remaining ready/in-progress work, then suspend the idle rig\n' +
+        'gc ready --rig Gas_City_Tutor\n' +
+        'gc rig suspend Gas_City_Tutor\n' +
+        'gc status',
+      gcCmd:
+        '# Verify 0 remaining ready/in-progress work, then suspend the idle rig\n' +
+        'gc ready --rig Gas_City_Tutor\n' +
+        'gc rig suspend Gas_City_Tutor\n' +
+        'gc status'
+    },
+    {
+      num: 7,
+      code: '07',
+      id: 'wisp-compaction-gc',
+      phase: 'DAY-2 HYGIENE',
+      phaseTagClass: 'tag-hydrogen',
+      archZone: 'gc',
+      shortTitle: 'Wisp Compaction & Dolt GC',
+      title: '07 · Wisp Compaction & Dolt GC',
+      summary: 'Keep `issues` (your durable Capability Ledger) forever, but aggressively prune `wisps` (ephemeral `order:*` runs, molecule step wisps, patrol heartbeats). Default 7-day wisp retention + 30s orders create ~3,000+ wisps/day (10,000+ rows stalling `gc status` cache hydration and `gc doctor`). Apply the 3-step policy + batch prune + `gc maintenance dolt-gc` cleanup.',
+      highlights: [
+        'NEVER delete closed `issues` — they hold your permanent ADR-0009 `gc.work_commit` ledger and `mol-polecat-report` findings.',
+        'Set `[beads.policies.order_tracking] delete_after_close = "1h"` + `[maintenance.dolt] enabled = true` in `city.toml` to cap future wisp retention.',
+        'Audit `wisps` via `gc bd sql`, batch-delete expired `>1h` closed `order:*` wisps with `gc bd delete --from-file`, then run `gc maintenance dolt-gc`.'
+      ],
+      activeWorkers: '0 rig sessions (clean idle city · instant CLI)',
+      issuesRows: '48 durable rows (100% KEPT — Capability Ledger intact)',
+      wispsRows: '6 active/recent wisps (pruned >1h closed wisps!)',
+      doltHealth: 'OPTIMAL · 9 ms SQL · 11 MB compacted',
+      telemetry: {
+        activeWorkers: '0 rig sessions',
+        activeWorkersDetail: 'Clean idle city; Dolt maintenance GC complete',
+        activeWorkersPct: 0,
+        issuesCount: 48,
+        issuesRows: '48 durable rows (KEPT)',
+        issuesDetail: '100% of durable issues & ADR-0009 commit lineage preserved!',
+        wispsCount: 6,
+        wispsBloatedCount: 10890,
+        wispsRows: '6 wisps (pruned!)',
+        wispsDetail: 'Reclaimed expired >1h closed order:* & molecule wisps (vs 10,890+ bloated rows)',
+        doltStatus: 'OPTIMAL',
+        doltTagClass: 'tag-hydrogen',
+        doltHealth: '9 ms query · 11 MB (-52% disk)',
+        doltDetail: 'gc status cache hydration & gc doctor run in <35 ms instead of multi-second stalls'
+      },
+      stateSnapshot:
+        'issues_table: 48 rows KEPT (epics, features, reports, ADR-0009 SHAs)\n' +
+        'wisps_table:  6 rows (<1h recent) · >1h closed order:* wisps deleted\n' +
+        'policy:       delete_after_close = "1h" · [maintenance.dolt] enabled = true\n' +
+        'dolt_chunks:  compacted via gc maintenance dolt-gc (11 MB clean)',
+      commands:
+        '# Step 1 (city.toml): [beads.policies.order_tracking] delete_after_close = "1h" + [maintenance.dolt] enabled = true\n' +
+        '# Step 2: Audit wisps table & batch-reclaim expired >1h closed order:* wisps\n' +
+        'gc bd sql "SELECT status, count(*) FROM wisps GROUP BY status"\n' +
+        'gc bd sql --csv "SELECT id FROM wisps WHERE status = \'closed\' AND id LIKE \'order:%\' AND updated_at < NOW() - INTERVAL 1 HOUR" \\\n' +
+        '  | tail -n +2 > /tmp/expired-order-wisps.txt\n' +
+        'gc bd delete --from-file /tmp/expired-order-wisps.txt --force\n\n' +
+        '# Step 3: Compact & reclaim dead Dolt disk chunks\n' +
+        'gc maintenance dolt-gc',
+      gcCmd:
+        '# Step 1 (city.toml): [beads.policies.order_tracking] delete_after_close = "1h" + [maintenance.dolt] enabled = true\n' +
+        '# Step 2: Audit wisps table & batch-reclaim expired >1h closed order:* wisps\n' +
+        'gc bd sql "SELECT status, count(*) FROM wisps GROUP BY status"\n' +
+        'gc bd sql --csv "SELECT id FROM wisps WHERE status = \'closed\' AND id LIKE \'order:%\' AND updated_at < NOW() - INTERVAL 1 HOUR" \\\n' +
+        '  | tail -n +2 > /tmp/expired-order-wisps.txt\n' +
+        'gc bd delete --from-file /tmp/expired-order-wisps.txt --force\n\n' +
+        '# Step 3: Compact & reclaim dead Dolt disk chunks\n' +
+        'gc maintenance dolt-gc'
+    }
+  ];
+
+  const WISP_CLEANUP_PROTOCOL = [
+    {
+      step: 'Step 1 of 3',
+      title: 'Configure 1-Hour Order Wisp TTL & Automated Dolt Maintenance in `city.toml`',
+      tag: 'city.toml',
+      tagClass: 'tag-neon',
+      snippet:
+        '# ~/gas-city/city.toml — Prevent 7-day wisp accumulation (~3,000+ wisps/day)\n' +
+        '[beads.policies.order_tracking]\n' +
+        'delete_after_close = "1h"\n\n' +
+        '[maintenance.dolt]\n' +
+        'enabled = true\n\n' +
+        '# Hot-apply policy without restarting active sessions:\n' +
+        '# gc config show && gc reload --soft'
+    },
+    {
+      step: 'Step 2 of 3',
+      title: 'Audit `wisps` Counts & Batch-Reclaim Expired `>1h` Closed `order:*` Wisps',
+      tag: 'SQL + Batch Delete',
+      tagClass: 'tag-amber',
+      snippet:
+        '# Inspect durable issues vs ephemeral wisps row counts\n' +
+        'gc bd sql "SELECT status, count(*) FROM wisps GROUP BY status"\n\n' +
+        '# Export expired (>1h closed) order:* tracking wisp IDs & batch-delete safely\n' +
+        'gc bd sql --csv "SELECT id FROM wisps WHERE status = \'closed\' AND id LIKE \'order:%\' AND updated_at < NOW() - INTERVAL 1 HOUR" \\\n' +
+        '  | tail -n +2 > /tmp/expired-order-wisps.txt\n' +
+        'wc -l /tmp/expired-order-wisps.txt\n' +
+        'gc bd delete --from-file /tmp/expired-order-wisps.txt --force'
+    },
+    {
+      step: 'Step 3 of 3',
+      title: 'Reclaim Dead Dolt Storage Chunks & Verify Data-Plane Latency',
+      tag: 'Dolt GC',
+      tagClass: 'tag-hydrogen',
+      snippet:
+        '# Reclaim unreferenced Dolt prolly-tree disk chunks after batch wisp deletion\n' +
+        'gc maintenance dolt-gc\n' +
+        'gc dolt health\n' +
+        'gc doctor'
+    }
+  ];
+
+  /* =========================================================================
+   * 5. FREE-TOKEN WATERFALL & city.toml OPTIMIZER (Cloudflare + app.kilo.ai)
+   * ========================================================================= */
+  function normalizeBoolOption(val, defaultVal) {
+    if (val === undefined || val === null) return defaultVal;
+    if (typeof val === 'boolean') return val;
+    if (typeof val === 'number') return val !== 0;
+    const s = String(val).trim().toLowerCase();
+    if (s === 'false' || s === '0' || s === 'no' || s === 'off' || s === 'disabled') return false;
+    if (s === 'true' || s === '1' || s === 'yes' || s === 'on' || s === 'enabled') return true;
+    return defaultVal;
+  }
+
+  function normalizePrivacyMode(opts) {
+    const o = opts || {};
+    if (o.isPrivate === true || o.privateRepo === true || o.confidential === true) return 'private';
+    if (o.isPrivate === false || o.privateRepo === false || o.confidential === false) {
+      if (!o.privacyMode && !o.repoPrivacy && !o.privacy) return 'public';
+    }
+    const raw = String(o.privacyMode || o.repoPrivacy || o.privacy || 'public').trim().toLowerCase();
+    if (raw.includes('private') || raw.includes('confidential') || raw.includes('proprietary') || raw.includes('internal')) {
+      return 'private';
+    }
+    return 'public';
+  }
+
+  /**
+   * Pure 4-tier Free-Token Waterfall calculator & verified `city.toml` + `kilo.json` generator.
+   * Combines Cloudflare AI Gateway prompt caching (Tier 0), Cloudflare Workers AI 10,000 free
+   * Neurons/day (Tier 1), Kilo Code CLI v7.8.40 + app.kilo.ai $0/M `:free` models (Tier 2, gated
+   * by Repo Privacy Mode), and Antigravity Carbon/Neon / Opus reserve (Tier 3).
+   */
+  function computeFreeTokenWaterfall(optsInput) {
+    const o = optsInput || {};
+
+    const rawPatrols = String(o.patrols !== undefined ? o.patrols : (o.backgroundPatrols !== undefined ? o.backgroundPatrols : (o.dogs !== undefined ? o.dogs : '24x7'))).trim().toLowerCase();
+    const patrols = (rawPatrols === 'low' || rawPatrols === 'minimal' || rawPatrols === 'parked' || rawPatrols === '1') ? 'low' : '24x7';
+
+    const rawResearch = String(o.research !== undefined ? o.research : (o.researchSpikes !== undefined ? o.researchSpikes : (o.audits !== undefined ? o.audits : 'moderate'))).trim().toLowerCase();
+    const research = (rawResearch === 'none' || rawResearch === '0' || rawResearch === 'off')
+      ? 'none'
+      : ((rawResearch === 'heavy' || rawResearch === 'high' || rawResearch === 'large' || rawResearch === '3') ? 'heavy' : 'moderate');
+
+    const rawFeatures = String(o.features !== undefined ? o.features : (o.featureTasks !== undefined ? o.featureTasks : (o.polecatTasks !== undefined ? o.polecatTasks : 'medium'))).trim().toLowerCase();
+    const features = (rawFeatures === 'small' || rawFeatures === 'low' || rawFeatures === 'light' || rawFeatures === '1')
+      ? 'small'
+      : ((rawFeatures === 'large' || rawFeatures === 'heavy' || rawFeatures === 'high' || rawFeatures === '3') ? 'large' : 'medium');
+
+    const rawArch = String(o.architecture !== undefined ? o.architecture : (o.deepArchitecture !== undefined ? o.deepArchitecture : (o.refineryReviews !== undefined ? o.refineryReviews : (o.reviews !== undefined ? o.reviews : 'standard')))).trim().toLowerCase();
+    const architecture = (rawArch === 'light' || rawArch === 'low' || rawArch === 'small' || rawArch === 'minimal' || rawArch === '1')
+      ? 'light'
+      : ((rawArch === 'intensive' || rawArch === 'heavy' || rawArch === 'high' || rawArch === 'large' || rawArch === '3') ? 'intensive' : 'standard');
+
+    const cloudflareWorkersAi = normalizeBoolOption(
+      o.cloudflareWorkersAi !== undefined ? o.cloudflareWorkersAi : (o.useCloudflare !== undefined ? o.useCloudflare : (o.cfWorkersAi !== undefined ? o.cfWorkersAi : o.cloudflare)),
+      true
+    );
+    const cloudflareGateway = normalizeBoolOption(
+      o.cloudflareGateway !== undefined ? o.cloudflareGateway : (o.useGateway !== undefined ? o.useGateway : (o.cfGateway !== undefined ? o.cfGateway : (o.aiGateway !== undefined ? o.aiGateway : o.gateway))),
+      true
+    );
+    const kiloFree = normalizeBoolOption(
+      o.kiloFree !== undefined ? o.kiloFree : (o.useKilo !== undefined ? o.useKilo : (o.appKiloAi !== undefined ? o.appKiloAi : o.kilo)),
+      true
+    );
+
+    const privacyMode = normalizePrivacyMode(o);
+    const isPrivate = privacyMode === 'private';
+
+    // Daily token demand across the 4 workload categories (in thousands of tokens/day)
+    const patrolDemandK = patrols === 'low' ? 120 : 480;
+    const researchDemandK = research === 'none' ? 0 : (research === 'heavy' ? 920 : 360);
+    const featureDemandK = features === 'small' ? 300 : (features === 'large' ? 1600 : 760);
+    const archDemandK = architecture === 'light' ? 160 : (architecture === 'intensive' ? 680 : 320);
+
+    const totalTokensK = patrolDemandK + researchDemandK + featureDemandK + archDemandK;
+
+    // Tier 0: Cloudflare AI Gateway Prompt Cache (0 Neurons / $0)
+    let remPatrolK = patrolDemandK;
+    let remResearchK = researchDemandK;
+    let remFeatureK = featureDemandK;
+    const remArchK = archDemandK;
+
+    let tier0TokensK = 0;
+    if (cloudflareGateway) {
+      const cachedPatrolK = Math.round(remPatrolK * 0.45);
+      const cachedResearchK = Math.round(remResearchK * 0.15);
+      const cachedLintK = Math.round(remFeatureK * 0.08);
+      tier0TokensK = cachedPatrolK + cachedResearchK + cachedLintK;
+      remPatrolK -= cachedPatrolK;
+      remResearchK -= cachedResearchK;
+      remFeatureK -= cachedLintK;
+    }
+
+    // Tier 1: Cloudflare Workers AI Free Tier (10,000 free Neurons/day, resets 00:00 UTC)
+    // Approx ~45k tokens per 1,000 Neurons across fp8-fast / qwen2.5-coder-32b (~450k tokens/day cap)
+    const NEURONS_LIMIT = 10000;
+    const CF_MAX_TOKENS_K = 450;
+    let tier1TokensK = 0;
+    let neuronsUsed = 0;
+
+    if (cloudflareWorkersAi) {
+      const patrolAbsorbed = Math.min(remPatrolK, CF_MAX_TOKENS_K);
+      remPatrolK -= patrolAbsorbed;
+      let remainingCfCap = CF_MAX_TOKENS_K - patrolAbsorbed;
+
+      // Remaining free Neurons can absorb lightweight internal triage / boilerplate summaries
+      const opsSpillover = Math.min(remResearchK, Math.round(remainingCfCap * 0.5));
+      remResearchK -= opsSpillover;
+      remainingCfCap -= opsSpillover;
+
+      const triageSpillover = Math.min(Math.round(remFeatureK * 0.15), remainingCfCap);
+      remFeatureK -= triageSpillover;
+
+      tier1TokensK = patrolAbsorbed + opsSpillover + triageSpillover;
+      neuronsUsed = Math.min(NEURONS_LIMIT, Math.round((tier1TokensK / CF_MAX_TOKENS_K) * NEURONS_LIMIT));
+    }
+
+    // Tier 2: Kilo Code CLI v7.8.40 & app.kilo.ai $0/M `:free` models
+    // CRITICAL PRIVACY GATE: When `isPrivate` is true, route confidential feature code & repo audits
+    // AWAY from trial `:free` endpoints that log prompts!
+    const kiloRoutingAllowed = Boolean(kiloFree && !isPrivate);
+    let tier2TokensK = 0;
+    let kiloBlockedTokensK = 0;
+
+    const potentialKiloTokensK = remPatrolK + remResearchK + Math.round(remFeatureK * 0.86);
+    if (kiloRoutingAllowed) {
+      const patrolViaKilo = remPatrolK;
+      remPatrolK = 0;
+      const researchViaKilo = remResearchK;
+      remResearchK = 0;
+      const featureViaKilo = Math.round(remFeatureK * 0.86);
+      remFeatureK -= featureViaKilo;
+      tier2TokensK = patrolViaKilo + researchViaKilo + featureViaKilo;
+    } else if (kiloFree && isPrivate) {
+      kiloBlockedTokensK = potentialKiloTokensK;
+    }
+
+    // Tier 3: Paid / Subscription Frontier Reserve (Antigravity Carbon / Neon / Opus)
+    const tier3TokensK = Math.max(0, remPatrolK + remResearchK + remFeatureK + remArchK);
+
+    const freeTokensK = tier0TokensK + tier1TokensK + tier2TokensK;
+    const paidQuotaSavedPct = totalTokensK > 0
+      ? Math.min(96, Math.max(0, Math.round((freeTokensK / totalTokensK) * 100)))
+      : 0;
+
+    function pctOfTotal(k) {
+      return totalTokensK > 0 ? Math.round((k / totalTokensK) * 100) : 0;
+    }
+
+    const privacyWarning = isPrivate
+      ? 'PRIVATE / CONFIDENTIAL CODE GUARD ACTIVE: app.kilo.ai trial :free endpoints may log or retain prompts upstream. Feature Polecat code and private repo audits are automatically routed away from app.kilo.ai :free models to subscription Antigravity Neon/Carbon pools, while Cloudflare Workers AI (10,000 free Neurons/day) + AI Gateway remain active for internal patrols, Dogs, and operational digests.'
+      : '';
+
+    const cfBaseUrl = cloudflareGateway
+      ? 'https://gateway.ai.cloudflare.com/v1/<ACCOUNT_ID>/<GATEWAY>/compat'
+      : 'https://api.cloudflare.com/client/v4/accounts/<ACCOUNT_ID>/ai/v1';
+
+    const tiers = [
+      {
+        tierNum: 0,
+        id: 'tier-0-gateway',
+        shortLabel: 'Tier 0 · AI Gateway Cache',
+        title: 'Tier 0 · Cloudflare AI Gateway Prompt Cache & Failover',
+        provider: 'https://gateway.ai.cloudflare.com/v1/<ACCOUNT_ID>/<GATEWAY>/compat',
+        models: ['Cached Prompt Hits (0 Neurons)', 'Rate-Limit Retry & Provider Failover'],
+        roles: 'Repeated Witness/Deacon 30s patrol headers, deterministic schema/lint checks, duplicate digest prompts',
+        costLabel: '$0 · 0 Neurons',
+        tagClass: 'tag-neon',
+        enabled: cloudflareGateway,
+        tokensK: tier0TokensK,
+        sharePct: pctOfTotal(tier0TokensK),
+        statusLabel: cloudflareGateway ? 'ACTIVE · CACHING REPEATED PATROLS' : 'DISABLED (toggle AI Gateway on)',
+        note: cloudflareGateway
+          ? 'Intercepts identical patrol & lint prompts at Cloudflare edge before burning Neurons or model quota, with automatic backoff failover.'
+          : 'Enable Cloudflare AI Gateway (/compat) to cache repeated patrol prompts at 0 Neurons and add automatic rate-limit failover.'
+      },
+      {
+        tierNum: 1,
+        id: 'tier-1-cloudflare',
+        shortLabel: 'Tier 1 · CF Workers AI (10k Neurons)',
+        title: 'Tier 1 · Cloudflare Workers AI Free Tier (10,000 Neurons/day, resets 00:00 UTC)',
+        provider: '/client/v4/accounts/<ACCOUNT_ID>/ai/v1',
+        models: ['@cf/qwen/qwen2.5-coder-32b-instruct', '@cf/meta/llama-3.3-70b-instruct-fp8-fast'],
+        roles: 'gastown.boot, gastown.dog (mol-dog-*), Dolt health digests, patrol classification (safe for Public & Private ops)',
+        costLabel: '$0 · ' + neuronsUsed.toLocaleString('en-US') + ' / 10,000 Neurons',
+        tagClass: 'tag-hydrogen',
+        enabled: cloudflareWorkersAi,
+        tokensK: tier1TokensK,
+        sharePct: pctOfTotal(tier1TokensK),
+        statusLabel: cloudflareWorkersAi
+          ? ('ACTIVE · ' + neuronsUsed.toLocaleString('en-US') + '/10,000 FREE NEURONS/DAY')
+          : 'DISABLED (toggle Cloudflare Workers AI on)',
+        note: cloudflareWorkersAi
+          ? 'Absorbs background Dogs, Boot liveness checks, and patrol summaries inside the daily 10,000-Neuron free allowance (resets 00:00 UTC).'
+          : 'Enable Cloudflare Workers AI Free Tier to offload 24x7 Dogs & patrol digests onto 10,000 free daily Neurons.'
+      },
+      {
+        tierNum: 2,
+        id: 'tier-2-kilo-free',
+        shortLabel: 'Tier 2 · Kilo CLI + app.kilo.ai :free',
+        title: 'Tier 2 · Kilo Code CLI (v7.8.40) & app.kilo.ai $0/M :free Pool',
+        provider: 'kilo v7.8.40 -> app.kilo.ai (:free)',
+        models: [
+          'kilo/kilo-auto/free',
+          'kilo/z-ai/glm-5.3:free',
+          'kilo/nvidia/nemotron-3-ultra-550b-a55b:free',
+          'kilo/nvidia/nemotron-3.5-lightning:free'
+        ],
+        roles: isPrivate
+          ? 'BYPASSED FOR PRIVATE CODE (feature Polecats rerouted to Antigravity Neon/Carbon)'
+          : 'OSS Feature Polecats (mol-do-work / mol-polecat-work) & Parallel Research Reports (mol-polecat-report)',
+        costLabel: isPrivate ? 'GUARDED (0 private tokens sent)' : '$0/M Tokens (:free)',
+        tagClass: isPrivate ? 'tag-danger' : 'tag-amber',
+        enabled: kiloRoutingAllowed,
+        blockedByPrivacy: Boolean(kiloFree && isPrivate),
+        tokensK: tier2TokensK,
+        sharePct: pctOfTotal(tier2TokensK),
+        statusLabel: isPrivate
+          ? '🔒 BYPASSED — PRIVATE REPO GUARD (NO :free PROMPT LOGGING)'
+          : (kiloFree ? 'ACTIVE · $0/M OSS POLECATS & RESEARCH' : 'DISABLED (toggle Kilo :free on)'),
+        note: isPrivate
+          ? 'Protected! Confidential source code is kept off trial :free endpoints (' + kiloBlockedTokensK + 'k tokens/day safely rerouted to subscription Neon/Carbon).'
+          : (kiloFree
+              ? 'Routes OSS coding tasks to kilo/kilo-auto/free & glm-5.3:free and read-only mol-polecat-report spikes to nemotron-3-ultra-550b-a55b:free at $0/M.'
+              : 'Enable Kilo CLI v7.8.40 on Public/OSS rigs to run parallel feature Polecats and research audits at $0/M.')
+      },
+      {
+        tierNum: 3,
+        id: 'tier-3-premium',
+        shortLabel: 'Tier 3 · Carbon / Opus Reserve',
+        title: 'Tier 3 · Subscription Frontier Reserve (Antigravity Carbon / Neon / Opus)',
+        provider: 'agy-gc (Gemini 4 Carbon / Neon) · Claude Opus',
+        models: isPrivate
+          ? ['gemini-4-carbon-high (Mayor / Refinery)', 'gemini-4-neon-high (Private Polecats)']
+          : ['gemini-4-carbon-high', 'claude-opus-4-6'],
+        roles: isPrivate
+          ? 'gastown.mayor, mol-idea-to-plan, Refinery merge gate + Private/Confidential Feature Polecats (agy-neon)'
+          : 'Strictly gastown.mayor, mol-idea-to-plan PRD/DAG synthesis, mol-review-quorum & Refinery merge gate',
+        costLabel: 'Paid / Subscription Quota',
+        tagClass: 'tag-carbon',
+        enabled: true,
+        tokensK: tier3TokensK,
+        sharePct: pctOfTotal(tier3TokensK),
+        statusLabel: 'RESERVED FOR HIGH-LEVERAGE ARCHITECTURE (' + pctOfTotal(tier3TokensK) + '% OF TOKENS)',
+        note: isPrivate
+          ? 'Handles both Mayor/Refinery architecture AND private feature coding on subscription Antigravity pools without third-party free-tier prompt retention.'
+          : 'Every paid Carbon/Opus token goes strictly to high-leverage specification, cross-cutting synthesis, and final Refinery merge verification!'
+      }
+    ];
+
+    // Build copy-ready city.toml with exact verified kilo 7.8.40 flags + Cloudflare Workers AI / AI Gateway
+    const polecatProvider = kiloRoutingAllowed ? 'kilo-free' : 'agy-neon';
+    const researchProvider = kiloRoutingAllowed ? 'kilo-nemotron-free' : 'agy-neon';
+    const dogProvider = cloudflareWorkersAi ? 'cf-workers-free' : 'agy-hydrogen';
+
+    const cityTomlLines = [
+      '# ~/gas-city/city.toml — 4-Tier Free-Token Waterfall (' + (isPrivate ? 'PRIVATE / CONFIDENTIAL REPO MODE' : 'PUBLIC / OSS MAX-SAVINGS MODE') + ')',
+      '# Estimated Paid Quota Saved: ~' + paidQuotaSavedPct + '% | CF Neurons: ~' + neuronsUsed + '/10,000 day (resets 00:00 UTC)',
+      '',
+      '[beads.policies.order_tracking]',
+      'delete_after_close = "1h"   # Prevent ~3,000+/day wisp bloat',
+      '',
+      '[maintenance.dolt]',
+      'enabled = true              # Automated Dolt chunk hygiene',
+      ''
+    ];
+
+    if (cloudflareWorkersAi || cloudflareGateway) {
+      cityTomlLines.push(
+        '# Tier 0 + Tier 1: Cloudflare ' + (cloudflareGateway ? 'AI Gateway Cache + ' : '') + 'Workers AI (10,000 free Neurons/day)',
+        '# Export CF_API_TOKEN in your environment; Gateway caches identical patrol prompts at 0 Neurons',
+        '[providers.cf-workers-free]',
+        'command = "/home/ralph/.local/bin/kilo"',
+        'args = ["--auto", "--model", "cloudflare/@cf/qwen/qwen2.5-coder-32b-instruct"]',
+        'prompt_mode = "flag"',
+        'prompt_flag = "--prompt"',
+        'resume_flag = "--session"',
+        'resume_style = "flag"',
+        'print_args = ["run", "--auto"]',
+        ''
+      );
+    }
+
+    cityTomlLines.push(
+      '# Tier 2: Verified Kilo Code CLI v7.8.40 + app.kilo.ai $0/M :free providers',
+      isPrivate
+        ? '# PRIVACY GUARD: Defined in HQ config, but NOT bound to confidential code pools below!'
+        : '# Active for Public / Open-Source Polecats & zero-branch mol-polecat-report spikes',
+      '[providers.kilo-free]',
+      'command = "/home/ralph/.local/bin/kilo"',
+      'args = ["--auto", "--model", "kilo/kilo-auto/free"]',
+      'prompt_mode = "flag"',
+      'prompt_flag = "--prompt"',
+      'resume_flag = "--session"',
+      'resume_style = "flag"',
+      'print_args = ["run", "--auto"]',
+      '',
+      '[providers.kilo-nemotron-free]',
+      'command = "/home/ralph/.local/bin/kilo"',
+      'args = ["--auto", "--model", "kilo/nvidia/nemotron-3-ultra-550b-a55b:free"]',
+      'prompt_mode = "flag"',
+      'prompt_flag = "--prompt"',
+      'resume_flag = "--session"',
+      'resume_style = "flag"',
+      'print_args = ["run", "--auto"]',
+      '',
+      '# Tier 3: Subscription Antigravity Pools (via agy-gc flock workspace-trust wrapper)',
+      '[providers.agy]',
+      'command = "agy-gc"',
+      'args = ["--model", "gemini-4-carbon-high"]',
+      '',
+      '[providers.agy-neon]',
+      'command = "agy-gc"',
+      'args = ["--model", "gemini-4-neon-high"]',
+      '',
+      '# Role-to-Tier Bindings',
+      '[[agent]]',
+      'name = "dog"',
+      'provider = "' + dogProvider + '"            # Tier 0/1: 10k free CF Neurons for hygiene Dogs',
+      'min_active_sessions = 0',
+      'max_active_sessions = 2',
+      '',
+      '[[agent]]',
+      'name = "oss-research"',
+      'dir = "my-rig"',
+      'provider = "' + researchProvider + '"   # ' + (isPrivate ? 'Private Guard -> subscription Neon' : 'Tier 2: $0/M Nemotron-3-Ultra 550B for mol-polecat-report'),
+      'min_active_sessions = 0',
+      'max_active_sessions = 4',
+      '',
+      '[[agent]]',
+      'name = "polecat"',
+      'dir = "my-rig"',
+      'provider = "' + polecatProvider + '"            # ' + (isPrivate ? 'Private Guard -> subscription agy-neon (no :free prompt logging)' : 'Tier 2: $0/M kilo-auto/free & glm-5.3:free for OSS Polecats'),
+      'min_active_sessions = 0',
+      'max_active_sessions = 4',
+      '',
+      '[[agent]]',
+      'name = "mayor-architect"',
+      'dir = "my-rig"',
+      'provider = "agy"                 # Tier 3: Carbon strictly for Mayor, mol-idea-to-plan & Refinery',
+      'min_active_sessions = 0',
+      'max_active_sessions = 2'
+    );
+
+    const cityToml = cityTomlLines.join('\n');
+
+    const kiloJsonObj = {
+      $schema: 'https://kilo.ai/config.json',
+      model: isPrivate
+        ? 'cloudflare/@cf/qwen/qwen2.5-coder-32b-instruct'
+        : 'kilo/kilo-auto/free',
+      small_model: cloudflareWorkersAi
+        ? 'cloudflare/@cf/meta/llama-3.3-70b-instruct-fp8-fast'
+        : 'kilo/nvidia/nemotron-3.5-lightning:free',
+      free_models_reference: [
+        'kilo/kilo-auto/free',
+        'kilo/z-ai/glm-5.3:free',
+        'kilo/nvidia/nemotron-3-ultra-550b-a55b:free',
+        'kilo/nvidia/nemotron-3.5-lightning:free'
+      ],
+      provider: {
+        cloudflare: {
+          npm: '@ai-sdk/openai-compatible',
+          name: cloudflareGateway
+            ? 'Cloudflare AI Gateway -> Workers AI (10k Free Neurons/day)'
+            : 'Cloudflare Workers AI Direct (10k Free Neurons/day)',
+          options: {
+            baseURL: cfBaseUrl,
+            apiKey: '{env:CF_API_TOKEN}'
+          },
+          models: {
+            '@cf/qwen/qwen2.5-coder-32b-instruct': {
+              name: 'Qwen 2.5 Coder 32B Instruct (Free Tier Neurons)'
+            },
+            '@cf/meta/llama-3.3-70b-instruct-fp8-fast': {
+              name: 'Llama 3.3 70B FP8 Fast (Patrols & Digests)'
+            }
+          }
+        }
+      }
+    };
+
+    const kiloJson =
+      '// ~/.config/kilo/kilo.json (kilo CLI v7.8.40)\n' +
+      '// Direct Workers AI endpoint: https://api.cloudflare.com/client/v4/accounts/<ACCOUNT_ID>/ai/v1\n' +
+      '// AI Gateway caching endpoint: https://gateway.ai.cloudflare.com/v1/<ACCOUNT_ID>/<GATEWAY>/compat\n' +
+      JSON.stringify(kiloJsonObj, null, 2);
+
+    const combinedConfig = cityToml + '\n\n' + kiloJson;
+
+    return {
+      patrols: patrols,
+      research: research,
+      features: features,
+      architecture: architecture,
+      cloudflareWorkersAi: cloudflareWorkersAi,
+      cloudflareGateway: cloudflareGateway,
+      kiloFree: kiloFree,
+      privacyMode: privacyMode,
+      isPrivate: isPrivate,
+      privacyGuardActive: isPrivate,
+      privacyWarning: privacyWarning,
+      kiloRoutingAllowed: kiloRoutingAllowed,
+      kiloBlockedTokensK: kiloBlockedTokensK,
+      neuronsUsed: neuronsUsed,
+      neuronsLimit: NEURONS_LIMIT,
+      neuronsRemaining: Math.max(0, NEURONS_LIMIT - neuronsUsed),
+      totalTokensK: totalTokensK,
+      freeTokensK: freeTokensK,
+      paidTokensK: tier3TokensK,
+      paidQuotaSavedPct: paidQuotaSavedPct,
+      savedPercent: paidQuotaSavedPct,
+      quotaSavedPct: paidQuotaSavedPct,
+      tiers: tiers,
+      cityToml: cityToml,
+      kiloJson: kiloJson,
+      combinedConfig: combinedConfig,
+      configSnippet: combinedConfig
+    };
+  }
+
+  /* =========================================================================
+   * 6. INTERACTIVE WORKBENCH UI MOUNT (`mountSimulators`)
    * ========================================================================= */
   function clonePreset(presetId) {
     const p = DAG_PRESETS[presetId] || DAG_PRESETS['fullstack-app'];
@@ -668,7 +1529,7 @@
     const initialPreset = clonePreset('fullstack-app');
 
     const simState = {
-      activeSubTab: 'lifecycle', // 'lifecycle' | 'dag' | 'recommender'
+      activeSubTab: 'lifecycle', // 'lifecycle' | 'dag' | 'recommender' | 'end-to-end' | 'waterfall'
       // Sim 1: Steam Engine Lifecycle
       lifecycleMode: 'production',
       lifecycleStageIdx: 0,
@@ -686,6 +1547,20 @@
         objective: 'feature-code',
         workflow: 'branch-refinery',
         depth: 'standard-build'
+      },
+      // Sim 4: End-to-End Build -> Deploy -> Wisp/Dolt Cleanup Pipeline
+      e2eStageIdx: 0,
+      e2eShowBloat: false,
+      // Sim 5: Free-Token Waterfall & city.toml Optimizer
+      waterfall: {
+        patrols: '24x7',
+        research: 'moderate',
+        features: 'medium',
+        architecture: 'standard',
+        cloudflareWorkersAi: true,
+        cloudflareGateway: true,
+        kiloFree: true,
+        privacyMode: 'public'
       }
     };
 
@@ -694,22 +1569,25 @@
         '<div class="card" style="margin-bottom:18px;">' +
           '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px;">' +
             '<div>' +
-              '<div class="lesson-kicker">Interactive Mental-Model Workbench</div>' +
-              '<h2 style="margin:0 0 4px;font-size:1.3rem;">See How Gas City Thinks Under the Hood</h2>' +
-              '<p style="margin:0;color:var(--text-2);font-size:0.89rem;">Step through the 6-stage Steam Engine execution loop, wire live <code>"X needs Y"</code> bead graphs, and match tasks to the ideal Formula &amp; Antigravity Model Tier.</p>' +
+              '<div class="lesson-kicker">Interactive Mental-Model Workbench · 5 Visual Simulators</div>' +
+              '<h2 style="margin:0 0 4px;font-size:1.3rem;">See How Gas City Thinks, Ships &amp; Optimizes Tokens Under the Hood</h2>' +
+              '<p style="margin:0;color:var(--text-2);font-size:0.89rem;">Step through the 6-stage Steam Engine loop, wire live <code>"X needs Y"</code> bead graphs, pick Formulas &amp; Tiers, trace the 7-stage <strong>Build → Deploy → Wisp/Dolt Cleanup</strong> lifecycle, and optimize zero-cost tokens with <strong>Cloudflare + app.kilo.ai</strong>.</p>' +
             '</div>' +
             '<button class="btn btn-sm" id="sim-jump-terminal" type="button">Try Commands in Terminal Sandbox →</button>' +
           '</div>' +
           '<div class="pill-group" role="tablist" aria-label="Visual Simulators" style="margin-bottom:0;">' +
-            '<button class="pill-btn ' + (simState.activeSubTab === 'lifecycle' ? 'active' : '') + '" data-sim-subtab="lifecycle" role="tab" aria-selected="' + (simState.activeSubTab === 'lifecycle') + '" type="button">1. Steam Engine Lifecycle Animator</button>' +
-            '<button class="pill-btn ' + (simState.activeSubTab === 'dag' ? 'active' : '') + '" data-sim-subtab="dag" role="tab" aria-selected="' + (simState.activeSubTab === 'dag') + '" type="button">2. Dependency Graph ("X needs Y") Builder</button>' +
-            '<button class="pill-btn ' + (simState.activeSubTab === 'recommender' ? 'active' : '') + '" data-sim-subtab="recommender" role="tab" aria-selected="' + (simState.activeSubTab === 'recommender') + '" type="button">3. Formula &amp; Antigravity Tier Recommender</button>' +
+            '<button class="pill-btn ' + (simState.activeSubTab === 'lifecycle' ? 'active' : '') + '" data-sim-subtab="lifecycle" role="tab" aria-selected="' + (simState.activeSubTab === 'lifecycle') + '" type="button">1. Steam Engine Lifecycle</button>' +
+            '<button class="pill-btn ' + (simState.activeSubTab === 'dag' ? 'active' : '') + '" data-sim-subtab="dag" role="tab" aria-selected="' + (simState.activeSubTab === 'dag') + '" type="button">2. Dependency Graph ("X needs Y")</button>' +
+            '<button class="pill-btn ' + (simState.activeSubTab === 'recommender' ? 'active' : '') + '" data-sim-subtab="recommender" role="tab" aria-selected="' + (simState.activeSubTab === 'recommender') + '" type="button">3. Formula &amp; Tier Recommender</button>' +
+            '<button class="pill-btn ' + (simState.activeSubTab === 'end-to-end' ? 'active' : '') + '" data-sim-subtab="end-to-end" role="tab" aria-selected="' + (simState.activeSubTab === 'end-to-end') + '" type="button">4. Build → Deploy → Wisp Cleanup</button>' +
+            '<button class="pill-btn ' + (simState.activeSubTab === 'waterfall' ? 'active' : '') + '" data-sim-subtab="waterfall" role="tab" aria-selected="' + (simState.activeSubTab === 'waterfall') + '" type="button">5. Free-Token Waterfall (CF + Kilo)</button>' +
           '</div>' +
         '</div>' +
         '<div id="sim-active-body"></div>';
 
       const jumpBtn = container.querySelector('#sim-jump-terminal');
-      if (jumpBtn && appApi && typeof appApi.navigateToTab === 'function') {
+      if (jumpBtn && appApi && typeof appApi.navigateToTab === 'function' && !jumpBtn._gctBound) {
+        jumpBtn._gctBound = true;
         jumpBtn.addEventListener('click', function () {
           appApi.navigateToTab('terminal');
         });
@@ -727,6 +1605,12 @@
         renderLifecycleSimulator(body);
       } else if (simState.activeSubTab === 'dag') {
         renderDagSimulator(body);
+      } else if (simState.activeSubTab === 'recommender') {
+        renderRecommenderSimulator(body);
+      } else if (simState.activeSubTab === 'end-to-end') {
+        renderEndToEndSimulator(body);
+      } else if (simState.activeSubTab === 'waterfall') {
+        renderWaterfallSimulator(body);
       } else {
         renderRecommenderSimulator(body);
       }
@@ -744,7 +1628,7 @@
         '<div class="card">' +
           '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">' +
             '<div>' +
-              '<div class="lesson-kicker">Simulator 1 of 3 · Execution Architecture</div>' +
+              '<div class="lesson-kicker">Simulator 1 of 5 · Execution Architecture</div>' +
               '<h3 style="margin:0;font-size:1.16rem;">Steam Engine Lifecycle Animator</h3>' +
             '</div>' +
             '<span class="tag ' + escapeHtml(modeObj.tagClass) + '">Formula: ' + escapeHtml(modeObj.formula) + ' · ' + escapeHtml(modeObj.tier) + '</span>' +
@@ -877,7 +1761,7 @@
         '<div class="card">' +
           '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">' +
             '<div>' +
-              '<div class="lesson-kicker">Simulator 2 of 3 · Bead DAG &amp; Parallelism</div>' +
+              '<div class="lesson-kicker">Simulator 2 of 5 · Bead DAG &amp; Parallelism</div>' +
               '<h3 style="margin:0;font-size:1.16rem;">Dependency Graph (<code>"X needs Y"</code>) Interactive Builder</h3>' +
             '</div>' +
             '<div style="display:flex;flex-wrap:wrap;gap:6px;">' +
@@ -1247,7 +2131,7 @@
         '<div class="card">' +
           '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">' +
             '<div>' +
-              '<div class="lesson-kicker">Simulator 3 of 3 · Dispatch Decision Engine</div>' +
+              '<div class="lesson-kicker">Simulator 3 of 5 · Dispatch Decision Engine</div>' +
               '<h3 style="margin:0;font-size:1.16rem;">Formula &amp; Antigravity Model Tier Recommender</h3>' +
             '</div>' +
             '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
@@ -1318,10 +2202,477 @@
 
       ['objective', 'workflow', 'depth'].forEach(function (field) {
         const el = host.querySelector('#rec-' + field);
-        if (el) {
+        if (el && !el._gctBound) {
+          el._gctBound = true;
           el.addEventListener('change', function () {
             simState.criteria[field] = el.value;
             renderRecommenderSimulator(host);
+          });
+        }
+      });
+    }
+
+    /* ---------------- SIMULATOR 4: END-TO-END BUILD -> DEPLOY -> WISP CLEANUP ---------------- */
+    function renderEndToEndSimulator(host) {
+      const stages = END_TO_END_STAGES;
+      const idx = Math.max(0, Math.min(stages.length - 1, simState.e2eStageIdx || 0));
+      simState.e2eStageIdx = idx;
+      const st = stages[idx];
+      const tel = st.telemetry;
+      const showBloat = Boolean(simState.e2eShowBloat);
+
+      const displayedWisps = showBloat
+        ? (tel.wispsBloatedCount.toLocaleString('en-US') + '+ bloated wisps')
+        : tel.wispsRows;
+      const wispMeterPct = showBloat
+        ? Math.min(100, Math.max(12, Math.round((tel.wispsBloatedCount / 11000) * 100)))
+        : Math.min(100, Math.max(6, Math.round((tel.wispsCount / 140) * 100)));
+      const wispBarColor = showBloat ? 'var(--danger)' : (idx >= 6 ? 'var(--hydrogen)' : 'var(--amber)');
+
+      const doltStatusLabel = (showBloat && idx >= 4) ? 'DEGRADED · 4.8s STALL' : tel.doltStatus;
+      const doltBadgeClass = (showBloat && idx >= 4) ? 'tag-danger' : tel.doltTagClass;
+      const doltHealthText = (showBloat && idx >= 4)
+        ? '4,820 ms query · 310 MB uncompacted'
+        : tel.doltHealth;
+      const doltDetailText = (showBloat && idx >= 4)
+        ? '7d retention + 30s orders (~3,000+ wisps/day -> 10k+ rows) stalling gc status & gc doctor!'
+        : tel.doltDetail;
+
+      const archNodes = [
+        { zone: 'initiate', label: '01 Wake & Plan', sub: 'gc rig resume + PRD' },
+        { zone: 'dag', label: '02 "X needs Y" DAG', sub: 'dep add + convoy' },
+        { zone: 'grind', label: '03 Pool Grind', sub: 'gc hook + heartbeat' },
+        { zone: 'verify', label: '04 Gate & Land', sub: 'ADR-0009 + drain-ack' },
+        { zone: 'deploy', label: '05 Cloud & PackV2', sub: 'wrangler + /llms.txt' },
+        { zone: 'park', label: '06 Park Idle Rig', sub: 'gc rig suspend' },
+        { zone: 'gc', label: '07 Wisp & Dolt GC', sub: '1h TTL + dolt-gc' }
+      ];
+
+      host.innerHTML =
+        '<div class="card">' +
+          '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">' +
+            '<div>' +
+              '<div class="lesson-kicker">Simulator 4 of 5 · Full Delivery &amp; Day-2 Store Hygiene</div>' +
+              '<h3 style="margin:0;font-size:1.16rem;">End-to-End "Initiate → Build → Deploy → Wisp/Dolt Cleanup" Pipeline</h3>' +
+            '</div>' +
+            '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">' +
+              '<span class="tag ' + escapeHtml(st.phaseTagClass) + '">PHASE: ' + escapeHtml(st.phase) + '</span>' +
+              '<button class="btn btn-sm ' + (showBloat ? 'btn-danger' : 'btn-carbon') + '" id="e2e-toggle-bloat" type="button">' +
+                (showBloat ? '⚠️ Simulating 7d Wisp Bloat (10k+ rows) — Reset to Healthy' : '⚡ Simulate Unparked 7d Wisp Bloat (~3,000+/day)') +
+              '</button>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="why-box">' +
+            '<strong>Why Shipping Isn\'t Stage 05 — It\'s Stage 07:</strong> Most tutorials stop at <code>git push</code>. In Gas City, an unparked idle rig + default 7-day wisp retention generates <strong>~3,000+ ephemeral wisps/day</strong> from 30-second patrols and orders. Walk all 7 stages below to master initiation, parallel multi-tier execution, Cloudflare + PackV2 publishing, <code>gc rig suspend</code>, and Wisp/Dolt compaction.' +
+          '</div>' +
+
+          '<div class="interactive-box" style="margin:14px 0;">' +
+            '<div class="interactive-title">' +
+              '<span>Visual Architecture Flowchart · Stage 0' + st.num + ' of 0' + stages.length + '</span>' +
+              '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+                '<button class="btn btn-sm" id="e2e-prev-btn" type="button" ' + (idx === 0 ? 'disabled' : '') + '>← Prev Stage</button>' +
+                '<button class="btn btn-primary btn-sm" id="e2e-next-btn" type="button" ' + (idx === stages.length - 1 ? 'disabled' : '') + '>Next Stage →</button>' +
+              '</div>' +
+            '</div>' +
+
+            '<div class="state-flow" style="padding:10px 12px;background:var(--bg-1);border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:12px;justify-content:space-between;">' +
+              archNodes.map(function (an, aIdx) {
+                const isAct = aIdx === idx;
+                const isDone = aIdx < idx;
+                const borderCol = isAct ? 'var(--neon)' : (isDone ? 'var(--hydrogen)' : 'var(--border)');
+                const bgCol = isAct ? 'var(--neon-dim)' : (isDone ? 'rgba(52,211,153,0.07)' : 'var(--bg-0)');
+                return (
+                  '<div style="display:flex;align-items:center;gap:6px;flex:1;min-width:122px;">' +
+                    '<button type="button" data-e2e-stage="' + aIdx + '" style="flex:1;text-align:left;cursor:pointer;padding:7px 9px;border-radius:7px;border:1px solid ' + borderCol + ';background:' + bgCol + ';color:var(--text-0);">' +
+                      '<div style="font-family:var(--mono);font-size:0.72rem;font-weight:700;color:' + (isAct ? 'var(--neon)' : (isDone ? 'var(--hydrogen)' : 'var(--text-1)')) + ';">' +
+                        (isDone ? '✓ ' : (isAct ? '● ' : '')) + escapeHtml(an.label) +
+                      '</div>' +
+                      '<div style="font-family:var(--mono);font-size:0.67rem;color:var(--text-2);margin-top:2px;">' + escapeHtml(an.sub) + '</div>' +
+                    '</button>' +
+                    (aIdx < archNodes.length - 1 ? '<span class="state-arrow" aria-hidden="true">→</span>' : '') +
+                  '</div>'
+                );
+              }).join('') +
+            '</div>' +
+
+            '<div class="grid-4" style="margin-bottom:14px;">' +
+              '<div class="mini-card" style="border-color:rgba(34,211,238,0.4);">' +
+                '<h4><span>Active Workers</span><span class="tag tag-neon">RUNTIME</span></h4>' +
+                '<div style="font-family:var(--mono);font-size:1.05rem;font-weight:800;color:var(--neon);margin:4px 0;">' + escapeHtml(tel.activeWorkers) + '</div>' +
+                '<div class="progress-track" style="margin:6px 0;"><div class="progress-fill" style="width:' + tel.activeWorkersPct + '%;background:var(--neon);"></div></div>' +
+                '<p style="font-size:0.76rem;">' + escapeHtml(tel.activeWorkersDetail) + '</p>' +
+              '</div>' +
+
+              '<div class="mini-card" style="border-color:rgba(52,211,153,0.45);">' +
+                '<h4><span><code>issues</code> Ledger</span><span class="tag tag-hydrogen">KEEP 100%</span></h4>' +
+                '<div style="font-family:var(--mono);font-size:1.05rem;font-weight:800;color:var(--hydrogen);margin:4px 0;">' + escapeHtml(tel.issuesRows) + '</div>' +
+                '<div class="progress-track" style="margin:6px 0;"><div class="progress-fill" style="width:28%;background:var(--hydrogen);"></div></div>' +
+                '<p style="font-size:0.76rem;">' + escapeHtml(tel.issuesDetail) + '</p>' +
+              '</div>' +
+
+              '<div class="mini-card" style="border-color:' + (showBloat ? 'rgba(251,113,133,0.65)' : 'rgba(245,158,11,0.45)') + ';">' +
+                '<h4><span><code>wisps</code> Table</span><span class="tag ' + (showBloat ? 'tag-danger' : 'tag-amber') + '">' + (showBloat ? '7D BLOAT!' : 'PRUNE >1H') + '</span></h4>' +
+                '<div style="font-family:var(--mono);font-size:1.05rem;font-weight:800;color:' + wispBarColor + ';margin:4px 0;">' + escapeHtml(displayedWisps) + '</div>' +
+                '<div class="progress-track" style="margin:6px 0;"><div class="progress-fill" style="width:' + wispMeterPct + '%;background:' + wispBarColor + ';"></div></div>' +
+                '<p style="font-size:0.76rem;">' + escapeHtml(showBloat ? 'Unparked 30s patrols + 7d TTL = ~3,000+ wisps/day piling up in Dolt!' : tel.wispsDetail) + '</p>' +
+              '</div>' +
+
+              '<div class="mini-card" style="border-color:rgba(167,139,250,0.45);">' +
+                '<h4><span>Dolt Store Health</span><span class="tag ' + escapeHtml(doltBadgeClass) + '">' + escapeHtml(doltStatusLabel) + '</span></h4>' +
+                '<div style="font-family:var(--mono);font-size:0.96rem;font-weight:800;color:var(--text-0);margin:4px 0;">' + escapeHtml(doltHealthText) + '</div>' +
+                '<div class="progress-track" style="margin:6px 0;"><div class="progress-fill" style="width:' + ((showBloat && idx >= 4) ? '96' : '22') + '%;background:' + ((showBloat && idx >= 4) ? 'var(--danger)' : 'var(--carbon)') + ';"></div></div>' +
+                '<p style="font-size:0.76rem;">' + escapeHtml(doltDetailText) + '</p>' +
+              '</div>' +
+            '</div>' +
+
+            '<div class="callout callout-info" style="margin:0 0 12px;">' +
+              '<strong>' + escapeHtml(st.title) + ':</strong> ' + formatInlineCode(st.summary) +
+              '<ul class="takeaways-list" style="margin:8px 0 0;">' +
+                st.highlights.map(function (h) { return '<li>' + formatInlineCode(h) + '</li>'; }).join('') +
+              '</ul>' +
+            '</div>' +
+
+            '<div class="grid-2">' +
+              '<div class="mini-card">' +
+                '<h4><span>City &amp; Data-Plane State Snapshot</span><span class="tag tag-carbon">TELEMETRY</span></h4>' +
+                '<pre style="margin-top:8px;font-size:0.79rem;"><code>' + escapeHtml(st.stateSnapshot) + '</code></pre>' +
+              '</div>' +
+              '<div class="mini-card">' +
+                '<h4><span>Exact Stage 0' + st.num + ' Commands</span><span class="tag tag-amber">CLI</span></h4>' +
+                '<div class="cmd-code-wrap" style="margin-top:8px;">' +
+                  '<pre style="font-size:0.79rem;"><code>' + escapeHtml(st.commands) + '</code></pre>' +
+                  '<button class="btn btn-primary btn-sm copy-btn" data-copy-text="' + escapeHtml(st.commands) + '" type="button">Copy</button>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="interactive-box" style="margin:14px 0 0;border-color:' + (idx >= 5 ? 'var(--hydrogen)' : 'var(--border)') + ';">' +
+            '<div class="interactive-title">' +
+              '<span>Day-2 Data-Plane Architecture: Durable `issues` (KEEP) vs Ephemeral `wisps` (PRUNE)</span>' +
+              (idx < 6
+                ? '<button class="btn btn-success btn-sm" id="e2e-jump-cleanup" type="button">Jump to Stage 07 Wisp &amp; Dolt GC →</button>'
+                : '<span class="tag tag-hydrogen">STAGE 07 ACTIVE · 3-STEP HYGIENE PROTOCOL</span>') +
+            '</div>' +
+
+            '<div class="do-dont-grid" style="margin-top:0;margin-bottom:14px;">' +
+              '<div class="do-box">' +
+                '<div class="do-label">✓ KEEP FOREVER — `issues` Table (Durable Capability Ledger)</div>' +
+                '<p style="margin:0 0 6px;font-size:0.83rem;color:var(--text-1);">Stores epics, features, bug beads, <code>"X needs Y"</code> dependency graphs, read-only <code>mol-polecat-report</code> findings, and <strong>ADR-0009</strong> shipped metadata (<code>gc.work_outcome=shipped</code> + <code>gc.work_commit</code> SHA).</p>' +
+                '<div style="font-family:var(--mono);font-size:0.75rem;color:var(--hydrogen);">Typical footprint: ~20–100 high-signal rows/project · NEVER delete!</div>' +
+              '</div>' +
+              '<div class="dont-box">' +
+                '<div class="dont-label">✗ PRUNE AGGRESSIVELY — `wisps` Table (Ephemeral Scratch Runs)</div>' +
+                '<p style="margin:0 0 6px;font-size:0.83rem;color:var(--text-1);">Stores transient <code>order:*</code> tracking runs, <code>mol-do-work.*</code> / <code>mol-polecat-work.*</code> step wisps, and 30-second patrol heartbeats. Default <strong>7d retention + 30s orders = ~3,000+ wisps/day</strong> (10,000+ rows stalling <code>gc status</code> cache hydration &amp; <code>gc doctor</code>).</p>' +
+                '<div style="font-family:var(--mono);font-size:0.75rem;color:var(--amber);">Fix: Suspend idle rigs + <code>delete_after_close = "1h"</code> + batch delete + <code>dolt-gc</code>.</div>' +
+              '</div>' +
+            '</div>' +
+
+            '<div class="grid-3">' +
+              WISP_CLEANUP_PROTOCOL.map(function (item) {
+                return (
+                  '<div class="mini-card">' +
+                    '<h4><span>' + escapeHtml(item.step) + '</span><span class="tag ' + escapeHtml(item.tagClass) + '">' + escapeHtml(item.tag) + '</span></h4>' +
+                    '<div style="font-size:0.82rem;font-weight:600;color:var(--text-0);margin:4px 0 8px;">' + formatInlineCode(item.title) + '</div>' +
+                    '<div class="cmd-code-wrap">' +
+                      '<pre style="font-size:0.75rem;"><code>' + escapeHtml(item.snippet) + '</code></pre>' +
+                      '<button class="btn btn-sm copy-btn" data-copy-text="' + escapeHtml(item.snippet) + '" type="button">Copy</button>' +
+                    '</div>' +
+                  '</div>'
+                );
+              }).join('') +
+            '</div>' +
+          '</div>' +
+        '</div>';
+
+      host.querySelectorAll('[data-e2e-stage]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          simState.e2eStageIdx = Number(btn.getAttribute('data-e2e-stage'));
+          renderEndToEndSimulator(host);
+        });
+      });
+
+      const prevBtn = host.querySelector('#e2e-prev-btn');
+      if (prevBtn && !prevBtn._gctBound) {
+        prevBtn._gctBound = true;
+        prevBtn.addEventListener('click', function () {
+          if (simState.e2eStageIdx > 0) {
+            simState.e2eStageIdx -= 1;
+            renderEndToEndSimulator(host);
+          }
+        });
+      }
+
+      const nextBtn = host.querySelector('#e2e-next-btn');
+      if (nextBtn && !nextBtn._gctBound) {
+        nextBtn._gctBound = true;
+        nextBtn.addEventListener('click', function () {
+          if (simState.e2eStageIdx < END_TO_END_STAGES.length - 1) {
+            simState.e2eStageIdx += 1;
+            renderEndToEndSimulator(host);
+          }
+        });
+      }
+
+      const bloatBtn = host.querySelector('#e2e-toggle-bloat');
+      if (bloatBtn && !bloatBtn._gctBound) {
+        bloatBtn._gctBound = true;
+        bloatBtn.addEventListener('click', function () {
+          simState.e2eShowBloat = !simState.e2eShowBloat;
+          renderEndToEndSimulator(host);
+        });
+      }
+
+      const jumpCleanupBtn = host.querySelector('#e2e-jump-cleanup');
+      if (jumpCleanupBtn && !jumpCleanupBtn._gctBound) {
+        jumpCleanupBtn._gctBound = true;
+        jumpCleanupBtn.addEventListener('click', function () {
+          simState.e2eStageIdx = 6;
+          renderEndToEndSimulator(host);
+        });
+      }
+    }
+
+    /* ---------------- SIMULATOR 5: FREE-TOKEN WATERFALL (CLOUDFLARE + KILO) ---------------- */
+    function renderWaterfallSimulator(host) {
+      const wf = simState.waterfall;
+      const calc = computeFreeTokenWaterfall(wf);
+
+      const patrolOpts = [
+        { value: 'low', label: 'low — Suspend Idle Rigs + On-Demand Patrols (~120k tok/day)' },
+        { value: '24x7', label: '24x7 — Continuous Witness/Deacon Patrols & Hygiene Dogs (~480k tok/day)' }
+      ];
+      const researchOpts = [
+        { value: 'none', label: 'none — 0 Research Spikes / Audits Today' },
+        { value: 'moderate', label: 'moderate — 2–4 Parallel mol-polecat-report Audits (~360k tok/day)' },
+        { value: 'heavy', label: 'heavy — 10+ Deep Codebase & Perf Research Probes (~920k tok/day)' }
+      ];
+      const featureOpts = [
+        { value: 'small', label: 'small — 1–3 Scoped Feature Polecat Tasks (~300k tok/day)' },
+        { value: 'medium', label: 'medium — 4–8 Multi-File Convoy Polecat Tasks (~760k tok/day)' },
+        { value: 'large', label: 'large — 12+ Parallel Swarm Polecat Builds (~1.6M tok/day)' }
+      ];
+      const archOpts = [
+        { value: 'light', label: 'light — Quick Mayor Triage & Single Merge Gate (~160k tok/day)' },
+        { value: 'standard', label: 'standard — Daily Mayor mol-idea-to-plan + Refinery (~320k tok/day)' },
+        { value: 'intensive', label: 'intensive — Multi-Epic Architecture + Review Quorums (~680k tok/day)' }
+      ];
+      const privacyOpts = [
+        { value: 'public', label: 'Public / Open-Source Repo (Allow $0/M app.kilo.ai :free Polecats)' },
+        { value: 'private', label: 'Private / Confidential Code (Block :free Prompt-Logging Endpoints!)' }
+      ];
+
+      const savedBadgeClass = calc.paidQuotaSavedPct >= 60
+        ? 'tag-hydrogen'
+        : (calc.paidQuotaSavedPct >= 25 ? 'tag-neon' : 'tag-amber');
+
+      host.innerHTML =
+        '<div class="card">' +
+          '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">' +
+            '<div>' +
+              '<div class="lesson-kicker">Simulator 5 of 5 · Multi-Provider Token Economics</div>' +
+              '<h3 style="margin:0;font-size:1.16rem;">Free-Token Waterfall &amp; <code>city.toml</code> Optimizer (Cloudflare + app.kilo.ai)</h3>' +
+            '</div>' +
+            '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">' +
+              '<span class="tag ' + savedBadgeClass + '">Paid Quota Saved: ' + calc.paidQuotaSavedPct + '%</span>' +
+              '<span class="tag tag-neon">CF Free Neurons: ' + calc.neuronsUsed.toLocaleString('en-US') + ' / 10,000</span>' +
+              '<span class="tag ' + (calc.isPrivate ? 'tag-danger' : 'tag-hydrogen') + '">' +
+                (calc.isPrivate ? '🔒 PRIVATE / CONFIDENTIAL GUARD' : '🌐 PUBLIC / OSS MODE') +
+              '</span>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="why-box">' +
+            '<strong>The 4-Tier Zero-Cost Waterfall:</strong> Stop burning scarce Carbon/Opus quota on 30-second patrols, Dolt cleanup Dogs, or routine OSS coding! Cache repeated patrol prompts at <strong>0 Neurons</strong> via Cloudflare AI Gateway, absorb background Dogs &amp; digests with <strong>10,000 free Cloudflare Neurons/day</strong>, route Public/OSS Polecats &amp; <code>mol-polecat-report</code> spikes to verified <strong>Kilo CLI v7.8.40 <code>:free</code></strong> models, and reserve paid Carbon/Opus strictly for <code>gastown.mayor</code>, <code>mol-idea-to-plan</code>, and <code>Refinery</code>.' +
+          '</div>' +
+
+          (calc.isPrivate ? (
+            '<div class="callout callout-danger" id="wf-privacy-warning-banner">' +
+              '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">' +
+                '<strong>🔒 PRIVATE / CONFIDENTIAL CODE WARNING — Free-Endpoint Prompt-Logging Guard Active</strong>' +
+                '<span class="tag tag-danger">app.kilo.ai :free BYPASSED FOR CODE</span>' +
+              '</div>' +
+              '<div>' + escapeHtml(calc.privacyWarning) + '</div>' +
+            '</div>'
+          ) : '') +
+
+          '<div class="interactive-box" style="margin:14px 0;">' +
+            '<div class="interactive-title">' +
+              '<span>1. Daily City Workload Profile &amp; Repo Privacy Mode</span>' +
+              '<span style="color:var(--text-1);">Est. Total Volume: ~' + calc.totalTokensK.toLocaleString('en-US') + 'k tokens/day</span>' +
+            '</div>' +
+
+            '<div class="builder-controls" style="margin-top:6px;">' +
+              '<div class="field">' +
+                '<label for="wf-patrols">Background Patrols &amp; Dogs</label>' +
+                '<select class="select" id="wf-patrols">' +
+                  patrolOpts.map(function (o) {
+                    return '<option value="' + escapeHtml(o.value) + '" ' + (wf.patrols === o.value ? 'selected' : '') + '>' + escapeHtml(o.label) + '</option>';
+                  }).join('') +
+                '</select>' +
+              '</div>' +
+              '<div class="field">' +
+                '<label for="wf-research">Research &amp; Audit Spikes</label>' +
+                '<select class="select" id="wf-research">' +
+                  researchOpts.map(function (o) {
+                    return '<option value="' + escapeHtml(o.value) + '" ' + (wf.research === o.value ? 'selected' : '') + '>' + escapeHtml(o.label) + '</option>';
+                  }).join('') +
+                '</select>' +
+              '</div>' +
+              '<div class="field">' +
+                '<label for="wf-features">Feature Polecat Tasks</label>' +
+                '<select class="select" id="wf-features">' +
+                  featureOpts.map(function (o) {
+                    return '<option value="' + escapeHtml(o.value) + '" ' + (wf.features === o.value ? 'selected' : '') + '>' + escapeHtml(o.label) + '</option>';
+                  }).join('') +
+                '</select>' +
+              '</div>' +
+              '<div class="field">' +
+                '<label for="wf-architecture">Deep Architecture &amp; Refinery</label>' +
+                '<select class="select" id="wf-architecture">' +
+                  archOpts.map(function (o) {
+                    return '<option value="' + escapeHtml(o.value) + '" ' + (wf.architecture === o.value ? 'selected' : '') + '>' + escapeHtml(o.label) + '</option>';
+                  }).join('') +
+                '</select>' +
+              '</div>' +
+            '</div>' +
+
+            '<div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);">' +
+              '<div style="font-size:0.75rem;font-family:var(--mono);color:var(--text-2);text-transform:uppercase;margin-bottom:8px;">2. Free-Tier Layers &amp; Repo Privacy Guard</div>' +
+              '<div class="grid-2">' +
+                '<label class="mini-card clickable" for="wf-cf-workers" style="display:flex;gap:10px;align-items:flex-start;border-color:' + (wf.cloudflareWorkersAi ? 'var(--hydrogen)' : 'var(--border)') + ';">' +
+                  '<input type="checkbox" id="wf-cf-workers" ' + (wf.cloudflareWorkersAi ? 'checked' : '') + ' style="width:18px;height:18px;margin-top:2px;accent-color:var(--hydrogen);" />' +
+                  '<div>' +
+                    '<div style="font-weight:700;font-size:0.88rem;color:var(--text-0);">Cloudflare Workers AI Free Tier <span class="tag tag-hydrogen">10,000 Neurons/day</span></div>' +
+                    '<p style="margin-top:4px;font-size:0.78rem;">Resets <code>00:00 UTC</code> · OpenAI-compatible <code>/client/v4/accounts/&lt;ACCOUNT_ID&gt;/ai/v1</code> · <code>@cf/qwen/qwen2.5-coder-32b-instruct</code> &amp; <code>@cf/meta/llama-3.3-70b-instruct-fp8-fast</code>.</p>' +
+                  '</div>' +
+                '</label>' +
+
+                '<label class="mini-card clickable" for="wf-cf-gateway" style="display:flex;gap:10px;align-items:flex-start;border-color:' + (wf.cloudflareGateway ? 'var(--neon)' : 'var(--border)') + ';">' +
+                  '<input type="checkbox" id="wf-cf-gateway" ' + (wf.cloudflareGateway ? 'checked' : '') + ' style="width:18px;height:18px;margin-top:2px;accent-color:var(--neon);" />' +
+                  '<div>' +
+                    '<div style="font-weight:700;font-size:0.88rem;color:var(--text-0);">Cloudflare AI Gateway (Free Tier) <span class="tag tag-neon">0-Token Cache</span></div>' +
+                    '<p style="margin-top:4px;font-size:0.78rem;"><code>https://gateway.ai.cloudflare.com/v1/&lt;ACCOUNT_ID&gt;/&lt;GATEWAY&gt;/compat</code> — caches repeated patrol/lint prompts at <strong>0 Neurons</strong> + rate-limit failover.</p>' +
+                  '</div>' +
+                '</label>' +
+
+                '<label class="mini-card clickable" for="wf-kilo-free" style="display:flex;gap:10px;align-items:flex-start;border-color:' + (calc.kiloRoutingAllowed ? 'var(--amber)' : (calc.isPrivate ? 'var(--danger)' : 'var(--border)')) + ';">' +
+                  '<input type="checkbox" id="wf-kilo-free" ' + (wf.kiloFree ? 'checked' : '') + ' style="width:18px;height:18px;margin-top:2px;accent-color:var(--amber);" />' +
+                  '<div>' +
+                    '<div style="font-weight:700;font-size:0.88rem;color:var(--text-0);">Kilo Code CLI (<code>v7.8.40</code>) &amp; <code>app.kilo.ai</code> Free Models <span class="tag ' + (calc.isPrivate ? 'tag-danger' : 'tag-amber') + '">' + (calc.isPrivate ? 'Guarded on Private' : '$0/M :free') + '</span></div>' +
+                    '<p style="margin-top:4px;font-size:0.78rem;">Real <code>$0/M</code> models: <code>kilo/kilo-auto/free</code>, <code>kilo/z-ai/glm-5.3:free</code>, <code>kilo/nvidia/nemotron-3-ultra-550b-a55b:free</code>, <code>kilo/nvidia/nemotron-3.5-lightning:free</code>.</p>' +
+                  '</div>' +
+                '</label>' +
+
+                '<div class="mini-card" style="border-color:' + (calc.isPrivate ? 'var(--danger)' : 'var(--neon)') + ';">' +
+                  '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;">' +
+                    '<label for="wf-privacy-mode" style="font-weight:700;font-size:0.88rem;color:var(--text-0);">4. Repo Privacy Mode</label>' +
+                    '<span class="tag ' + (calc.isPrivate ? 'tag-danger' : 'tag-neon') + '">' + (calc.isPrivate ? 'CONFIDENTIAL' : 'PUBLIC / OSS') + '</span>' +
+                  '</div>' +
+                  '<select class="select" id="wf-privacy-mode" style="width:100%;margin-bottom:6px;">' +
+                    privacyOpts.map(function (p) {
+                      return '<option value="' + escapeHtml(p.value) + '" ' + (wf.privacyMode === p.value ? 'selected' : '') + '>' + escapeHtml(p.label) + '</option>';
+                    }).join('') +
+                  '</select>' +
+                  '<p style="font-size:0.76rem;">Private mode automatically routes feature code away from <code>app.kilo.ai</code> trial <code>:free</code> prompt-logging endpoints to subscription Antigravity Neon/Carbon.</p>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="interactive-box" style="margin:14px 0;">' +
+            '<div class="interactive-title">' +
+              '<span>Live Output 1 · 4-Tier Role Routing Waterfall Visual</span>' +
+              '<span style="color:var(--hydrogen);font-weight:800;">Estimated Paid Quota Saved: ' + calc.paidQuotaSavedPct + '% (' + calc.freeTokensK.toLocaleString('en-US') + 'k / ' + calc.totalTokensK.toLocaleString('en-US') + 'k tok/day free)</span>' +
+            '</div>' +
+
+            '<div style="background:var(--bg-1);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px;margin-bottom:14px;">' +
+              '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px;font-family:var(--mono);font-size:0.77rem;">' +
+                '<span>Free / Cached Absorption: <strong style="color:var(--hydrogen);">' + calc.paidQuotaSavedPct + '%</strong> (' + calc.freeTokensK.toLocaleString('en-US') + 'k tok/day at $0)</span>' +
+                '<span>Paid Carbon/Neon/Opus Reserve: <strong style="color:var(--carbon);">' + (100 - calc.paidQuotaSavedPct) + '%</strong> (' + calc.paidTokensK.toLocaleString('en-US') + 'k tok/day)</span>' +
+              '</div>' +
+              '<div class="progress-track" style="height:12px;">' +
+                '<div class="progress-fill" style="width:' + calc.paidQuotaSavedPct + '%;background:linear-gradient(90deg, var(--neon), var(--hydrogen), var(--amber));"></div>' +
+              '</div>' +
+            '</div>' +
+
+            '<div class="grid-2">' +
+              calc.tiers.map(function (t) {
+                const borderCol = t.blockedByPrivacy
+                  ? 'rgba(251,113,133,0.65)'
+                  : (t.enabled ? (t.tierNum === 0 ? 'var(--neon)' : (t.tierNum === 1 ? 'var(--hydrogen)' : (t.tierNum === 2 ? 'var(--amber)' : 'var(--carbon)'))) : 'var(--border)');
+                return (
+                  '<div class="mini-card" style="border-color:' + borderCol + ';">' +
+                    '<h4>' +
+                      '<span>' + escapeHtml(t.shortLabel) + '</span>' +
+                      '<span class="tag ' + escapeHtml(t.tagClass) + '">' + t.sharePct + '% · ' + t.tokensK.toLocaleString('en-US') + 'k tok</span>' +
+                    '</h4>' +
+                    '<div style="font-family:var(--mono);font-size:0.73rem;color:var(--text-1);margin:4px 0 6px;">' +
+                      '<strong>Status:</strong> ' + escapeHtml(t.statusLabel) + ' · <strong>Cost:</strong> ' + escapeHtml(t.costLabel) +
+                    '</div>' +
+                    '<div class="progress-track" style="margin:6px 0 8px;">' +
+                      '<div class="progress-fill" style="width:' + Math.max(t.enabled ? 4 : 0, t.sharePct) + '%;background:' + borderCol + ';"></div>' +
+                    '</div>' +
+                    '<div style="font-size:0.79rem;color:var(--text-0);margin-bottom:5px;"><strong>Routed Roles:</strong> ' + escapeHtml(t.roles) + '</div>' +
+                    '<div style="margin-bottom:6px;">' +
+                      t.models.map(function (m) {
+                        return '<span class="tag" style="margin-right:4px;margin-top:3px;font-size:0.69rem;">' + escapeHtml(m) + '</span>';
+                      }).join('') +
+                    '</div>' +
+                    '<p style="font-size:0.77rem;">' + escapeHtml(t.note) + '</p>' +
+                  '</div>'
+                );
+              }).join('') +
+            '</div>' +
+          '</div>' +
+
+          '<div class="grid-2">' +
+            '<div>' +
+              '<div class="lesson-kicker" style="margin-bottom:6px;">Live Output 2A · Copy-Ready `city.toml` (Verified `kilo` v7.8.40 Flags)</div>' +
+              '<div class="cmd-code-wrap">' +
+                '<pre style="max-height:430px;overflow:auto;font-size:0.77rem;"><code>' + escapeHtml(calc.cityToml) + '</code></pre>' +
+                '<button class="btn btn-primary btn-sm copy-btn" data-copy-text="' + escapeHtml(calc.cityToml) + '" type="button">Copy city.toml</button>' +
+              '</div>' +
+            '</div>' +
+            '<div>' +
+              '<div class="lesson-kicker" style="margin-bottom:6px;">Live Output 2B · Copy-Ready `~/.config/kilo/kilo.json` (CF Gateway + `:free`)</div>' +
+              '<div class="cmd-code-wrap">' +
+                '<pre style="max-height:430px;overflow:auto;font-size:0.77rem;"><code>' + escapeHtml(calc.kiloJson) + '</code></pre>' +
+                '<button class="btn btn-sm copy-btn" data-copy-text="' + escapeHtml(calc.kiloJson) + '" type="button">Copy kilo.json</button>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+
+      [
+        { id: 'wf-patrols', key: 'patrols' },
+        { id: 'wf-research', key: 'research' },
+        { id: 'wf-features', key: 'features' },
+        { id: 'wf-architecture', key: 'architecture' },
+        { id: 'wf-privacy-mode', key: 'privacyMode' }
+      ].forEach(function (item) {
+        const sel = host.querySelector('#' + item.id);
+        if (sel && !sel._gctBound) {
+          sel._gctBound = true;
+          sel.addEventListener('change', function () {
+            simState.waterfall[item.key] = sel.value;
+            renderWaterfallSimulator(host);
+          });
+        }
+      });
+
+      [
+        { id: 'wf-cf-workers', key: 'cloudflareWorkersAi' },
+        { id: 'wf-cf-gateway', key: 'cloudflareGateway' },
+        { id: 'wf-kilo-free', key: 'kiloFree' }
+      ].forEach(function (item) {
+        const chk = host.querySelector('#' + item.id);
+        if (chk && !chk._gctBound) {
+          chk._gctBound = true;
+          chk.addEventListener('change', function () {
+            simState.waterfall[item.key] = Boolean(chk.checked);
+            renderWaterfallSimulator(host);
           });
         }
       });
@@ -1333,8 +2684,10 @@
   window.GCT.SIMULATORS = {
     LIFECYCLE_MODES: LIFECYCLE_MODES,
     DAG_PRESETS: DAG_PRESETS,
+    END_TO_END_STAGES: END_TO_END_STAGES,
     mountSimulators: mountSimulators,
     recommendFormulaAndTier: recommendFormulaAndTier,
-    computeDagState: computeDagState
+    computeDagState: computeDagState,
+    computeFreeTokenWaterfall: computeFreeTokenWaterfall
   };
 })();
