@@ -1,5 +1,9 @@
 # Gas_City_Tutor (v2.1 — Cloud-Ready & Gas City PackV2 Edition)
 
+- **Live Web App:** <https://gas-city-tutor.ralph-behnke91.workers.dev>
+- **Live AI `/llms.txt`:** <https://gas-city-tutor.ralph-behnke91.workers.dev/llms.txt>
+- **GitHub Repository & Gas City Pack:** <https://github.com/behnker/Gas_City_Tutor>
+
 An interactive, zero-dependency web tutor, playbook generator, visual mental-model simulator, simulated `gc` terminal sandbox, and **importable Gas City PackV2 (`gc tutor`)** for mastering **Gas City (`gc`)** + **Antigravity (`agy`)** multi-agent orchestration.
 
 Built specifically to take learners who **know nothing about Gas City** all the way to confidently orchestrating multi-agent builds for **full applications, new features, deep research, and recurring/event-driven task automation** — accessible as a hosted web app, an AI-readable `/llms.txt` reference, or an offline CLI pack inside any Gas City workspace.
@@ -65,9 +69,9 @@ Configured out of the box via [`wrangler.toml`](wrangler.toml) and [`_headers`](
    - **Build command:** *(leave empty)*
    - **Build output directory:** `.`
 2. Every push to `main` deploys to production, and every Polecat `mol-polecat-work` feature branch automatically receives its own **live preview URL** (`https://<branch>.gas-city-tutor.pages.dev`) before Refinery merges!
-3. Or deploy directly from your terminal via Wrangler:
+3. Or deploy directly from your terminal via Wrangler (Cloudflare Pages / Workers Static Assets, with [`.assetsignore`](.assetsignore) automatically excluding local `.beads/` and `.gc/` runtime files):
    ```bash
-   npx wrangler pages deploy . --project-name=gas-city-tutor
+   npx wrangler deploy
    ```
 
 ### Option B: GitHub Pages (with Automated Smoke-Test Gate)
@@ -82,8 +86,8 @@ Included in [`.github/workflows/ci-and-deploy.yml`](.github/workflows/ci-and-dep
 `Gas_City_Tutor` is also a valid **PackV2** Gas City pack (`[pack] name = "tutor"`, validated by `gc lint`). Any `gc` user can import it directly into their city:
 
 ```bash
-# Import from GitHub (or a local path during development)
-gc import add https://github.com/<org>/Gas_City_Tutor
+# Import into any Gas City from GitHub
+gc import add https://github.com/behnker/Gas_City_Tutor
 ```
 
 Once imported, users and agents get:

@@ -1,6 +1,8 @@
 # Gas_City_Tutor — Interactive Zero-to-Mastery Gas City (gc) tutor & best-practices pack.
 # Import into any city via:
-#   gc import add https://github.com/<org>/Gas_City_Tutor
+#   gc import add https://github.com/behnker/Gas_City_Tutor
+# Live Web Tutor:
+#   https://gas-city-tutor.ralph-behnke91.workers.dev
 # Exposes `gc tutor serve`, `gc tutor guide`, `gc tutor test`, and skill `tutor.best-practices`.
 
 [pack]

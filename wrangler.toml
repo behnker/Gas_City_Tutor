@@ -1,35 +1,18 @@
-# Cloudflare Pages zero-build configuration for Gas_City_Tutor
+# Cloudflare Pages / Workers Static Assets zero-build config for Gas_City_Tutor
+# Live URL: https://gas-city-tutor.ralph-behnke91.workers.dev
+# GitHub:   https://github.com/behnker/Gas_City_Tutor
 #
-# Gas_City_Tutor is a zero-dependency static web application (index.html,
-# css/styles.css, js/*.js, llms.txt, _headers) that requires no build step.
+# Deploy directly from repo root (.assetsignore excludes .beads/, .gc/, CLI files):
+#   npx wrangler deploy
 #
-# ---------------------------------------------------------------------------
-# Option A: Git-connected Cloudflare Pages (Recommended)
-# ---------------------------------------------------------------------------
-# 1. In the Cloudflare Dashboard -> Workers & Pages -> Create -> Pages ->
-#    Connect to Git, select this repository.
-# 2. Set:
-#      - Production branch: main
-#      - Build command:     (leave empty — zero-build static site)
-#      - Build output dir:  .
-# 3. Every push to `main` deploys automatically to production, and every
-#    Polecat `mol-polecat-work` feature branch automatically receives an
-#    isolated preview URL at:
-#      https://<branch>.gas-city-tutor.pages.dev
-#
-# ---------------------------------------------------------------------------
-# Option B: Direct CLI Deploy (Wrangler)
-# ---------------------------------------------------------------------------
-# Deploy directly from your terminal (requires Cloudflare auth via
-# `npx wrangler login` or CLOUDFLARE_API_TOKEN + CLOUDFLARE_ACCOUNT_ID):
-#
-#   npx wrangler pages deploy . --project-name=gas-city-tutor
-#
-# Local preview with Cloudflare Pages headers (_headers):
-#
-#   npx wrangler pages dev .
-# ---------------------------------------------------------------------------
+# Local preview with Cloudflare edge runtime & _headers:
+#   npx wrangler dev
 
 name = "gas-city-tutor"
-compatibility_date = "2026-12-01"
-pages_build_output_dir = "."
+compatibility_date = "2026-12-08"
+
+[observability]
+enabled = true
+
+[assets]
+directory = "."
