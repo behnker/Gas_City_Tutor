@@ -4,7 +4,7 @@
   window.GCT = window.GCT || {};
 
   /* =========================================================================
-   * 1. VERIFIED gc CLI REFERENCE (69 commands across 10 categories)
+   * 1. VERIFIED gc CLI REFERENCE (75 commands across 12 categories)
    * ========================================================================= */
   const CLI_COMMANDS = [
     // --- Getting Started (6) ---
@@ -577,11 +577,63 @@
       cmd: 'df -T . "$HOME/gas-city" "$HOME/projects"',
       desc: 'Confirms your city and project rigs live on native WSL2 `ext4` (not `/mnt/c` 9P), avoiding severe I/O stalls on Dolt commits, Git worktrees, and `flock` locks.',
       tags: ['wsl2', 'ext4', 'df', 'filesystem', 'performance', 'agy-gc', '9p']
+    },
+
+    // --- Dolt & Health (4) ---
+    {
+      id: 'wisp-sql-audit',
+      cat: 'Dolt & Health',
+      title: 'Audit Ephemeral Wisp Accumulation (SQL)',
+      cmd: 'gc bd sql "SELECT status, issue_type, count(*) FROM wisps GROUP BY status, issue_type"',
+      desc: 'Audit ephemeral wisp accumulation directly in Dolt (separate from the durable `issues` table) to spot runaway closed `order:*` tracking wisps before they slow queries.',
+      tags: ['wisp', 'wisps', 'sql', 'dolt', 'audit', 'health', 'hygiene', 'bd']
+    },
+    {
+      id: 'wisp-order-sweep',
+      cat: 'Dolt & Health',
+      title: 'Sweep Expired Order Tracking Wisps',
+      cmd: 'gc order sweep-tracking --confirm',
+      desc: 'Prune expired closed `order:*` tracking wisps per `[beads.policies.order_tracking].delete_after_close = "1h"`. Omit `--confirm` first for a dry-run count.',
+      tags: ['wisp', 'order', 'sweep-tracking', 'cleanup', 'dolt', 'policy', 'hygiene']
+    },
+    {
+      id: 'wisp-batch-delete',
+      cat: 'Dolt & Health',
+      title: 'Fast Batch Delete Expired Wisps',
+      cmd: 'gc bd delete --from-file expired-wisps.txt --force',
+      desc: 'Fast batch deletion of thousands of expired closed `order:*` wisps in one operation without 1-by-1 Dolt commit stalls.',
+      tags: ['wisp', 'bd', 'delete', 'batch', 'from-file', 'dolt', 'cleanup', 'hygiene']
+    },
+    {
+      id: 'dolt-maintenance-gc',
+      cat: 'Dolt & Health',
+      title: 'Reclaim Dolt Storage Blocks & Verify Maintenance',
+      cmd: 'gc maintenance dolt-gc && gc maintenance status',
+      desc: 'Reclaim on-disk Dolt storage blocks after bulk wisp cleanup (requires `[maintenance.dolt] enabled = true` in `city.toml`) and inspect maintenance status.',
+      tags: ['dolt', 'maintenance', 'dolt-gc', 'gc', 'storage', 'compact', 'wisp', 'health']
+    },
+
+    // --- Free Tiers / Kilo & CF (2) ---
+    {
+      id: 'kilo-models-free',
+      cat: 'Free Tiers / Kilo & CF',
+      title: 'List Live $0/M Free Models on app.kilo.ai',
+      cmd: "kilo models | grep -E ':free|kilo-auto'",
+      desc: 'List live `$0/M` free coding & reasoning models from `app.kilo.ai` (`kilo/kilo-auto/free`, `kilo/z-ai/glm-5.3:free`, `kilo/nvidia/nemotron-3-ultra-550b-a55b:free`).',
+      tags: ['kilo', 'models', 'free', 'kilo-auto', 'glm-5.3', 'nemotron', 'tokens', 'cloudflare']
+    },
+    {
+      id: 'kilo-headless-run',
+      cat: 'Free Tiers / Kilo & CF',
+      title: 'Run Autonomous Headless Kilo CLI Task ($0/M)',
+      cmd: 'kilo run --auto -m kilo/kilo-auto/free "Audit tests and report summary"',
+      desc: 'Execute an autonomous headless Kilo CLI run using `$0/M` Auto-Free routing (`kilo/kilo-auto/free`), ideal for zero-cost background probes, Dogs, and OSS rigs.',
+      tags: ['kilo', 'run', 'auto', 'headless', 'free', 'kilo-auto', 'cli', 'tokens']
     }
   ];
 
   /* =========================================================================
-   * 2. INTERACTIVE WORKFLOW BUILDER TEMPLATES (9 patterns: sling-formula + 8)
+   * 2. INTERACTIVE WORKFLOW BUILDER TEMPLATES (10 patterns: sling-formula + 9)
    * ========================================================================= */
   const WORKFLOW_TEMPLATES = [
     { id: 'sling-formula', label: '1. Sling Task onto Formula (Default Dispatch)' },
@@ -592,7 +644,8 @@
     { id: 'order-automation', label: '6. Scheduled / Event Automation (orders/*.toml)' },
     { id: 'worker-lifecycle', label: '7. Pool Worker Lifecycle (Hook -> ADR-0009 -> Drain)' },
     { id: 'mail-vs-nudge', label: '8. Nudge vs. Durable Mail + Inbox Zero Protocol' },
-    { id: 'agy-toml', label: '9. WSL2 city.toml (Carbon / Neon / Hydrogen + agy-gc)' }
+    { id: 'agy-toml', label: '9. WSL2 city.toml (Carbon / Neon / Hydrogen + agy-gc)' },
+    { id: 'kilo-cf-free-toml', label: 'Free-Token Waterfall: Cloudflare + app.kilo.ai (city.toml)' }
   ];
 
   function escapeShellDoubleQuotes(str) {
@@ -836,6 +889,88 @@
           '',
           '# Apply & inspect resolved config',
           'gc reload --soft && gc config show'
+        ].join('\n');
+
+      case 'kilo-cf-free-toml':
+        return [
+          '# =========================================================================',
+          '# Free-Token Waterfall: Cloudflare Workers AI (10k Neurons/day) + app.kilo.ai',
+          '# Rig: ' + rig + ' | Goal: ' + safeTask,
+          '# =========================================================================',
+          '',
+          '# 1) ~/.config/kilo/kilo.json — Wire Cloudflare Workers AI + AI Gateway Caching',
+          'mkdir -p ~/.config/kilo',
+          'cat <<\'EOF\' > ~/.config/kilo/kilo.json',
+          '{',
+          '  "$schema": "https://kilo.ai/config.json",',
+          '  "provider": {',
+          '    "cloudflare-workers-ai": {',
+          '      "npm": "@ai-sdk/openai-compatible",',
+          '      "name": "Cloudflare Workers AI (AI Gateway Cached)",',
+          '      "options": {',
+          '        "baseURL": "https://gateway.ai.cloudflare.com/v1/<CF_ACCOUNT_ID>/<CF_GATEWAY_ID>/workers-ai/v1",',
+          '        "apiKey": "{env:CF_API_TOKEN}",',
+          '        "headers": {',
+          '          "cf-aig-cache-ttl": "3600"',
+          '        }',
+          '      },',
+          '      "models": {',
+          '        "@cf/qwen/qwen2.5-coder-32b-instruct": { "name": "Qwen 2.5 Coder 32B (10k Neurons/day)" },',
+          '        "@cf/meta/llama-3.3-70b-instruct-fp8-fast": { "name": "Llama 3.3 70B FP8 Fast (10k Neurons/day)" }',
+          '      }',
+          '    }',
+          '  }',
+          '}',
+          'EOF',
+          '',
+          '# 2) ~/gas-city/city.toml — Wisp/Dolt Hygiene + Free Providers + Agent Patches',
+          '[beads.policies.order_tracking]',
+          'delete_after_close = "1h"',
+          '',
+          '[maintenance.dolt]',
+          'enabled = true',
+          '',
+          '[providers.kilo-free]',
+          'display_name = "Kilo.ai Auto-Free ($0/M)"',
+          'command = "kilo"',
+          'args = ["run", "--auto", "-m", "kilo/kilo-auto/free"]',
+          'prompt_mode = "arg"',
+          'process_names = ["kilo"]',
+          '',
+          '[providers.kilo-cf-workers-ai]',
+          'display_name = "Cloudflare Workers AI (10k Free Neurons/day via AI Gateway)"',
+          'command = "kilo"',
+          'args = ["run", "--auto", "-m", "cloudflare-workers-ai/@cf/qwen/qwen2.5-coder-32b-instruct"]',
+          'prompt_mode = "arg"',
+          'process_names = ["kilo"]',
+          '',
+          '# Role Patches: Reserve Carbon (agy) for Mayor & Refinery; Dogs & OSS Rig on Free Tiers',
+          '[[patches.agent]]',
+          'name = "gastown.mayor"',
+          'provider = "agy"                 # Carbon: architecture, synthesis & orchestration',
+          '',
+          '[[patches.agent]]',
+          'dir = "' + rig + '"',
+          'name = "gastown.refinery"',
+          'provider = "agy"                 # Carbon: rebase verification & conflict resolution',
+          '',
+          '[[patches.agent]]',
+          'name = "bd.dog"',
+          'provider = "kilo-cf-workers-ai"  # CF 10k free Neurons/day for Dolt & wisp sweeps',
+          '',
+          '[[patches.agent]]',
+          'name = "gastown.dog"',
+          'provider = "kilo-cf-workers-ai"  # CF 10k free Neurons/day for city maintenance',
+          '',
+          '[[patches.agent]]',
+          'dir = "' + rig + '"',
+          'name = "gastown.polecat"',
+          'provider = "kilo-free"           # Kilo $0/M :free models for OSS rig coding beads',
+          '',
+          '# 3) Reload config, verify live :free models, and audit spend + wisp health',
+          'gc reload --soft && gc config show',
+          "kilo models | grep -E ':free|kilo-auto'",
+          'gc costs && kilo stats'
         ].join('\n');
 
       case 'sling-formula':

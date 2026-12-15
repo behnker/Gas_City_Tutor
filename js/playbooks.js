@@ -134,6 +134,29 @@
         'Deploying a custom `pack.toml` without running `gc lint` and `gc order check` first, causing silent trigger mismatches.',
         'Forgetting cooldown intervals on event-triggered orders (`bead.updated`), creating feedback loops when the order itself updates a bead.'
       ]
+    },
+    {
+      id: 'free-token-stack',
+      num: '05',
+      title: 'Maximize Free Tokens (Cloudflare + app.kilo.ai)',
+      shortTitle: 'Free-Token Stack',
+      tagline: 'Install @kilocode/cli (kilo v7.8.40) -> Discover :free models -> Wire CF 10k Neurons + AI Gateway -> Patch Dogs/OSS rigs -> Track spend',
+      defaultGoal: 'Route Dogs & OSS rigs onto Cloudflare 10k Neurons + Kilo :free while reserving Carbon for Mayor & Refinery',
+      tags: ['kilo v7.8.40', ':free Models', 'CF Workers AI', 'AI Gateway', 'gc costs'],
+      whyItWorks:
+        'Combining Cloudflare Workers AI (10,000 free Neurons/day behind Cloudflare AI Gateway caching) with `app.kilo.ai` `$0/M` `:free` models (`kilo/kilo-auto/free`, `kilo/z-ai/glm-5.3:free`, `kilo/nvidia/nemotron-3-ultra-550b-a55b:free`) eliminates paid token burn on background maintenance Dogs (`bd.dog`, `gastown.dog`) and routine OSS rig tasks—preserving flagship Carbon (`agy`) quota strictly for `gastown.mayor` and `gastown.refinery`.',
+      bestPractices: [
+        'Install `@kilocode/cli` (`kilo v7.8.40`) and query live `$0/M` models with `kilo models | grep -E \':free|kilo-auto\'`, defaulting pools to `kilo/kilo-auto/free` for automatic fallback.',
+        'Proxy Cloudflare Workers AI (10,000 free Neurons/day) through Cloudflare AI Gateway in `~/.config/kilo/kilo.json` to gain response caching, analytics, and rate-limit protection.',
+        'Use `[[patches.agent]]` in `city.toml` to route `bd.dog`, `gastown.dog`, and OSS rig pools onto `kilo-cf-workers-ai` / `kilo-free` while pinning `gastown.mayor` and `gastown.refinery` to Carbon (`agy`).',
+        'Pair free-tier automation with `[beads.policies.order_tracking] delete_after_close = "1h"` and `[maintenance.dolt] enabled = true`, and audit spend regularly via `gc costs` and `kilo stats`.'
+      ],
+      pitfalls: [
+        'Hardcoding a single `:free` model slug without keeping `kilo/kilo-auto/free` ready — upstream free pools occasionally throttle or rotate.',
+        'Downgrading `gastown.mayor` or `gastown.refinery` to small free models — multi-rig orchestration and rebase conflict resolution belong on Carbon (`agy`).',
+        'Committing raw `CF_API_TOKEN` credentials into tracked Git files instead of injecting `{env:CF_API_TOKEN}` inside `~/.config/kilo/kilo.json`.',
+        'Forgetting to suspend idle rigs (`gc rig suspend <rig>`) and sweep expired `order:*` wisps (`gc order sweep-tracking --confirm`) after shipping.'
+      ]
     }
   ];
 
@@ -169,6 +192,22 @@
       reviewAgent: 'agy',
       reviewLabel: 'Carbon (`agy`)',
       reviewTone: 'carbon'
+    },
+    'free-waterfall-cf-kilo': {
+      id: 'free-waterfall-cf-kilo',
+      label: 'Free-Tier Waterfall (Cloudflare 10k Neurons + Kilo :free + Carbon Mayor)',
+      plannerAgent: 'agy',
+      plannerLabel: 'Carbon (`agy`)',
+      plannerTone: 'carbon',
+      workerAgent: 'kilo-free',
+      workerLabel: 'Kilo :free (`kilo-free`)',
+      workerTone: 'neon',
+      fastAgent: 'kilo-cf-workers-ai',
+      fastLabel: 'CF 10k Neurons (`kilo-cf-workers-ai`)',
+      fastTone: 'hydrogen',
+      reviewAgent: 'agy',
+      reviewLabel: 'Carbon (`agy`)',
+      reviewTone: 'carbon'
     }
   };
 
@@ -186,7 +225,9 @@
         ? input.scaleMode
         : 'parallel-convoy';
     const modelStrategy =
-      input.modelStrategy === 'balanced-neon' ? 'balanced-neon' : 'tiered-carbon-neon-hydrogen';
+      MODEL_STRATEGIES[input.modelStrategy]
+        ? input.modelStrategy
+        : 'tiered-carbon-neon-hydrogen';
     const goalSummary = sanitizeShellArg(input.goalSummary, mission.defaultGoal);
     const safeGoal = escapeDoubleQuotes(goalSummary);
 
@@ -226,7 +267,11 @@
       );
     }
 
-    if (modelStrategy === 'tiered-carbon-neon-hydrogen') {
+    if (modelStrategy === 'free-waterfall-cf-kilo') {
+      extraPractices.push(
+        'Free-Tier Waterfall active: Cloudflare Workers AI (10,000 free Neurons/day via `kilo-cf-workers-ai`) powers Dogs and fast probes, `app.kilo.ai` `:free` models (`kilo-free`) execute coding beads at `$0/M`, and Carbon (`agy`) is reserved strictly for `gastown.mayor` & `gastown.refinery`.'
+      );
+    } else if (modelStrategy === 'tiered-carbon-neon-hydrogen') {
       extraPractices.push(
         '3-tier routing active: Carbon (`agy`) owns planning, review, and ADR synthesis; Neon (`agy-neon`) executes coding beads; Hydrogen (`agy-hydrogen`) handles fast probes and ops chores.'
       );
@@ -291,6 +336,15 @@
           desc: 'Run multi-lane AI review and a bounded test-gate convergence loop before closing the release convoy.'
         });
       }
+      steps.push({
+        num: String(steps.length + 1).padStart(2, '0'),
+        title: 'Post-Deploy Cleanup & Wisp/Dolt Health',
+        role: 'Operator / Dogs',
+        formula: 'gc rig suspend + Wisp/Dolt GC',
+        tier: 'Deterministic CLI',
+        tierTone: 'amber',
+        desc: 'Suspend idle rig with `gc rig suspend ' + rigName + '`, audit ephemeral wisps via `gc bd sql`, prune expired `order:*` tracking wisps, and run `gc maintenance dolt-gc`.'
+      });
 
       scriptLines = [
         '# =====================================================================',
@@ -355,7 +409,14 @@
         '',
         '# Monitor convoy progress' + (isLocalGit ? ' and verify local commits' : ' as Refinery merges branches'),
         'gc convoy status "$CONVOY_ID"',
-        'gc events --since 30m'
+        'gc events --since 30m',
+        '',
+        '# 6. Post-Deploy Cleanup: suspend idle rig + Wisp/Dolt health check',
+        'gc rig suspend ' + rigName + '   # Pause idle rig cleanly after deploy (never gc rig stop)',
+        'gc bd sql "SELECT status, issue_type, count(*) FROM wisps GROUP BY status, issue_type"',
+        'gc order sweep-tracking --confirm',
+        'gc maintenance dolt-gc && gc maintenance status',
+        'gc dolt status'
       );
     } else if (mission.id === 'ship-feature') {
       const featureFormula = isLocalGit
@@ -407,6 +468,15 @@
             : (isLocalGit
               ? 'Commit only task files, close bead with `gc.work_outcome=shipped`, and run `gc runtime drain-ack`.'
               : 'Polecat pushes branch and reassigns to Refinery; Refinery rebases, runs checks, merges to `main`, and closes the bead.')
+        },
+        {
+          num: '05',
+          title: 'Post-Deploy Cleanup & Wisp/Dolt Health',
+          role: 'Operator / Dogs',
+          formula: 'gc rig suspend + Wisp/Dolt GC',
+          tier: 'Deterministic CLI',
+          tierTone: 'amber',
+          desc: 'Suspend idle rig (`gc rig suspend ' + rigName + '`), audit the Dolt `wisps` table, sweep expired `order:*` tracking wisps, and reclaim storage with `gc maintenance dolt-gc`.'
         }
       ];
 
@@ -459,7 +529,13 @@
         '',
         '# Inspect bead outcome metadata & live stream',
         'gc bd show "$FEAT_ID"',
-        'gc session list'
+        'gc session list',
+        '',
+        '# Post-Deploy Cleanup: suspend idle rig + Wisp/Dolt health check',
+        'gc rig suspend ' + rigName + '   # Pause idle rig cleanly after deploy (never gc rig stop)',
+        'gc bd sql "SELECT status, issue_type, count(*) FROM wisps GROUP BY status, issue_type"',
+        'gc order sweep-tracking --confirm',
+        'gc maintenance dolt-gc && gc dolt status'
       );
     } else if (mission.id === 'deep-research') {
       recommendedFormula = 'mol-polecat-report';
@@ -538,7 +614,7 @@
         'gc events --since 1h',
         'gc costs --since 24h'
       ];
-    } else {
+    } else if (mission.id === 'automate-tasks') {
       // automate-tasks
       recommendedFormula = 'gc order + gc agent-script + pack.toml';
       steps = [
@@ -622,6 +698,159 @@
         '# 5. Clean rig sleep/wake lifecycle (ALWAYS suspend/resume, NEVER rig stop)',
         'gc rig suspend ' + rigName + '   # Pause automation cleanly for maintenance',
         'gc rig resume ' + rigName + '    # Wake rig & resume order reconciliation'
+      ];
+    } else if (mission.id === 'free-token-stack') {
+      recommendedFormula = 'kilo-free + kilo-cf-workers-ai + Carbon Mayor';
+      steps = [
+        {
+          num: '01',
+          title: 'Install @kilocode/cli & Discover :free Models',
+          role: 'Operator',
+          formula: 'kilo v7.8.40 + kilo models',
+          tier: 'Kilo :free ($0/M)',
+          tierTone: 'neon',
+          desc: 'Install `@kilocode/cli` (`kilo v7.8.40`), authenticate with `app.kilo.ai`, and inspect live `$0/M` routes (`kilo/kilo-auto/free`, `kilo/z-ai/glm-5.3:free`, `kilo/nvidia/nemotron-3-ultra-550b-a55b:free`).'
+        },
+        {
+          num: '02',
+          title: 'Wire Cloudflare 10k Neurons + AI Gateway',
+          role: 'Provider Config',
+          formula: '~/.config/kilo/kilo.json',
+          tier: 'CF 10k Neurons/day',
+          tierTone: 'hydrogen',
+          desc: 'Configure Cloudflare Workers AI (10,000 free Neurons/day) through Cloudflare AI Gateway caching inside `~/.config/kilo/kilo.json` using `{env:CF_API_TOKEN}`.'
+        },
+        {
+          num: '03',
+          title: 'Register Free Providers & Wisp/Dolt Policies',
+          role: 'City Config',
+          formula: 'city.toml [providers.*]',
+          tier: 'Deterministic CLI',
+          tierTone: 'amber',
+          desc: 'Add `[providers.kilo-free]`, `[providers.kilo-cf-workers-ai]`, `[beads.policies.order_tracking] delete_after_close = "1h"`, and `[maintenance.dolt] enabled = true` to `city.toml`.'
+        },
+        {
+          num: '04',
+          title: 'Patch Dogs & OSS Rigs; Reserve Carbon for Mayor/Refinery',
+          role: 'Role Routing',
+          formula: '[[patches.agent]] + gc reload',
+          tier: 'Carbon (`agy`) + Free',
+          tierTone: 'carbon',
+          desc: 'Bind `bd.dog`, `gastown.dog`, and `' + rigName + '` OSS pool workers to free tiers while keeping `gastown.mayor` and `gastown.refinery` pinned to Carbon (`agy`).'
+        },
+        {
+          num: '05',
+          title: 'Monitor Spend & Post-Deploy Wisp/Dolt Cleanup',
+          role: 'Operator / Dogs',
+          formula: 'gc costs + kilo stats + dolt-gc',
+          tier: 'Deterministic CLI',
+          tierTone: 'amber',
+          desc: 'Verify `$0` spend on free lanes with `gc costs` & `kilo stats`, suspend idle rigs (`gc rig suspend ' + rigName + '`), sweep expired tracking wisps, and run `gc maintenance dolt-gc`.'
+        }
+      ];
+
+      scriptLines = [
+        '# =====================================================================',
+        '# Mission 05: Maximize Free Tokens (Cloudflare + app.kilo.ai)',
+        '# Rig: ' + rigName + ' | Git: ' + gitSetup + ' | Mode: ' + scaleMode + ' | Models: ' + modelStrategy,
+        '# Goal: ' + goalSummary,
+        '# =====================================================================',
+        '',
+        '# 1. Install @kilocode/cli (kilo v7.8.40), login, and discover live :free models',
+        'npm install -g @kilocode/cli@7.8.40',
+        'kilo --version',
+        'kilo auth login   # Connect app.kilo.ai account',
+        "kilo models | grep -E ':free|kilo-auto'",
+        '# Verified $0/M routes:',
+        '#   kilo/kilo-auto/free',
+        '#   kilo/z-ai/glm-5.3:free',
+        '#   kilo/nvidia/nemotron-3-ultra-550b-a55b:free',
+        '',
+        '# Quick headless smoke test on Kilo Auto-Free ($0/M):',
+        'kilo run --auto -m kilo/kilo-auto/free "Audit tests and report summary"',
+        '',
+        '# 2. Wire Cloudflare Workers AI (10,000 free Neurons/day) + AI Gateway caching',
+        'mkdir -p ~/.config/kilo',
+        'cat <<\'EOF\' > ~/.config/kilo/kilo.json',
+        '{',
+        '  "$schema": "https://kilo.ai/config.json",',
+        '  "provider": {',
+        '    "cloudflare-workers-ai": {',
+        '      "npm": "@ai-sdk/openai-compatible",',
+        '      "name": "Cloudflare Workers AI (AI Gateway Cached)",',
+        '      "options": {',
+        '        "baseURL": "https://gateway.ai.cloudflare.com/v1/<CF_ACCOUNT_ID>/<CF_GATEWAY_ID>/workers-ai/v1",',
+        '        "apiKey": "{env:CF_API_TOKEN}",',
+        '        "headers": {',
+        '          "cf-aig-cache-ttl": "3600"',
+        '        }',
+        '      },',
+        '      "models": {',
+        '        "@cf/qwen/qwen2.5-coder-32b-instruct": { "name": "Qwen 2.5 Coder 32B (10k Neurons/day)" },',
+        '        "@cf/meta/llama-3.3-70b-instruct-fp8-fast": { "name": "Llama 3.3 70B FP8 Fast (10k Neurons/day)" }',
+        '      }',
+        '    }',
+        '  }',
+        '}',
+        'EOF',
+        '',
+        '# 3. Add free providers, Wisp/Dolt hygiene & role patches into ~/gas-city/city.toml',
+        'cat <<\'EOF\' >> ~/gas-city/city.toml',
+        '',
+        '[beads.policies.order_tracking]',
+        'delete_after_close = "1h"',
+        '',
+        '[maintenance.dolt]',
+        'enabled = true',
+        '',
+        '[providers.kilo-free]',
+        'display_name = "Kilo.ai Auto-Free ($0/M)"',
+        'command = "kilo"',
+        'args = ["run", "--auto", "-m", "kilo/kilo-auto/free"]',
+        'prompt_mode = "arg"',
+        'process_names = ["kilo"]',
+        '',
+        '[providers.kilo-cf-workers-ai]',
+        'display_name = "Cloudflare Workers AI (10k Free Neurons/day via AI Gateway)"',
+        'command = "kilo"',
+        'args = ["run", "--auto", "-m", "cloudflare-workers-ai/@cf/qwen/qwen2.5-coder-32b-instruct"]',
+        'prompt_mode = "arg"',
+        'process_names = ["kilo"]',
+        '',
+        '# 4. Patch Dogs & OSS rig onto free tiers; reserve Carbon (agy) for Mayor & Refinery',
+        '[[patches.agent]]',
+        'name = "gastown.mayor"',
+        'provider = "agy"                 # Carbon reserved for orchestration & planning',
+        '',
+        '[[patches.agent]]',
+        'dir = "' + rigName + '"',
+        'name = "gastown.refinery"',
+        'provider = "agy"                 # Carbon reserved for rebase & merge conflict resolution',
+        '',
+        '[[patches.agent]]',
+        'name = "bd.dog"',
+        'provider = "kilo-cf-workers-ai"  # CF 10k free Neurons/day for Dolt & wisp sweeps',
+        '',
+        '[[patches.agent]]',
+        'name = "gastown.dog"',
+        'provider = "kilo-cf-workers-ai"  # CF 10k free Neurons/day for city maintenance',
+        '',
+        '[[patches.agent]]',
+        'dir = "' + rigName + '"',
+        'name = "gastown.polecat"',
+        'provider = "kilo-free"           # Kilo $0/M :free coding waterfall for OSS rig',
+        'EOF',
+        '',
+        '# Hot-reload & verify resolved provider bindings',
+        'gc reload --soft && gc config show',
+        '',
+        '# 5. Monitor token spend & run Post-Deploy Cleanup (rig suspend + Wisp/Dolt health)',
+        'gc costs',
+        'kilo stats',
+        'gc rig suspend ' + rigName + '   # Suspend idle rig cleanly when batch work completes',
+        'gc bd sql "SELECT status, issue_type, count(*) FROM wisps GROUP BY status, issue_type"',
+        'gc order sweep-tracking --confirm',
+        'gc maintenance dolt-gc && gc maintenance status'
       ];
     }
 
@@ -809,6 +1038,7 @@
             '<select class="select" id="pb-model-strategy">' +
               '<option value="tiered-carbon-neon-hydrogen" selected>Tiered Carbon / Neon / Hydrogen</option>' +
               '<option value="balanced-neon">Balanced Neon (agy-neon Everywhere)</option>' +
+              '<option value="free-waterfall-cf-kilo">Free-Tier Waterfall (Cloudflare 10k Neurons + Kilo :free + Carbon Mayor)</option>' +
             '</select>' +
           '</div>' +
           '<div class="field" style="grid-column:1 / -1;">' +
@@ -863,6 +1093,7 @@
 
   window.GCT.PLAYBOOKS = {
     MISSIONS: MISSIONS,
+    MODEL_STRATEGIES: MODEL_STRATEGIES,
     generatePlaybookPlan: generatePlaybookPlan,
     mountPlaybookWizard: mountPlaybookWizard
   };
