@@ -71,7 +71,45 @@ const MIME = {
   ".md": "text/markdown; charset=utf-8",
   ".txt": "text/plain; charset=utf-8",
   ".pdf": "application/pdf",
+  ".mp4": "video/mp4",
+  ".mp3": "audio/mpeg",
+  ".wav": "audio/wav",
 };
+
+function streamStaticFile(req, res, filePath) {
+  const stat = fs.statSync(filePath);
+  const ext = path.extname(filePath).toLowerCase();
+  const contentType = MIME[ext] || "application/octet-stream";
+  const range = req.headers.range;
+
+  if (range && (ext === ".mp4" || ext === ".mp3" || ext === ".wav")) {
+    const m = /^bytes=(\d*)-(\d*)$/.exec(range);
+    if (m) {
+      const start = m[1] ? parseInt(m[1], 10) : 0;
+      const end = m[2] ? parseInt(m[2], 10) : stat.size - 1;
+      if (start >= 0 && end < stat.size && start <= end) {
+        res.writeHead(206, {
+          "content-type": contentType,
+          "content-range": `bytes ${start}-${end}/${stat.size}`,
+          "accept-ranges": "bytes",
+          "content-length": end - start + 1,
+          "cache-control": "no-store",
+        });
+        if (req.method === "HEAD") return res.end();
+        return fs.createReadStream(filePath, { start, end }).pipe(res);
+      }
+    }
+  }
+
+  res.writeHead(200, {
+    "content-type": contentType,
+    "content-length": stat.size,
+    "accept-ranges": "bytes",
+    "cache-control": "no-store",
+  });
+  if (req.method === "HEAD") return res.end();
+  return fs.createReadStream(filePath).pipe(res);
+}
 
 function humanBytes(n) {
   let v = Number(n || 0);
@@ -536,13 +574,32 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 200, { ok: true, savedTo: target, bytes: size });
     }
 
+    const isReadReq = req.method === "GET" || req.method === "HEAD";
+
     // 6. Dropzone Web UI Routes (`/setup.html`, `/upload.html`, `/dropzone`, `/dropzone.html`)
     if (
-      req.method === "GET" &&
+      isReadReq &&
       ["/setup.html", "/upload.html", "/dropzone", "/dropzone/", "/dropzone.html"].includes(pathname)
     ) {
-      res.writeHead(200, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" });
-      return fs.createReadStream(DROPZONE_HTML).pipe(res);
+      return streamStaticFile(req, res, DROPZONE_HTML);
+    }
+
+    // 6b. Local-Only Private Executive Screening Rooms (`~/gas-city/private-renders/*`)
+    const privateRoot = path.resolve(OPTS.cityDir, "private-renders");
+    if (isReadReq && (pathname === "/vancouver-osa.html" || pathname === "/vancouver-osa")) {
+      const pHtml = path.join(privateRoot, "vancouver-osa", "vancouver-osa.html");
+      if (fs.existsSync(pHtml)) return streamStaticFile(req, res, pHtml);
+    }
+    if (isReadReq && pathname.startsWith("/private-renders/")) {
+      const subRel = pathname.slice("/private-renders/".length);
+      const targetFile = path.resolve(privateRoot, subRel);
+      if (
+        targetFile.startsWith(privateRoot + path.sep) &&
+        fs.existsSync(targetFile) &&
+        !fs.statSync(targetFile).isDirectory()
+      ) {
+        return streamStaticFile(req, res, targetFile);
+      }
     }
 
     // 7. Fallback to Design Review & Visualizers Gallery (`/`, `/visualizers.html`, `/viz/*`)
@@ -554,9 +611,7 @@ const server = http.createServer(async (req, res) => {
         fs.existsSync(galleryPath) &&
         !fs.statSync(galleryPath).isDirectory()
       ) {
-        const ext = path.extname(galleryPath).toLowerCase();
-        res.writeHead(200, { "content-type": MIME[ext] || "application/octet-stream" });
-        return fs.createReadStream(galleryPath).pipe(res);
+        return streamStaticFile(req, res, galleryPath);
       }
     }
 
