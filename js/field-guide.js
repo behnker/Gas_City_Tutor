@@ -319,6 +319,19 @@
       dontText: 'Rely on repeated manual prompt reminders, run bare `gc rig add` without `.git/info/exclude` / pre-commit guards, or paste raw API keys into chat.',
       dontCode: '# WRONG: bare rig add wakes 30s patrols immediately + leaves .beads/ unprotected!\ngc rig add ~/projects/billing-api\ncd ~/projects/billing-api && git add -A && git commit -m "init"\n# ^ Leaks .beads/, .gc/, .agents/, or staged gsk_ / sk-or- keys to GitHub!',
       tags: ['govern', 'onboard-rig', 'auto-park', 'rig-governance', 'pre-commit', 'exclude', 'packv2', 'secrets']
+    },
+    {
+      id: 'cross-provider-handoff-and-session-recovery',
+      title: 'Terminal Recovery & Cross-Provider Handoff (agy, Claude Code, Codex & Pi)',
+      category: 'Security & Ops',
+      severity: 'Critical',
+      summary: 'Reattach closed terminals via `gc session attach`, reload same-CLI threads via `/resume`, and always externalize state into Beads + `gc handoff` before switching between Antigravity (`agy`), Claude Code (`claude`), Codex (`codex`), and Pi (`pi`).',
+      why: 'Each CLI stores transcripts in an incompatible local Transcript Silo (`~/.gemini/antigravity-cli/brain/`, `~/.claude/projects/`, `~/.codex/sessions/`, `~/.pi/agent/sessions/`). Without Beads + `gc handoff`, switching providers when a subscription hits 0% quota causes total chat amnesia.',
+      doText: 'Reattach live tmux sessions with `gc session attach gastown.mayor`; use `/resume <id>` to reopen a prior thread on the same CLI; and run `gc handoff` + Bead updates before switching `provider` across `agy`, `claude`, `codex`, `pi`, or `freerouter-coding`.',
+      doCode: '# 1. Terminal window closed? Reattach live tmux session:\ncd ~/gas-city && gc session attach gastown.mayor\n# (If Mayor restarted under wake_mode="fresh", type: /resume <conversation-id>)\n\n# 2. Switching from Claude Code (0% weekly quota) -> Codex or Pi ($0 FreeRouter):\ngc bd update gfr-42 --notes "Router tests green; deploy step remaining"\ngc handoff "HANDOFF: Switching Mayor to codex" "Resume gfr-42 deploy verification"\n# Update provider = "codex" (or "pi" / "freerouter-coding") in city.toml, then:\ngc reload && gc session reset gastown.mayor   # gc prime re-hydrates new CLI!',
+      dontText: 'Assume Codex or Pi can open Claude Code\'s `~/.claude/projects/` chat files, or keep multi-hour architecture plans exclusively inside unrecorded chat prose.',
+      dontCode: '# WRONG: keeping the entire project plan only inside Claude chat scrollback,\n# then switching city.toml to provider = "codex" or "pi" when quota hits 0%!\n# Result: Codex/Pi boots into a brand-new ~/.codex or ~/.pi silo with zero context.',
+      tags: ['resume', 'handoff', 'tmux', 'attach', 'wake_mode', 'claude', 'codex', 'pi', 'agy', 'kilo', 'transcript-silo', 'continuity']
     }
   ];
 

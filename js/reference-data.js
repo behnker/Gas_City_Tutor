@@ -4,7 +4,7 @@
   window.GCT = window.GCT || {};
 
   /* =========================================================================
-   * 1. VERIFIED gc CLI REFERENCE (88 commands across 14 categories)
+   * 1. VERIFIED gc CLI REFERENCE (92 commands across 15 categories)
    * ========================================================================= */
   const CLI_COMMANDS = [
     // --- Getting Started (6) ---
@@ -751,6 +751,22 @@
       cmd: 'bash scripts/publish-cloudflare-pages.sh   # → wrangler pages deploy → https://free-tier-coding-showcase.pages.dev',
       desc: 'Masters the <25 MiB video (-14 LUFS EBU R128 + +faststart) and runs `wrangler pages deploy` to publish the showcase for $0 on Cloudflare Pages.',
       tags: ['video', 'music', 'remotion', 'cloudflare', 'pages', 'wrangler', 'publish', 'faststart', 'lufs']
+    },
+    {
+      id: 'cmd-session-reattach-resume',
+      cat: 'Recovery & Providers',
+      title: 'Reattach Closed Terminal & Reload Exact Chat History',
+      cmd: 'cd ~/gas-city && gc session attach gastown.mayor   # Then /resume <id> (or agy --resume <id>)',
+      desc: 'Reattaches to the live `gastown__mayor` tmux session after a terminal window closes; after a full reboot (`gc start`) under `wake_mode = "fresh"`, run `/resume` inside `agy`/`claude`/`pi` (or `codex resume --last`) to reopen your exact prior chat transcript.',
+      tags: ['session', 'attach', 'resume', 'tmux', 'history', 'reboot', 'wake_mode', 'agy', 'claude', 'codex', 'pi']
+    },
+    {
+      id: 'cmd-cross-provider-handoff',
+      cat: 'Recovery & Providers',
+      title: 'Zero-Amnesia Cross-Provider Switch (agy / Claude / Codex / Pi)',
+      cmd: 'gc handoff "HANDOFF: Switch provider" "Done: X. Next: Y" && gc reload && gc session reset gastown.mayor',
+      desc: 'Bridges incompatible local CLI Transcript Silos (`~/.claude/`, `~/.codex/`, `~/.pi/`, `~/.gemini/antigravity-cli/`) by saving durable context in Dolt Mail + Beads so `gc prime` re-hydrates the new provider CLI with zero lost progress.',
+      tags: ['handoff', 'provider', 'switch', 'claude', 'codex', 'pi', 'kilo', 'agy', 'reset', 'prime', 'quota']
     }
   ];
 

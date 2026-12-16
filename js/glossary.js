@@ -371,6 +371,30 @@
       plain: 'An MP4 metadata flag that moves the table describing the video (the "moov" atom) from the end of the file to the start, so the browser can play the video immediately without downloading the whole file first.',
       analogy: 'Like a table of contents at the front of a book instead of the back — the reader (browser) can jump straight to any page instead of reading every page first.',
       cli: 'ffmpeg -i mastered.mp4 -movflags +faststart mastered-faststart.mp4'
+    },
+    {
+      term: 'Wake Mode',
+      aliases: ['wake_mode', 'wake_mode = "fresh"', 'wake_mode = "resume"'],
+      category: 'Engine & Storage',
+      plain: 'A Gas City agent setting that controls whether a restarted session reopens its previous CLI conversation ID (`resume`) or boots a clean prompt re-hydrated from Beads and Mail (`fresh`).',
+      analogy: 'Like choosing whether a returning shift manager re-reads yesterday\'s scratchpad (`resume`) or starts with a crisp morning briefing sheet (`fresh`) while yesterday\'s notebook stays filed in the cabinet (`/resume <id>`).',
+      cli: 'gc session attach gastown.mayor   # Then type /resume <id> inside agy if wake_mode="fresh"'
+    },
+    {
+      term: 'Handoff',
+      aliases: ['gc handoff', 'Provider Handoff'],
+      category: 'Work & Workflows',
+      plain: 'A zero-token Gas City command (`gc handoff`) that saves your current context into durable Dolt Mail and restarts or hands work cleanly to the next session — even across different AI CLIs.',
+      analogy: 'Like a relay runner writing exact baton notes in the official race logbook before passing the baton from Claude Code to Codex or Pi.',
+      cli: 'gc handoff "HANDOFF: Switch to codex" "Finished API schema; next run tests in src/router.mjs"'
+    },
+    {
+      term: 'Transcript Silo',
+      aliases: ['Session Silo', 'Transcript Silos'],
+      category: 'Engine & Storage',
+      plain: 'Each AI CLI\'s private local conversation folder (`~/.gemini/antigravity-cli/brain/`, `~/.claude/projects/`, `~/.codex/sessions/`, `~/.pi/agent/sessions/`) whose raw chat logs cannot be read natively by competing CLIs.',
+      analogy: 'Like four stenographers who each write shorthand in their own private dialect — which is why Gas City records official decisions in shared plain-English Beads and Git instead of relying on one stenographer\'s notebook.',
+      cli: 'agy conversations list   # Each CLI manages its own local transcript silo'
     }
   ];
 

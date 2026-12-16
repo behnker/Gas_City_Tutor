@@ -1,8 +1,8 @@
-# Gas_City_Tutor (v3.1.0) — Gas City (gc) & Antigravity (agy) Zero-to-Mastery Reference
+# Gas_City_Tutor (v3.2.0) — Gas City (gc) & Antigravity (agy) Zero-to-Mastery Reference
 
-> Gas_City_Tutor v3.1.0 is an interactive Steampunk-Glassmorphic web tutor (with Daylight Paper theme, Beginner/Operator progressive disclosure, 44 clickable Plain-English Jargon Tooltips, and a 27-Resource + 18-Official-Registry-Pack Visuals & Ecosystem showcase), playbook generator, visual mental-model simulator, simulated `gc` terminal sandbox, and Gas City PackV2 knowledge pack for mastering **Gas City (`gc`)** + **Antigravity (`agy`)** multi-agent software orchestration.
+> Gas_City_Tutor v3.2.0 is an interactive Steampunk-Glassmorphic web tutor (with Daylight Paper theme, Beginner/Operator progressive disclosure, 47 clickable Plain-English Jargon Tooltips, and a 27-Resource + 18-Official-Registry-Pack Visuals & Ecosystem showcase), playbook generator, visual mental-model simulator, simulated `gc` terminal sandbox, and Gas City PackV2 knowledge pack for mastering **Gas City (`gc`)** + **Antigravity (`agy`)** multi-agent software orchestration.
 
-This file follows the `/llms.txt` convention so both web AI agents fetching `/llms.txt` and operators running `gc tutor guide <topic>` receive authoritative, copy-ready `gc` instructions aligned with the `Gas_City_Tutor` v3.1 curriculum (`js/curriculum.js`, `js/glossary.js`, `js/ecosystem.js`, `js/playbooks.js`, `js/field-guide.js`, `js/reference-data.js`).
+This file follows the `/llms.txt` convention so both web AI agents fetching `/llms.txt` and operators running `gc tutor guide <topic>` receive authoritative, copy-ready `gc` instructions aligned with the `Gas_City_Tutor` v3.2 curriculum (`js/curriculum.js`, `js/glossary.js`, `js/ecosystem.js`, `js/playbooks.js`, `js/field-guide.js`, `js/reference-data.js`).
 
 ## Quickstart: First 15 Minutes
 
@@ -444,12 +444,34 @@ Gas City `$0` FreeRouter Polecats can build, narrate, mix, master, and publish b
    - Modes: (a) Executive non-technical briefings (e.g., `NexiteCeoBriefing`), (b) Parameterized marketing launch films (`MarketingLaunchVideo`), (c) Animated & real-life character music videos locked to 124 BPM (`CharacterMusicVideo`), and (d) Relaxing beat-reactive abstract visualizers with real-time Dial-Up / Dial-Down controls (`RelaxingMusicVisualizer`).
    - Master at `-14 LUFS` EBU R128 loudness with `-movflags +faststart`, verify `< 25 MiB` per MP4, and deploy via `bash scripts/publish-cloudflare-pages.sh` (`wrangler pages deploy`).
 
+## Terminal Recovery, Chat History & Cross-Provider Continuity (agy, Claude Code, Codex, Pi, Kilo)
+
+1. **Terminal Window Closed vs. Full Machine Reboot:**
+   - **Window closed (WSL/Mac still running):** Agents run inside detached `tmux` sessions (`gastown__mayor`). Reattach with zero lost state:
+     `cd ~/gas-city && gc session attach gastown.mayor` (`tmux attach -t gastown__mayor`).
+   - **Full reboot or session restart under `wake_mode = "fresh"`:** Run `cd ~/gas-city && gc start && gc session attach gastown.mayor`. Because `wake_mode = "fresh"` opens a clean prompt to prevent multi-day context bloat, reload your exact prior chat on the same CLI with `/resume` (or `/resume <id>`).
+2. **Per-CLI Local Transcript Silos (Do NOT Cross Vendors Natively):**
+   - **Antigravity (`agy`):** `~/.gemini/antigravity-cli/brain/<conv-id>/` (`agy --continue` / `agy -c`, `agy --resume <id>`, in-TUI `/resume`, `agy conversations list`; Gas City `resume_style = "flag"`, `resume_flag = "--resume"`).
+   - **Claude Code (`claude`):** `~/.claude/projects/<encoded-cwd>/<uuid>.jsonl` (`claude --continue` / `claude -c`, `claude --resume <uuid>` / `claude -r`, in-TUI `/resume`; `resume_style = "flag"`, `resume_flag = "--resume"`).
+   - **OpenAI Codex (`codex`):** `~/.codex/sessions/YYYY/MM/DD/rollout-*.jsonl` (`codex resume --last` or `codex resume [<uuid>]`; `resume_style = "subcommand"`).
+   - **Pi Coding Agent (`pi`):** `~/.pi/agent/sessions/` tree-structured `.jsonl` (`pi --continue` / `pi -c`, `pi --resume` / `pi -r`, in-TUI `/resume` or `/tree`; points natively at `http://127.0.0.1:4010/v1` for `$0` FreeRouter failover).
+   - **Kilo / OpenCode (`kilo`):** `~/.local/share/kilo/` (`kilo --continue` / `kilo --session <id>`).
+3. **Zero-Amnesia Cross-Provider Switch Ritual (`claude` <-> `codex` <-> `pi` <-> `agy`):**
+   - Raw chat prose stays locked in the old CLI's Transcript Silo, so stamp durable context into Dolt Beads + Handoff Mail (`0` LLM tokens) before or during any switch:
+     ```bash
+     gc bd update <bead-id> --notes "Completed step A; next step B"
+     gc handoff "HANDOFF: claude -> codex" "Pick up <bead-id> at step B"
+     # Update provider = "codex" (or "pi" / "claude" / "agy" / "freerouter-coding") in city.toml:
+     gc reload && gc session reset gastown.mayor
+     gc session attach gastown.mayor   # gc prime auto-hydrates the new CLI!
+     ```
+
 ## Using Gas_City_Tutor as a Gas City Pack
 
-`Gas_City_Tutor` v3.1.0 ships as a **Gas City PackV2 pack (`tutor`)** (`pack.toml` with `schema = 2`), bundling the Steampunk-Glassmorphic web tutor, `/llms.txt` CLI guide, **reusable Auto-Governance commands**, `template-fragments/rig-governance.template.md`, `doctor/rig-governance/run.sh`, and shared skills `tutor.best-practices` + `tutor.rig-governance`:
+`Gas_City_Tutor` v3.2.0 ships as a **Gas City PackV2 pack (`tutor`)** (`pack.toml` with `schema = 2`), bundling the Steampunk-Glassmorphic web tutor, `/llms.txt` CLI guide, **reusable Auto-Governance commands**, `template-fragments/rig-governance.template.md`, `doctor/rig-governance/run.sh`, and shared skills `tutor.best-practices` + `tutor.rig-governance`:
 
 ```bash
-# Import Gas_City_Tutor v3.1.0 into any Gas City workspace
+# Import Gas_City_Tutor v3.2.0 into any Gas City workspace
 gc import add https://github.com/behnker/Gas_City_Tutor --name tutor
 
 # Enable Zero-Prompt City Auto-Governance, onboard rigs & auto-park idle repos

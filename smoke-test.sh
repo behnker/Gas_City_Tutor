@@ -4,7 +4,7 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$ROOT_DIR"
 
-echo "==> Gas_City_Tutor v3.1 Smoke Test"
+echo "==> Gas_City_Tutor v3.2 Smoke Test"
 
 REQUIRED_FILES=(
   "index.html"
@@ -242,8 +242,8 @@ const packToml = fs.readFileSync(path.join(rootDir, 'pack.toml'), 'utf8');
 const wranglerToml = fs.readFileSync(path.join(rootDir, 'wrangler.toml'), 'utf8');
 const workflowYml = fs.readFileSync(path.join(rootDir, '.github/workflows/ci-and-deploy.yml'), 'utf8');
 
-assert(/version\s*=\s*"3\.1\.0"/.test(packToml), 'pack.toml must declare version = "3.1.0"');
-assert(html.includes('v3.1'), 'index.html header badge must reflect v3.1');
+assert(/version\s*=\s*"3\.2\.0"/.test(packToml), 'pack.toml must declare version = "3.2.0"');
+assert(html.includes('v3.2'), 'index.html header badge must reflect v3.2');
 
 // 1. Steampunk-Glassmorphic CSS tokens, Staging & External Script Security Check
 assert(!/<script[^>]+src=["']https?:\/\//i.test(html), 'index.html must not load external scripts');
@@ -501,11 +501,11 @@ const storage = createMockStorage();
 const app = bootApp(storage);
 assert(app.api, 'Test handle __GAS_CITY_TUTOR__ should be attached');
 
-// 4. Verify 4 Progressive Tracks & 15 Zero-to-Mastery Lessons
+// 4. Verify 4 Progressive Tracks & 16 Zero-to-Mastery Lessons
 assert.strictEqual(app.api.TRACKS.length, 4, `Expected 4 learning tracks, got ${app.api.TRACKS.length}`);
-assert.strictEqual(app.api.LESSONS.length, 15, `Expected 15 lessons, got ${app.api.LESSONS.length}`);
+assert.strictEqual(app.api.LESSONS.length, 16, `Expected 16 lessons, got ${app.api.LESSONS.length}`);
 const lessonIds = Array.from(app.api.LESSONS, l => l.id);
-['welcome', 'quickstart', 'agents', 'cities', 'rigs', 'beads', 'formulas', 'convoys', 'research-automation', 'comms', 'dolt-ops', 'free-token-economics', 'multi-repo-governance', 'video-music-studio'].forEach(reqId => {
+['welcome', 'quickstart', 'agents', 'cities', 'rigs', 'beads', 'formulas', 'convoys', 'research-automation', 'comms', 'dolt-ops', 'free-token-economics', 'multi-repo-governance', 'video-music-studio', 'session-recovery-continuity'].forEach(reqId => {
   assert(lessonIds.includes(reqId), `Missing required lesson id: ${reqId}`);
 });
 
@@ -525,9 +525,11 @@ const formulaIds = Array.from(formulasLesson.formulas || [], f => f.id);
   assert(formulaIds.includes(fid), `Missing formula in comparator: ${fid}`);
 });
 
-// Verify Lesson 15 (video-music-studio)
+// Verify Lesson 15 (video-music-studio) & Lesson 16 (session-recovery-continuity)
 const videoLesson = app.api.LESSONS.find(l => l.id === 'video-music-studio');
 assert(videoLesson && videoLesson.summary.includes('Remotion') && videoLesson.summary.includes('script-review.mjs') && videoLesson.summary.includes('free-tier-coding-showcase.pages.dev'), 'Lesson 15 must cover Remotion, script-review.mjs, and free-tier-coding-showcase.pages.dev');
+const recoveryLesson = app.api.LESSONS.find(l => l.id === 'session-recovery-continuity');
+assert(recoveryLesson && recoveryLesson.summary.includes('gc session attach') && recoveryLesson.summary.includes('/resume') && recoveryLesson.summary.includes('Claude Code') && recoveryLesson.summary.includes('Codex') && recoveryLesson.summary.includes('Pi'), 'Lesson 16 must cover gc session attach, /resume, Claude Code, Codex, and Pi');
 
 // Verify Lesson 13 (free-token-economics) & Lesson 14 (multi-repo-governance) & Lesson 15 (video-music-studio)
 const freeLesson = app.api.LESSONS.find(l => l.id === 'free-token-economics');
@@ -560,7 +562,17 @@ govTabs[1].click();
 assert(govMount.innerHTML.includes('--start-suspended') && govMount.innerHTML.includes('.git/info/exclude'), 'Lesson 14 Tab 2 must render 5-Step Multi-Repo Rig Lifecycle');
 govTabs[2].click();
 assert(govMount.innerHTML.includes('gc import add https://github.com/behnker/Gas_City_Tutor --name tutor') && govMount.innerHTML.includes('gc tutor govern --enable'), 'Lesson 14 Tab 3 must render gc tutor govern bundle configurator');
-console.log('PASS: 4 tracks, 15 Zero-to-Mastery lessons, roles, tiers, formulas, and all 15 interactive widgets verified');
+
+const recMount = app.document.createElement('div');
+app.GCT.CURRICULUM.renderLessonWidget(recMount, recoveryLesson, app.api.appApi);
+const recTabs = recMount._childrenBySel && recMount._childrenBySel['[data-w16-tab]'];
+assert(recTabs && recTabs.length === 3, 'Lesson 16 widget must render all 3 interactive tabs');
+assert(recMount.innerHTML.includes('gc session attach gastown.mayor'), 'Lesson 16 Tab 1 must render tmux reattach command');
+recTabs[1].click();
+assert(recMount.innerHTML.includes('Claude Code (claude)') && recMount.innerHTML.includes('OpenAI Codex (codex)') && recMount.innerHTML.includes('Pi Coding Agent (pi)'), 'Lesson 16 Tab 2 must render CLI Transcript Silo selector across agy, Claude, Codex, Pi & Kilo');
+recTabs[2].click();
+assert(recMount.innerHTML.includes('gc handoff') && recMount.innerHTML.includes('gc session reset gastown.mayor'), 'Lesson 16 Tab 3 must render cross-provider handoff & reset ritual');
+console.log('PASS: 4 tracks, 16 Zero-to-Mastery lessons, roles, tiers, formulas, and all 16 interactive widgets verified');
 
 // 5. Verify Playbook Wizard (6 missions + multi-repo-governance), Case Studies (7 showcases) & Field Guide (22 cards)
 assert(app.api.PLAYBOOKS && Array.isArray(app.api.PLAYBOOKS.MISSIONS), 'PLAYBOOKS.MISSIONS must be exposed');
@@ -583,7 +595,8 @@ const videoPlan = app.api.PLAYBOOKS.generatePlaybookPlan({ missionId: 'video-mus
 assert(app.byId['playbooks-root'].innerHTML.length > 100, 'Playbook Wizard must render into #playbooks-root');
 
 assert(app.api.FIELD_GUIDE && Array.isArray(app.api.FIELD_GUIDE.ITEMS), 'FIELD_GUIDE.ITEMS must be exposed');
-assert(app.api.FIELD_GUIDE.ITEMS.length >= 22, `Expected >= 22 DO/DONT Field Guide cards, got ${app.api.FIELD_GUIDE.ITEMS.length}`);
+assert(app.api.FIELD_GUIDE.ITEMS.length >= 23, `Expected >= 23 DO/DONT Field Guide cards, got ${app.api.FIELD_GUIDE.ITEMS.length}`);
+assert(app.api.FIELD_GUIDE.ITEMS.some(it => it.id === 'cross-provider-handoff-and-session-recovery' && it.doCode.includes('gc handoff')), 'Field Guide must include Cross-Provider Handoff & Session Recovery DO/DONT card');
 assert(app.api.FIELD_GUIDE.ITEMS.some(it => it.id === 'cloudflare-neuron-watermark-and-gateway-headers' && it.doCode.includes('cf-aig-authorization') && it.summary.includes('9,500')), 'Field Guide must include Cloudflare 9,500-Neuron watermark & cf-aig-authorization DO/DONT card');
 assert(app.api.FIELD_GUIDE.ITEMS.some(it => it.id === 'multi-repo-mayor-prefix-and-2-plus-1-terminals' && it.summary.includes('2+1 Terminal')), 'Field Guide must include Multi-Repo Mayor Prefix Decomposition & 2+1 Terminals card');
 assert(app.api.FIELD_GUIDE.ITEMS.some(it => it.id === 'zero-prompt-auto-governance-packv2' && it.doCode.includes('gc tutor govern --enable') && it.doCode.includes('gc tutor onboard-rig')), 'Field Guide must include Zero-Prompt Auto-Governance card');
@@ -761,7 +774,7 @@ const freshV3 = bootApp(createMockStorage());
 assert.strictEqual(freshV3.api.getState().experienceMode, 'beginner', 'Brand-new users must default to experienceMode="beginner"');
 assert.strictEqual(freshV3.api.getState().activeTrackId, 'foundations', 'Brand-new Beginner Mode must default activeTrackId to "foundations"');
 assert(freshV3.document.body.classList.contains('mode-beginner'), 'document.body must carry mode-beginner class on initial load');
-assert(freshV3.byId['track-strip'].innerHTML.includes('data-track-jump="all"'), '#track-strip must expose the "All 15 Lessons" track filter chip');
+assert(freshV3.byId['track-strip'].innerHTML.includes('data-track-jump="all"'), '#track-strip must expose the "All 16 Lessons" track filter chip');
 
 freshV3.byId['mode-operator-btn'].click();
 assert.strictEqual(freshV3.api.getState().experienceMode, 'operator', 'Clicking #mode-operator-btn must switch to operator mode');
@@ -773,14 +786,15 @@ assert.strictEqual(freshV3.document.documentElement.getAttribute('data-theme'), 
 
 // Verify Glossary (36+ required terms + inline jargon tooltips + code-block purity)
 assert(freshV3.api.GLOSSARY && Array.isArray(freshV3.api.GLOSSARY.TERMS), 'GLOSSARY.TERMS must be exposed');
-assert(freshV3.api.GLOSSARY.TERMS.length >= 40, `Expected >= 36 glossary terms, got ${freshV3.api.GLOSSARY.TERMS.length}`);
+assert(freshV3.api.GLOSSARY.TERMS.length >= 47, `Expected >= 47 glossary terms, got ${freshV3.api.GLOSSARY.TERMS.length}`);
 [
   'Mayor', 'Polecat', 'Witness', 'Refinery', 'Deacon', 'Dog',
   'Rig', 'Bead', 'Wisp', 'Sling', 'Convoy', 'Formula', 'Molecule', 'Hook',
   'Dolt', 'Worktree', 'PackV2', 'Registry', 'WSL', 'Ubuntu', 'tmux',
   'FreeRouter', 'Waterfall', 'Neurons', 'TPM', 'Zero-Train', 'Critical τ=0',
   'The Reef', 'Cairn', 'Wasteland', 'Human Gate', 'Build Factory',
-  'AST', 'MCP', 'OIDC', 'Prompt Injection', 'Remotion', 'Auto-Ducking', 'LUFS', 'Faststart'
+  'AST', 'MCP', 'OIDC', 'Prompt Injection', 'Remotion', 'Auto-Ducking', 'LUFS', 'Faststart',
+  'Wake Mode', 'Handoff', 'Transcript Silo'
 ].forEach(term => {
   const entry = freshV3.api.GLOSSARY.lookupTerm(term);
   assert(entry && entry.plain && entry.analogy, `Missing required glossary term or plain/analogy fields: ${term}`);
@@ -799,7 +813,7 @@ assert(freshV3.byId['jargon-popover'].innerHTML.includes('What it is:') && fresh
 ['1. You', '2. The Mayor', '3. Polecat Helper', '4. Refinery Gate', '5. Dog Sweeps Wisps'].forEach(stageLabel => {
   assert(freshV3.byId['brass-conveyor-mount'].innerHTML.includes(stageLabel), `Brass Conveyor strip missing stage: ${stageLabel}`);
 });
-assert.strictEqual(Object.keys(freshV3.api.MICRO_PRACTICES || {}).length, 15, 'All 15 lessons must define a 30-second Inline Micro-Practice');
+assert.strictEqual(Object.keys(freshV3.api.MICRO_PRACTICES || {}).length, 16, 'All 16 lessons must define a 30-second Inline Micro-Practice');
 assert(freshV3.byId['lesson-content'].innerHTML.includes('id="lesson-micro-practice"'), 'Every rendered lesson must include #lesson-micro-practice');
 const qsLesson = freshV3.api.LESSONS.find(l => l.id === 'quickstart');
 const qsMount = freshV3.document.createElement('div');
@@ -856,9 +870,9 @@ for (const rel of urlScanFiles) {
   }
 }
 assert(checkedUrlCount >= 30, `Expected >= 30 validated external URLs, checked ${checkedUrlCount}`);
-console.log(`PASS: v3.1 Beginner/Operator Mode, Daylight Paper theme, ${freshV3.api.GLOSSARY.TERMS.length}-term Glossary, 15 Micro-Practices, ${referencedAssets.size} verified disk assets, 18 Registry packs, and ${checkedUrlCount} validated URLs`);
+console.log(`PASS: v3.2 Beginner/Operator Mode, Daylight Paper theme, ${freshV3.api.GLOSSARY.TERMS.length}-term Glossary, 16 Micro-Practices, ${referencedAssets.size} verified disk assets, 18 Registry packs, and ${checkedUrlCount} validated URLs`);
 
-console.log('ALL GAS_CITY_TUTOR V3.1 SMOKE TESTS PASSED');
+console.log('ALL GAS_CITY_TUTOR V3.2 SMOKE TESTS PASSED');
 NODE_EOF
 
 # 10. Guard against stale/placeholder 404 GitHub or pages.dev links across the Tutor

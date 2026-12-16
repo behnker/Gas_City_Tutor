@@ -10,6 +10,6 @@
 
 [pack]
 name = "tutor"
-version = "3.1.0"
+version = "3.2.0"
 schema = 2
-description = "Interactive Zero-to-Mastery Gas City (gc) & Antigravity (agy) Steampunk-Glassmorphic tutor v3.1 (Beginner/Operator Modes, 44 Plain-English Jargon Tooltips, 27-Resource + 18-Registry-Pack Ecosystem Showcase, 15 Lessons / 7 Playbook Missions / 8 Case Studies, PackV2 Multi-Repo Auto-Governance: gc tutor govern, onboard-rig, auto-park, serve, guide, test, plus the $0 Remotion 4 Code-as-Video & Music Studio)."
+description = "Interactive Zero-to-Mastery Gas City (gc) & Antigravity (agy) Steampunk-Glassmorphic tutor v3.2 (Beginner/Operator Modes, 47 Plain-English Jargon Tooltips, 27-Resource + 18-Registry-Pack Ecosystem Showcase, 16 Lessons including Terminal Recovery & Cross-Provider Switching across agy/Claude/Codex/Pi/Kilo, 7 Playbook Missions, 8 Case Studies, PackV2 Auto-Governance, and $0 Remotion 4 Video & Music Studio)."

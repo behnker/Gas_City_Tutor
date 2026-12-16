@@ -1,21 +1,21 @@
-# Gas_City_Tutor (v3.1 — Steampunk-Glassmorphic Beginner & Operator Edition + 18-Pack Registry Showcase + $0 Video & Music Studio)
+# Gas_City_Tutor (v3.2 — Steampunk-Glassmorphic Beginner & Operator Edition + 18-Pack Registry Showcase + $0 Video Studio + Cross-Provider Continuity)
 
 - **Live Web App:** <https://gas-city-tutor.ralph-behnke91.workers.dev>
 - **Live AI `/llms.txt`:** <https://gas-city-tutor.ralph-behnke91.workers.dev/llms.txt>
-- **GitHub Repository & Gas City Pack (`v3.1.0`):** <https://github.com/behnker/Gas_City_Tutor>
+- **GitHub Repository & Gas City Pack (`v3.2.0`):** <https://github.com/behnker/Gas_City_Tutor>
 - **Companion `$0` Token Router Pack:** <https://github.com/behnker/gc-free-router> (`gc import add https://github.com/behnker/gc-free-router --name freerouter`)
 
-An interactive Steampunk-Glassmorphic web tutor (with **Daylight Paper** theme toggle, **Beginner Mode vs. Operator Mode** progressive disclosure, **44 clickable Plain-English Jargon Tooltips + Searchable A–Z Glossary**, **Visuals & Ecosystem Showcase** covering 27 evaluated community tools + all 18 Official `registry.gascity.com` packs, visual mental-model simulators, simulated `gc` terminal sandbox) and **importable Gas City PackV2 (`gc tutor`)** for mastering **Gas City (`gc`)** + **Antigravity (`agy`)** multi-agent orchestration.
+An interactive Steampunk-Glassmorphic web tutor (with **Daylight Paper** theme toggle, **Beginner Mode vs. Operator Mode** progressive disclosure, **47 clickable Plain-English Jargon Tooltips + Searchable A–Z Glossary**, **Visuals & Ecosystem Showcase** covering 27 evaluated community tools + all 18 Official `registry.gascity.com` packs, visual mental-model simulators, simulated `gc` terminal sandbox) and **importable Gas City PackV2 (`gc tutor`)** for mastering **Gas City (`gc`)** + **Antigravity (`agy`)** multi-agent orchestration.
 
 Built specifically to welcome complete newcomers **without overwhelming jargon** while unlocking the full 10-workbench operator cockpit on demand — accessible as a hosted web app, an AI-readable `/llms.txt` reference, or an offline CLI pack inside any Gas City workspace.
 
 ---
 
-## What's New in v3.1.0 (10 Interactive Workbenches)
+## What's New in v3.2.0 (10 Interactive Workbenches)
 
 - **Authentic Gas City Steampunk-Glassmorphic + Focused Burnished-Gold Design System (`--gc-*` tokens):** Deep midnight navy blueprint canvas (`#050912`), frosted `.glass-panel` surfaces (`blur(14px)`), restrained burnished brass-gold focal accents (`#d7b35d`), `Space Grotesk` / `Saira` / `IBM Plex Mono` typography, and 1-click **Steampunk Glass / Daylight Paper** theme toggle (`gascity:theme`).
-- **Beginner Mode vs. Operator Mode Progressive Disclosure:** Newcomers start in a calm 5-chapter **Beginner Mode** focused on **Track 1: Foundations** (with an `"All 15 Lessons"` chip right beside it), while 1 click on **Operator Mode** unlocks all 10 tabs, header telemetry pills, 88 CLI cards, Mastery Quiz, and 21 Hands-On Lab steps.
-- **44 Clickable Plain-English Jargon Tooltips & Searchable Glossary (`js/glossary.js`):** Click any gold-underlined word across lessons, ecosystem cards, case studies, or the field guide to open a frosted gold-trimmed popover with *What it is*, *Everyday analogy*, and *CLI example* — or open the header **Plain-English Glossary** anytime.
+- **Beginner Mode vs. Operator Mode Progressive Disclosure:** Newcomers start in a calm 5-chapter **Beginner Mode** focused on **Track 1: Foundations** (with an `"All 16 Lessons"` chip right beside it), while 1 click on **Operator Mode** unlocks all 10 tabs, header telemetry pills, 92 CLI cards, Mastery Quiz, and 21 Hands-On Lab steps.
+- **47 Clickable Plain-English Jargon Tooltips & Searchable Glossary (`js/glossary.js`):** Click any gold-underlined word across lessons, ecosystem cards, case studies, or the field guide to open a frosted gold-trimmed popover with *What it is*, *Everyday analogy*, and *CLI example* — or open the header **Plain-English Glossary** anytime.
 - **Brass-Conveyor Visual Strip, Character Cast, OS Setup Picker & 30-Second Micro-Practices:** Interactive 5-station conveyor (`You → Mayor → Polecat → Refinery → Dog`), expandable **Cast of Roles & Glassmorphic Lexicon** artwork, **Windows 10/11 (Ubuntu WSL2) vs. Mac vs. `$0` Browser Tour** setup picker, and an interactive **30-Second Inline Micro-Practice** at the bottom of every lesson.
 - **New Workbench — Visuals & Ecosystem (`js/ecosystem.js` · `#ecosystem`):** Filterable visual showcase of all **27 evaluated resources** (`gc dashboard` & `/reef`, `beads-desk`, `b9s` + live `demo.b9s.osen.co` playground, `gc-free-router` v2.1, `telegram-pack`, `mardi-gras`, `beadstui`, `beads-turbo.el`, `t3bridge`, `ast-lens`, `model-advisor`, `provider-forge`, `blackrim-personas`, `cairn-pack` Obsidian memory, `gc-mattermost-pack`, `gc-debug`, `Sengi.run` private-CI footnote, `packer`/`a3e8122`, `wasteland`) **plus all 18 Official `registry.gascity.com` Packs** (`bmad`, `gstack`, `compound-engineering`, `superpowers`, `oversight-rig`, `pr-pipeline`, `runtime-cloudflare`, etc.)!
 
@@ -23,7 +23,7 @@ Built specifically to welcome complete newcomers **without overwhelming jargon**
 
 ## Inside All 10 Interactive Workbenches
 
-1. **Progressive Learning Path (4 Tracks · 15 Interactive Lessons)**
+1. **Progressive Learning Path (4 Tracks · 16 Interactive Lessons)**
    - **Track 1 — Foundations (Start from Zero):**
      - *01. Welcome to Gas City: The Steam Engine Mental Model* (Propulsion Principle, Capability Ledger, single chatbot vs. multi-agent city)
      - *02. Your First 15 Minutes: From `gc init` to First Shipped Task* (`gc start`, `gc doctor`, `gc rig add`, `gc rig resume`, `gc dashboard`)
@@ -43,6 +43,7 @@ Built specifically to welcome complete newcomers **without overwhelming jargon**
      - *13. 11-Provider Free-Token Waterfall (`gc-free-router` + Cloudflare AI Gateway)* (Standalone PackV2 proxy on `127.0.0.1:4010/v1`, all 11 `$0`/budgeted providers including OpenRouter `:free` + `gc freerouter set-budget`, explicit **"Trains on Your Data?"** badges, capability rings `gc-free-coding` / `gc-free-patrol` / `gc-free-private`, Cloudflare 1-token `gas-city-gw` 2-header `cf-aig-authorization` split, and 9,500-Neuron pre-flight cap)
      - *14. Multi-Repo Mayor & Automated Rig Governance* (2+1 Terminal Architecture, `[prefix]` prompt decomposition across `[gct]`/`[gfr]` without context bloat, 5-step governed rig lifecycle, and interactive `gc tutor govern` 4-point bundle configurator)
     - *15. $0 Code-as-Video, Music & Launch Studio* (Remotion 4 programmatic video, 5 theme templates + 4 production modes, Suno AI music prompts, human-gated `script-review.mjs` for ElevenLabs TTS, `-14 LUFS` EBU R128 mastering, `+faststart` MP4 atoms, and `wrangler pages deploy` to `free-tier-coding-showcase.pages.dev`)
+    - *16. Terminal Recovery, Chat History & Cross-Provider Switching* (`gc session attach` live `tmux` recovery, `wake_mode = "fresh"` vs `"resume"`, reloading `/resume <id>` threads, per-CLI Transcript Silos across `agy`, `Claude Code`, `Codex`, `Pi` & `Kilo`, and zero-amnesia cross-provider switching via `gc handoff` + Dolt Beads + `gc prime`)
 
 2. **Interactive "What Do You Want to Accomplish?" Playbook Wizard (7 Missions)**
    - Pick your mission (**Build an Application**, **Ship a Feature / Refactor**, **Run Deep Research / Audit**, **Automate Recurring & Event Tasks**, **Maximize Free Tokens with `gc-free-router`**, **Scale to Multiple GitHub Repos with Zero-Prompt Auto-Governance**, or **Launch a $0 Remotion Video & Music Showcase**) and customize rig setup, git remote mode, scale, and model tiers to generate a visual role/formula pipeline, copyable `gc` script (`gc tutor govern --enable`, `gc tutor onboard-rig`, `gc tutor auto-park --apply`, `gc freerouter`, `node scripts/script-review.mjs`, `bash scripts/publish-cloudflare-pages.sh`), and mission-specific pitfalls checklist.

@@ -740,12 +740,49 @@
         title: 'Code-as-Video, Music & Launch Showcase — Zero-to-Published in 12 Minutes',
         text: 'Every frame is a line of React/JSX you can tweak and re-render, and the whole pipeline is reproducible from a single `gc` sling command with $0 FreeRouter Polecats.'
       }
+    },
+    {
+      id: 'session-recovery-continuity',
+      trackId: 'operations',
+      num: '16',
+      title: 'Terminal Recovery, Chat History & Cross-Provider Switching',
+      subtitle: 'Reattaching tmux sessions, reloading exact chat threads (/resume), and switching cleanly between Antigravity (agy), Claude Code, Codex, Pi & Kilo without amnesia',
+      estMinutes: 9,
+      tags: ['tmux', 'gc session attach', '/resume', 'Wake Mode', 'Handoff', 'Transcript Silo', 'Claude Code', 'Codex', 'Pi', 'Antigravity'],
+      whyItMatters:
+        'Terminals close, laptops reboot, and subscription quotas (`Claude weekly: 0%`, `5h limits`) run dry mid-sprint. Knowing where your chat lives — and why raw transcripts do NOT automatically cross between Claude Code, Codex, Pi, and Antigravity — guarantees you never lose a single line of context or planning.',
+      summary:
+        'Gas City protects your continuity at two distinct layers. First, every active agent runs inside a background **tmux** session (`gastown__mayor`), so closing your terminal window never stops the chat — run `gc session attach gastown.mayor` to drop right back in. After a full machine reboot (`gc start`), templates configured with **Wake Mode** `wake_mode = "fresh"` open a clean prompt to prevent multi-day context bloat, while your full prior chat remains saved on disk inside that CLI\'s local **Transcript Silo** (`~/.gemini/antigravity-cli/brain/`, `~/.claude/projects/`, `~/.codex/sessions/`, or `~/.pi/agent/sessions/`) and reloads instantly via `/resume` (or `codex resume --last`). Second, when you **switch providers** mid-project — for example pivoting from **Claude Code** to **OpenAI Codex**, **Pi** (`pi` + FreeRouter `$0`), or **Antigravity (`agy`)** — the new CLI **cannot read the old CLI\'s private JSONL transcript silo**. Gas City solves cross-provider switching by externalizing durable project memory above every CLI into **Beads (Dolt `:3307`)**, **`gc handoff` / `gc mail`**, **Git commits**, and **`gc prime`** auto-hydration.',
+      keyTakeaways: [
+        'Window Closed vs. Full Reboot: Closing a terminal window leaves `gastown__mayor` alive in `tmux` (`cd ~/gas-city && gc session attach gastown.mayor`). After a full reboot (`gc start`), `wake_mode = "fresh"` starts a clean prompt — type `/resume` (or `/resume <id>`) inside `agy`/`claude`/`pi`, or `codex resume --last`, to reopen your exact prior conversation.',
+        '4 Durable Storage Locations on Disk: (1) CLI Transcript Silo JSONL logs, (2) Antigravity `/artifact` reports in `~/.gemini/antigravity-cli/brain/<id>/`, (3) Dolt Beads & Capability Ledger (`gc bd list --status=closed`, `b9s web` on `:4012`), and (4) `gc-free-router` audit history (`:4010`) + Git commits.',
+        'Transcript Silos Do NOT Cross Providers: `agy` (`~/.gemini/antigravity-cli/brain/`), `claude` (`~/.claude/projects/`), `codex` (`~/.codex/sessions/`), `pi` (`~/.pi/agent/sessions/`), and `kilo` (`~/.local/share/kilo/`) use incompatible local schemas. Codex cannot open a Claude `.jsonl` thread, and Pi cannot open an Antigravity thread.',
+        'Zero-Amnesia Cross-Provider Switch Ritual: Record progress in Beads (`gc bd update <id> --notes "..."`), write a zero-token baton note (`gc handoff "HANDOFF: Switch to codex/pi" "..."`), update `provider` in `city.toml`, and run `gc reload && gc session reset gastown.mayor`. On boot, `gc prime` automatically injects your hooked Beads, handoff mail, and rig state into the new CLI.',
+        'Pi & Kilo + `$0` FreeRouter Escape Hatch: Both `pi` (`@mariozechner/pi-coding-agent`) and `kilo` speak custom OpenAI-compatible `baseURL` endpoints (`http://127.0.0.1:4010/v1`), letting you fail over from exhausted Claude/ChatGPT subscriptions onto the 11-vendor `$0.00` waterfall without leaving Gas City.'
+      ],
+      command:
+        '# A. Terminal window closed (WSL/Mac still running) — reattach live tmux screen:\n' +
+        'cd ~/gas-city && gc session attach gastown.mayor\n\n' +
+        '# B. Full reboot — start city, attach, and reopen exact prior CLI chat history:\n' +
+        'cd ~/gas-city && gc start && gc session attach gastown.mayor\n' +
+        '# Inside agy / claude / pi prompt:  /resume            (or /resume <conversation-id>)\n' +
+        '# Or from bash per CLI:             agy --continue | claude --continue | codex resume --last | pi --continue\n\n' +
+        '# C. Switching providers mid-build (e.g. Claude Code -> Codex or Pi + $0 FreeRouter):\n' +
+        'gc bd update gct-42 --notes "API routes tested; UI polish next"\n' +
+        'gc handoff "HANDOFF: Switching Mayor to codex" "Continue gct-42 UI polish"\n' +
+        '# After updating provider = "codex" (or "pi" / "claude" / "agy") in city.toml:\n' +
+        'gc reload && gc session reset gastown.mayor',
+      callout: {
+        type: 'info',
+        title: 'Chat Scrollback Is Vendor-Locked; Beads & Handoffs Are Universal',
+        text: 'Treat any individual CLI chat (`agy`, `claude`, `codex`, `pi`) as replaceable cockpit glass, and keep real plans in Beads, Git, and `gc handoff`. That way a 0% subscription cap is a 10-second provider swap instead of a lost afternoon.'
+      }
     }
   ];
 
 
   /* ==========================================================================
-   * 3. INTERACTIVE LESSON WIDGET STATE & RENDERERS (ALL 15 LESSONS)
+   * 3. INTERACTIVE LESSON WIDGET STATE & RENDERERS (ALL 16 LESSONS)
    * ========================================================================== */
   const widgetState = {
     welcome: {
@@ -825,6 +862,13 @@
       modeId: 'briefing',
       stepIdx: 0,
       commandIdx: 0
+    },
+    sessionRecovery: {
+      tab: 'recovery',
+      scenarioId: 'window-closed',
+      cliId: 'agy',
+      fromCli: 'claude',
+      toCli: 'codex'
     }
   };
 
@@ -3172,6 +3216,230 @@
     });
   }
 
+  /* ---- Lesson 16 Widget: Terminal Recovery, CLI Transcript Silos & Cross-Provider Switcher ---- */
+  function renderSessionRecoveryWidget(containerEl) {
+    const st = widgetState.sessionRecovery;
+
+    const scenarios = [
+      {
+        id: 'window-closed',
+        label: '1. Terminal Window Closed',
+        badge: '0 Context Lost · Live tmux',
+        whatHappened: 'You closed Windows Terminal, PowerShell, or iTerm, or your SSH connection dropped — while WSL / macOS stayed powered on.',
+        whySafe: 'Gas City runs `gastown.mayor` and active agents inside detached `tmux` sessions (`gastown__mayor`). The CLI process never exited and is still sitting at the exact line where you left it.',
+        cmd: 'cd ~/gas-city\ngc session attach gastown.mayor\n# Direct tmux equivalent:\ntmux attach -t gastown__mayor'
+      },
+      {
+        id: 'full-reboot',
+        label: '2. Full PC Reboot / Fresh Wake',
+        badge: 'Reload via /resume',
+        whatHappened: 'Your laptop rebooted, WSL restarted (`wsl --shutdown`), or Gas City respawned the Mayor under `wake_mode = "fresh"` (`mode = "always"`).',
+        whySafe: 'Because `wake_mode = "fresh"` prevents multi-day context bloat, the newly spawned Mayor opens a clean prompt — while 100% of your previous conversation turns and artifacts remain saved on disk inside your CLI Transcript Silo.',
+        cmd: 'cd ~/gas-city\ngc start\ngc session attach gastown.mayor\n\n# Then inside the agy / claude / pi chat prompt, open the Session Picker:\n/resume\n# Or jump straight to a specific thread ID:\n/resume <conversation-id>'
+      },
+      {
+        id: 'audit-disk',
+        label: '3. Inspect Saved History on Disk',
+        badge: '4 Durable Archives',
+        whatHappened: 'You want to read past chat transcripts, generated reports, completed tasks, or overnight model usage without even resuming the old chat.',
+        whySafe: 'Every decision is persisted across 4 independent local stores: CLI JSONL transcripts, Antigravity `/artifact` Markdown files, Dolt Beads (`:3307`), and `gc-free-router` audit logs (`:4010`).',
+        cmd: '# 1. List saved CLI conversations:\nagy conversations list\n\n# 2. Inspect closed Beads & mail history in Dolt:\ncd ~/gas-city && gc bd list --status=closed\n\n# 3. Inspect overnight model routing & $0 spend ledger:\nfreerouter status && freerouter audit --limit 20'
+      }
+    ];
+
+    const cliProfiles = [
+      {
+        id: 'agy',
+        name: 'Antigravity (agy)',
+        siloPath: '~/.gemini/antigravity-cli/brain/<conversation-id>/',
+        filesDetail: '.system_generated/logs/transcript.jsonl (+ transcript_full.jsonl) & Markdown artifacts',
+        resumeLatest: 'agy --continue   # short: agy -c',
+        resumePicker: 'Inside TUI: /resume (aliases: /switch, /conversation) | Shell: agy --resume <id>',
+        gcConfig: 'resume_style = "flag"\nresume_flag = "--resume"',
+        freeRouterNote: 'Uses Google AI Pro/Ultra/Team Gemini 4 Carbon/Neon/Hydrogen tiers; pairs seamlessly as Mayor above $0 FreeRouter Polecats.'
+      },
+      {
+        id: 'claude',
+        name: 'Claude Code (claude)',
+        siloPath: '~/.claude/projects/<encoded-cwd>/<session-uuid>.jsonl',
+        filesDetail: 'Per-directory JSONL transcripts + ~/.claude/history.jsonl + CLAUDE.md project instructions',
+        resumeLatest: 'claude --continue   # short: claude -c',
+        resumePicker: 'Inside TUI: /resume | Shell: claude --resume <uuid> (short: claude -r)',
+        gcConfig: 'resume_style = "flag"\nresume_flag = "--resume"',
+        freeRouterNote: 'Subscription 5h & 7d rolling windows tracked live in `freerouter status`; can also point `ANTHROPIC_BASE_URL` or hand off to Codex/Pi at 0%.'
+      },
+      {
+        id: 'codex',
+        name: 'OpenAI Codex (codex)',
+        siloPath: '~/.codex/sessions/YYYY/MM/DD/rollout-<timestamp>-<uuid>.jsonl',
+        filesDetail: 'Date-partitioned rollout JSONL threads + ~/.codex/config.toml + AGENTS.md instructions',
+        resumeLatest: 'codex resume --last',
+        resumePicker: 'Shell subcommand: codex resume (interactive picker) or codex resume <uuid>',
+        gcConfig: 'resume_style = "subcommand"\n# Invokes: codex resume <session-id>',
+        freeRouterNote: 'Note the subcommand syntax (`codex resume`, NOT `--resume` flag). Can also point custom OpenAI `base_url` in `~/.codex/config.toml` to `http://127.0.0.1:4010/v1`.'
+      },
+      {
+        id: 'pi',
+        name: 'Pi Coding Agent (pi)',
+        siloPath: '~/.pi/agent/sessions/<encoded-cwd>/<timestamp>_<uuid>.jsonl',
+        filesDetail: 'Tree-structured JSONL sessions (supports in-session branching via `/tree`) + AGENTS.md',
+        resumeLatest: 'pi --continue   # short: pi -c',
+        resumePicker: 'Inside TUI: /resume or /tree | Shell: pi --resume (pi -r) or pi --session <path>',
+        gcConfig: 'resume_style = "flag"\nresume_flag = "--session"   # or "--resume" for picker',
+        freeRouterNote: 'First-class `$0` FreeRouter partner: point `~/.pi/agent/models.json` at `http://127.0.0.1:4010/v1` (`gc-free-coding`) to run Pi 100% free when subscriptions run out!'
+      },
+      {
+        id: 'kilo',
+        name: 'Kilo / OpenCode (kilo)',
+        siloPath: '~/.local/share/kilo/',
+        filesDetail: 'Local SQLite/JSON session store + ~/.config/kilo/kilo.json custom OpenAI-compatible rings',
+        resumeLatest: 'kilo --continue',
+        resumePicker: 'Shell: kilo --session <session-id>',
+        gcConfig: 'resume_style = "flag"\nresume_flag = "--session"',
+        freeRouterNote: 'Default Gas City `$0` Polecat & Patrol worker engine driving `freerouter-coding`, `freerouter-dgk`, and `freerouter-patrol` at 131K context.'
+      }
+    ];
+
+    const activeScenario = scenarios.find(function (s) { return s.id === st.scenarioId; }) || scenarios[0];
+    const activeCli = cliProfiles.find(function (c) { return c.id === st.cliId; }) || cliProfiles[0];
+    const fromProfile = cliProfiles.find(function (c) { return c.id === st.fromCli; }) || cliProfiles[1];
+    let toProfile = cliProfiles.find(function (c) { return c.id === st.toCli; }) || cliProfiles[2];
+    if (toProfile.id === fromProfile.id) {
+      toProfile = cliProfiles.find(function (c) { return c.id !== fromProfile.id; }) || cliProfiles[0];
+    }
+
+    let bodyHtml = '';
+    if (st.tab === 'recovery') {
+      bodyHtml =
+        '<div class="pill-group" style="margin-bottom:10px;">' +
+          scenarios.map(function (s) {
+            return '<button class="pill-btn ' + (s.id === activeScenario.id ? 'active' : '') + '" data-w16-scenario="' + escapeHtml(s.id) + '" type="button">' + escapeHtml(s.label) + '</button>';
+          }).join('') +
+        '</div>' +
+        '<div class="mini-card" style="background:var(--bg-1);">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">' +
+            '<strong>' + escapeHtml(activeScenario.label) + '</strong>' +
+            '<span class="tag tag-hydrogen">' + escapeHtml(activeScenario.badge) + '</span>' +
+          '</div>' +
+          '<p style="margin:0 0 6px;color:var(--text-1);font-size:0.85rem;"><strong>Situation:</strong> ' + formatInlineCode(activeScenario.whatHappened) + '</p>' +
+          '<p style="margin:0 0 10px;color:var(--text-2);font-size:0.84rem;"><strong>Why your work is safe:</strong> ' + formatInlineCode(activeScenario.whySafe) + '</p>' +
+          renderCopySnippet(activeScenario.cmd, 'Copy') +
+        '</div>';
+    } else if (st.tab === 'silos') {
+      bodyHtml =
+        '<div class="pill-group" style="margin-bottom:10px;">' +
+          cliProfiles.map(function (c) {
+            return '<button class="pill-btn ' + (c.id === activeCli.id ? 'active' : '') + '" data-w16-cli="' + escapeHtml(c.id) + '" type="button">' + escapeHtml(c.name) + '</button>';
+          }).join('') +
+        '</div>' +
+        '<div class="mini-card" style="background:var(--bg-1);border-color:var(--hydrogen);">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">' +
+            '<strong>' + escapeHtml(activeCli.name) + '</strong>' +
+            '<span class="tag tag-amber">Isolated Local Transcript Silo</span>' +
+          '</div>' +
+          '<p style="margin:0 0 6px;font-size:0.84rem;color:var(--text-1);"><strong>Disk Path:</strong> <code>' + escapeHtml(activeCli.siloPath) + '</code></p>' +
+          '<p style="margin:0 0 6px;font-size:0.84rem;color:var(--text-2);"><strong>Stored Format:</strong> ' + formatInlineCode(activeCli.filesDetail) + '</p>' +
+          '<p style="margin:0 0 6px;font-size:0.84rem;color:var(--text-1);"><strong>Resume Most Recent:</strong> <code>' + escapeHtml(activeCli.resumeLatest) + '</code></p>' +
+          '<p style="margin:0 0 8px;font-size:0.84rem;color:var(--text-1);"><strong>Session Picker / By ID:</strong> ' + formatInlineCode(activeCli.resumePicker) + '</p>' +
+          '<p style="margin:0 0 10px;font-size:0.83rem;color:var(--text-2);"><strong>FreeRouter Integration:</strong> ' + formatInlineCode(activeCli.freeRouterNote) + '</p>' +
+          renderCopySnippet('# Gas City city.toml [providers.' + activeCli.id + '] resume wiring:\n' + activeCli.gcConfig + '\n\n# Resume directly from terminal:\n' + activeCli.resumeLatest, 'Copy') +
+        '</div>';
+    } else {
+      const switchScript =
+        '# 1. Persist in-flight context into provider-agnostic Dolt Beads + Handoff Mail (costs 0 tokens!):\n' +
+        'gc bd update <bead-id> --notes "Completed milestone A under ' + fromProfile.id + '; next step B"\n' +
+        'gc handoff "HANDOFF: ' + fromProfile.id + ' -> ' + toProfile.id + '" "Pick up <bead-id> at step B; tests currently green"\n\n' +
+        '# 2. Point Mayor (or worker role) in ~/gas-city/city.toml to "' + (toProfile.id === 'kilo' ? 'freerouter-coding' : toProfile.id) + '" and reload:\n' +
+        'gc reload\n' +
+        'gc session reset gastown.mayor\n\n' +
+        '# 3. Reattach — gc prime automatically hydrates ' + toProfile.name + ' with Beads, Handoff Mail & Git!\n' +
+        'gc session attach gastown.mayor';
+
+      bodyHtml =
+        '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:10px;">' +
+          '<div class="mini-card" style="background:var(--bg-1);">' +
+            '<div class="lesson-kicker" style="margin-bottom:6px;">Switching FROM (e.g. Quota Hit 0%)</div>' +
+            '<div class="pill-group">' +
+              cliProfiles.map(function (c) {
+                return '<button class="pill-btn ' + (c.id === fromProfile.id ? 'active' : '') + '" data-w16-from="' + escapeHtml(c.id) + '" type="button">' + escapeHtml(c.id) + '</button>';
+              }).join('') +
+            '</div>' +
+          '</div>' +
+          '<div class="mini-card" style="background:var(--bg-1);">' +
+            '<div class="lesson-kicker" style="margin-bottom:6px;">Switching TO (New Active CLI)</div>' +
+            '<div class="pill-group">' +
+              cliProfiles.filter(function (c) { return c.id !== fromProfile.id; }).map(function (c) {
+                return '<button class="pill-btn ' + (c.id === toProfile.id ? 'active' : '') + '" data-w16-to="' + escapeHtml(c.id) + '" type="button">' + escapeHtml(c.id) + '</button>';
+              }).join('') +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-bottom:10px;">' +
+          '<div class="mini-card" style="background:var(--bg-1);border-left:3px solid var(--amber);">' +
+            '<strong>Stays Locked in ' + escapeHtml(fromProfile.id) + ' Silo</strong>' +
+            '<p style="margin:6px 0 0;font-size:0.83rem;color:var(--text-2);">Raw chat back-and-forth in <code>' + escapeHtml(fromProfile.siloPath) + '</code> cannot be opened natively by <code>' + escapeHtml(toProfile.id) + '</code> (which reads <code>' + escapeHtml(toProfile.siloPath) + '</code>). It remains safe on disk whenever you switch back to <code>' + escapeHtml(fromProfile.id) + '</code>.</p>' +
+          '</div>' +
+          '<div class="mini-card" style="background:var(--bg-1);border-left:3px solid var(--neon);">' +
+            '<strong>Transfers 100% Intact to ' + escapeHtml(toProfile.id) + '</strong>' +
+            '<p style="margin:6px 0 0;font-size:0.83rem;color:var(--text-2);"><code>gc prime</code> automatically feeds <strong>' + escapeHtml(toProfile.name) + '</strong> your hooked &amp; closed Dolt <strong>Beads</strong>, unread <strong><code>gc handoff</code> / <code>gc mail</code></strong> baton notes, <strong>Git commits/diffs</strong>, and shared <code>AGENTS.md</code> / <code>cairn-pack</code> Markdown memory.</p>' +
+          '</div>' +
+        '</div>' +
+        renderCopySnippet(switchScript, 'Copy Switch Ritual');
+    }
+
+    containerEl.innerHTML =
+      '<div class="interactive-box">' +
+        '<div class="interactive-title">' +
+          '<span>Interactive Terminal Recovery &amp; Cross-Provider Continuity Lab</span>' +
+          '<span class="tag tag-hydrogen">tmux · /resume · agy · Claude · Codex · Pi · Kilo</span>' +
+        '</div>' +
+        '<div class="pill-group" style="border-bottom:1px solid var(--border);padding-bottom:10px;">' +
+          '<button class="pill-btn ' + (st.tab === 'recovery' ? 'active' : '') + '" data-w16-tab="recovery" type="button">1. Terminal Restart Recovery</button>' +
+          '<button class="pill-btn ' + (st.tab === 'silos' ? 'active' : '') + '" data-w16-tab="silos" type="button">2. CLI Transcript Silos (5 CLIs)</button>' +
+          '<button class="pill-btn ' + (st.tab === 'switch' ? 'active' : '') + '" data-w16-tab="switch" type="button">3. Cross-Provider Switch Simulator</button>' +
+        '</div>' +
+        bodyHtml +
+      '</div>';
+
+    containerEl.querySelectorAll('[data-w16-tab]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        st.tab = btn.getAttribute('data-w16-tab');
+        renderSessionRecoveryWidget(containerEl);
+      });
+    });
+
+    containerEl.querySelectorAll('[data-w16-scenario]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        st.scenarioId = btn.getAttribute('data-w16-scenario');
+        renderSessionRecoveryWidget(containerEl);
+      });
+    });
+
+    containerEl.querySelectorAll('[data-w16-cli]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        st.cliId = btn.getAttribute('data-w16-cli');
+        renderSessionRecoveryWidget(containerEl);
+      });
+    });
+
+    containerEl.querySelectorAll('[data-w16-from]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        st.fromCli = btn.getAttribute('data-w16-from');
+        if (st.toCli === st.fromCli) {
+          st.toCli = st.fromCli === 'claude' ? 'codex' : 'claude';
+        }
+        renderSessionRecoveryWidget(containerEl);
+      });
+    });
+
+    containerEl.querySelectorAll('[data-w16-to]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        st.toCli = btn.getAttribute('data-w16-to');
+        renderSessionRecoveryWidget(containerEl);
+      });
+    });
+  }
+
   /* ---- Master Widget Dispatcher ---- */
   function renderLessonWidget(containerEl, lesson, appApi) {
     if (!containerEl || !lesson) return;
@@ -3221,13 +3489,16 @@
       case 'video-music-studio':
         renderVideoMusicStudioWidget(containerEl);
         break;
+      case 'session-recovery-continuity':
+        renderSessionRecoveryWidget(containerEl);
+        break;
       default:
         containerEl.innerHTML = '';
     }
   }
 
   /* ==========================================================================
-   * 4. 30-SECOND INLINE MICRO-PRACTICES (ALL 15 LESSONS)
+   * 4. 30-SECOND INLINE MICRO-PRACTICES (ALL 16 LESSONS)
    * ========================================================================== */
   const MICRO_PRACTICES = {
     welcome: {
@@ -3379,6 +3650,16 @@
       ],
       correct: 0,
       feedback: 'Exactly! `check` surfaces issues, a human `approve` locks the script in, and TTS synthesis never runs until approved.'
+    },
+    'session-recovery-continuity': {
+      prompt: 'Your Claude Code subscription hits 0% weekly quota mid-sprint and you switch Mayor to OpenAI Codex or Pi (`$0` FreeRouter). What happens to your history?',
+      options: [
+        'Raw Claude chat prose stays in `~/.claude/projects/`, while `gc prime` hydrates Codex/Pi with your Dolt Beads, `gc handoff` mail, and Git state',
+        'Codex automatically parses `~/.claude/projects/` binary files without Beads',
+        'All your closed tasks and Git commits are deleted when changing `provider`'
+      ],
+      correct: 0,
+      feedback: 'Nailed it! CLI Transcript Silos never cross vendors, so Gas City stores durable continuity above every CLI in Beads, `gc handoff` Mail, and Git.'
     }
   };
 
