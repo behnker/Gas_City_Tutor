@@ -701,11 +701,51 @@
         title: 'Encode Rules in PackV2 Once, Never Repeat Prompts Again',
         text: 'Never rely on human memory to remind agents not to commit `.beads/` or leak `gsk_` / `sk-or-` keys. `gc tutor govern --enable` injects `rig-governance` into `[agent_defaults] append_fragments` AND backs it with deterministic `.git/info/exclude` + `pre-commit` hooks across every rig.'
       }
+    },
+    {
+      id: 'video-music-studio',
+      trackId: 'operations',
+      num: '15',
+      title: '$0 Code-as-Video, Music & Launch Studio',
+      subtitle: 'Node 22+, Remotion 4, python3 zipfile Chrome fallback, human-gated storyboards, 5 themes + Suno music prompts, 4 production modes & <25 MiB Cloudflare Pages publishing',
+      estMinutes: 12,
+      tags: ['Remotion 4', 'FFmpeg', 'Suno Music', 'Auto-Ducking', 'LUFS', 'Faststart', 'Cloudflare Pages', 'Human-in-the-Loop'],
+      whyItMatters:
+        'Launch videos, product briefings, and music videos no longer require After Effects or a $0-per-hour video editor: Remotion 4 renders React/JSX straight to 1080p MP4, 48 kHz true-stereo auto-ducking keeps voiceover intelligible, and wrangler pages deploy puts a <25 MiB showcase online for $0.',
+      summary:
+        'Build a broadcast 1080p video & music showcase from $0 FreeRouter Polecats using **Remotion 4** (`@remotion/cli`, `@remotion/media-utils`) with a **`python3 -m zipfile`** headless-Chrome extraction helper for minimal Ubuntu/WSL hosts (`node scripts/ensure-browser.mjs`). Narration scripts pass through a **human-in-the-loop review gate** (`plans/storyboards.json` + `node scripts/script-review.mjs flag / update / approve / check`) before ElevenLabs synthesis. The studio ships **5 brand theme templates** (`steampunk-glass`, `executive-minimal`, `neon-launch`, `aurora-zen`, `daylight-editorial`) paired with **Suno music styling prompts**, **48 kHz true-stereo auto-ducking** (-16.5 dB under voiceover with swelling musical drops), **4 production modes** (product/executive briefings like Nexite.io, marketing launch films, animated/real-life character music videos at 124 BPM frame-anchored choreography, relaxing beat-reactive abstract visualizers with Dial-Up / Dial-Down sliders), then masters at **-14 LUFS** EBU R128 loudness with **+faststart** and deploys via `wrangler pages deploy` to `https://free-tier-coding-showcase.pages.dev` under the 25 MiB Cloudflare Pages limit.',
+      keyTakeaways: [
+        'Environment & Browser Fallback: Node 22+, FFmpeg, Remotion 4 (`@remotion/cli`, `@remotion/media-utils`); run `node scripts/ensure-browser.mjs` (a `python3 -m zipfile`-based headless Chrome extraction) for minimal Ubuntu/WSL hosts with no Chromium installed.',
+        'Human-in-the-Loop Script Review Gate: author narration in `plans/storyboards.json`, then `node scripts/script-review.mjs flag|update|approve|check` — a human must approve every script before ElevenLabs TTS synthesis.',
+        '5 Theme Templates & Suno Music: `steampunk-glass`, `executive-minimal`, `neon-launch`, `aurora-zen`, `daylight-editorial` — one layout + color grammar each with a paired Suno 48 kHz true-stereo styling prompt.',
+        '4 Production Modes: (a) product/executive briefings like Nexite.io, (b) marketing feature launch films, (c) animated & real-life character music videos with 124 BPM frame-anchored choreography, (d) relaxing beat-reactive abstract visualizers with Dial-Up / Dial-Down effect sliders.',
+        'Mastering & Publishing: -14 LUFS EBU R128 loudness, +faststart for instant browser playback, <25 MiB Pages limit, `wrangler pages deploy` to https://free-tier-coding-showcase.pages.dev.'
+      ],
+      command:
+        '# 1. Bootstrap the studio rig (Node 22+ + FFmpeg + Remotion 4):\n' +
+        'npm install -D remotion @remotion/cli @remotion/media-utils\n' +
+        'node scripts/ensure-browser.mjs   # python3 -m zipfile headless Chrome fallback\n\n' +
+        '# 2. Author & gate the narration script (human approves before TTS):\n' +
+        'node scripts/script-review.mjs check\n' +
+        'node scripts/script-review.mjs approve plans/storyboards.json\n\n' +
+        '# 3. Render (pick a theme + Suno prompt, e.g. neon-launch):\n' +
+        'npx remotion render src/index.tsx out/neon-launch.mp4 --props=\'{"theme":"neon-launch"}\'\n\n' +
+        '# 4. Master (-14 LUFS EBU R128 + +faststart):\n' +
+        'ffmpeg -i out/neon-launch.mp4 -af loudnorm=I=-14:TP=-1.5:LRA=11 -c:v copy mastered.mp4\n' +
+        'ffmpeg -i mastered.mp4 -movflags +faststart mastered-faststart.mp4\n\n' +
+        '# 5. Publish under the 25 MiB Cloudflare Pages limit:\n' +
+        'bash scripts/publish-cloudflare-pages.sh',
+      callout: {
+        type: 'success',
+        title: 'Code-as-Video, Music & Launch Showcase — Zero-to-Published in 12 Minutes',
+        text: 'Every frame is a line of React/JSX you can tweak and re-render, and the whole pipeline is reproducible from a single `gc` sling command with $0 FreeRouter Polecats.'
+      }
     }
   ];
 
+
   /* ==========================================================================
-   * 3. INTERACTIVE LESSON WIDGET STATE & RENDERERS (ALL 12 LESSONS)
+   * 3. INTERACTIVE LESSON WIDGET STATE & RENDERERS (ALL 15 LESSONS)
    * ========================================================================== */
   const widgetState = {
     welcome: {
@@ -778,6 +818,13 @@
         doltGc: true,
         gitGuards: true
       }
+    },
+    videoMusicStudio: {
+      tab: 'pipeline',
+      themeId: 'neon-launch',
+      modeId: 'briefing',
+      stepIdx: 0,
+      commandIdx: 0
     }
   };
 
@@ -2895,6 +2942,236 @@
     });
   }
 
+  /* ---- Lesson 15 Widget: $0 Video & Music Studio 3-Tab Builder ---- */
+  function renderVideoMusicStudioWidget(containerEl) {
+    const st = widgetState.videoMusicStudio;
+
+    const pipelineSteps = [
+      {
+        label: '1. Bootstrap Rig (Node 22+ + FFmpeg + Remotion 4)',
+        badge: 'Environment',
+        why: 'Install Node 22+ and FFmpeg, then `npm install -D remotion @remotion/cli @remotion/media-utils`. On minimal Ubuntu/WSL hosts with no Chromium, `node scripts/ensure-browser.mjs` extracts a headless Chrome binary with `python3 -m zipfile` — no apt install, no GUI.',
+        cmd: 'node -v   # requires v22+\nffmpeg -version | head -1\nnpm install -D remotion @remotion/cli @remotion/media-utils\nnode scripts/ensure-browser.mjs'
+      },
+      {
+        label: '2. Author & Gate Script (Human-in-the-Loop)',
+        badge: 'Human Gate',
+        why: 'Author narration in `plans/storyboards.json`, then `node scripts/script-review.mjs flag|update|approve|check`. A human must approve every script before ElevenLabs TTS synthesis — agents can never self-approve.',
+        cmd: 'node scripts/script-review.mjs flag plans/storyboards.json PLACEHOLDER-TODO\nnode scripts/script-review.mjs check\nnode scripts/script-review.mjs approve plans/storyboards.json   # human gate, never auto-approved'
+      },
+      {
+        label: '3. Remotion 4 Render (5 Themes × 4 Modes)',
+        badge: '1080p Broadcast',
+        why: 'Render each composition in 1080p: product/executive briefings (Nexite.io style), marketing launch films, animated/real-life character music videos (124 BPM frame-anchored choreography), relaxing beat-reactive abstract visualizers with Dial-Up / Dial-Down sliders. Select a theme + Suno prompt below.',
+        cmd: 'npx remotion render src/index.tsx out/neon-launch.mp4 --props=\'{"theme":"neon-launch"}\'\nnpx remotion render src/MetaLoopPlank.tsx out/character-mv.mp4 --props=\'{"mode":"music-video","bpm":124}\' --frameRange=0-900'
+      },
+      {
+        label: '4. Master (-14 LUFS + +faststart)',
+        badge: 'EBU R128',
+        why: 'Normalize to -14 LUFS EBU R128 loudness with TP=-1.5 and LRA=11, then add +faststart so browsers play instantly without waiting for the whole file.',
+        cmd: 'ffmpeg -i out/neon-launch.mp4 -af loudnorm=I=-14:TP=-1.5:LRA=11 -c:v copy mastered.mp4\nffmpeg -i mastered.mp4 -movflags +faststart mastered-faststart.mp4\nls -lh mastered-faststart.mp4   # must stay under 25 MiB'
+      },
+      {
+        label: '5. Deploy to Cloudflare Pages (<25 MiB)',
+        badge: '$0 Hosting',
+        why: 'Package the video and landing page and publish with `wrangler pages deploy` to https://free-tier-coding-showcase.pages.dev — $0 on Cloudflare Pages, staying well under the 25 MiB single-file limit.',
+        cmd: 'bash scripts/publish-cloudflare-pages.sh\n# (wrangler pages deploy) → https://free-tier-coding-showcase.pages.dev'
+      }
+    ];
+
+    const themes = [
+      {
+        id: 'steampunk-glass',
+        label: 'steampunk-glass',
+        mood: 'Brass & Vaporwave',
+        palette: 'deep amber, brushed brass, glass-teal, vaporwave accents',
+        layout: 'Layered glass panels over blueprint grids with brass-rimmed mastheads; frame-bound spotlights sweep across mechanical schematics.',
+        suno: 'steampunk noir remix, warm analog synth arpeggios, vacuum-tube harmonics, 96 BPM, true-stereo'
+      },
+      {
+        id: 'executive-minimal',
+        label: 'executive-minimal',
+        mood: 'Quiet Authority',
+        palette: 'warm off-white, charcoal, single electric-blue accent, generous whitespace',
+        layout: 'Swiss grid with asymmetric masthead, hairline rules, and a single-motion line reveal per scene — Nexite.io-style briefings.',
+        suno: 'corporate minimalist ambient, soft strings + tape-style piano, 72 BPM, true-stereo, low-end warmth'
+      },
+      {
+        id: 'neon-launch',
+        label: 'neon-launch',
+        mood: 'High-Energy Reveal',
+        palette: 'near-black base, hot magenta + electric cyan, hard neon edges',
+        layout: 'Full-bleed kinetic title cards, snap-in grid flash, particle-dust transitions, end-of-launch punchline card.',
+        suno: 'hyper-energetic synthwave launch, driving analog bassline, laser-line arpeggios, 128 BPM, true-stereo'
+      },
+      {
+        id: 'aurora-zen',
+        label: 'aurora-zen',
+        mood: 'Calm Drift',
+        palette: 'deep indigo, mint aurora, soft coral accents, frosted glass',
+        layout: 'Organic aurora ribbons flowing across layered translucent cards, gentle 4s ease-ins, wide letterspaced type.',
+        suno: 'ambient chillwave drift, pad synths + glass arpeggios, 84 BPM, true-stereo, breathable negative space'
+      },
+      {
+        id: 'daylight-editorial',
+        label: 'daylight-editorial',
+        mood: 'Editorial Warmth',
+        palette: 'cream paper, warm ink, tomato + ochre accents, serif-driven',
+        layout: 'Magazine masthead, pull quotes with hand-drawn underlines, strong grid, warm paper grain.',
+        suno: 'warm editorial acoustic, soft piano + brushed drums, 96 BPM, true-stereo, humanist texture'
+      }
+    ];
+
+    const productionModes = [
+      {
+        id: 'briefing',
+        label: 'A. Product / Executive Briefings',
+        sub: 'Nexite.io-style 1080p walkthroughs — 3–5 shots, tight narrative, single accent color.'
+      },
+      {
+        id: 'launch',
+        label: 'B. Marketing Launch Films',
+        sub: 'High-energy feature reveals — kinetic title cards, magenta/cyan neon edge, 128 BPM energy.'
+      },
+      {
+        id: 'music-video',
+        label: 'C. Character Music Videos',
+        sub: 'Animated & real-life character videos — 124 BPM frame-anchored choreography (start/end frame lock per shot).'
+      },
+      {
+        id: 'visualizer',
+        label: 'D. Beat-Reactive Abstract Visualizers',
+        sub: 'Relaxing idle-state visualizers — Dial-Up / Dial-Down sliders driving perceived tempo and intensity.'
+      }
+    ];
+
+    const commandGroups = [
+      {
+        label: '1. Setup & Browser Fallback',
+        code: 'npm install -D remotion @remotion/cli @remotion/media-utils\nnode scripts/ensure-browser.mjs   # python3 -m zipfile Chrome fallback\nffmpeg -version | head -1'
+      },
+      {
+        label: '2. Gate Script & Render',
+        code: 'node scripts/script-review.mjs check\nnode scripts/script-review.mjs approve plans/storyboards.json\nnpx remotion render src/index.tsx out/showcase.mp4 --props=\'{"theme":"neon-launch"}\''
+      },
+      {
+        label: '3. Master, Faststart & Publish',
+        code: 'ffmpeg -i out/showcase.mp4 -af loudnorm=I=-14:TP=-1.5:LRA=11 -c:v copy mastered.mp4\nffmpeg -i mastered.mp4 -movflags +faststart mastered-faststart.mp4\nbash scripts/publish-cloudflare-pages.sh'
+      }
+    ];
+
+    const activeStep = pipelineSteps[st.stepIdx] || pipelineSteps[0];
+    const activeTheme = themes.find(function (t) { return t.id === st.themeId; }) || themes[2];
+    const activeMode = productionModes.find(function (m) { return m.id === st.modeId; }) || productionModes[0];
+    const activeCmdGroup = commandGroups[st.commandIdx] || commandGroups[0];
+
+    let bodyHtml = '';
+    if (st.tab === 'pipeline') {
+      bodyHtml =
+        '<div class="pill-group">' +
+          pipelineSteps.map(function (p, idx) {
+            return '<button class="pill-btn ' + (idx === st.stepIdx ? 'active' : '') + '" data-w15-step="' + idx + '" type="button">' + escapeHtml(p.label) + '</button>';
+          }).join('') +
+        '</div>' +
+        '<div class="mini-card" style="background:var(--bg-1);">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">' +
+            '<strong>' + escapeHtml(activeStep.label) + '</strong>' +
+            '<span class="tag tag-hydrogen">' + escapeHtml(activeStep.badge) + '</span>' +
+          '</div>' +
+          '<p style="margin:0 0 10px;color:var(--text-1);font-size:0.85rem;">' + formatInlineCode(activeStep.why) + '</p>' +
+          renderCopySnippet(activeStep.cmd, 'Copy') +
+        '</div>';
+    } else if (st.tab === 'themes') {
+      bodyHtml =
+        '<div class="pill-group" style="margin-bottom:12px;">' +
+          themes.map(function (t) {
+            return '<button class="pill-btn ' + (st.themeId === t.id ? 'active' : '') + '" data-w15-theme="' + escapeHtml(t.id) + '" type="button">' + escapeHtml(t.label) + '</button>';
+          }).join('') +
+        '</div>' +
+        '<div class="mini-card" style="background:var(--bg-1);border-color:var(--hydrogen);">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">' +
+            '<strong>' + escapeHtml(activeTheme.label) + '</strong>' +
+            '<span class="tag tag-neon">' + escapeHtml(activeTheme.mood) + '</span>' +
+          '</div>' +
+          '<p style="margin:0 0 8px;color:var(--text-1);font-size:0.84rem;"><strong>Palette:</strong> ' + escapeHtml(activeTheme.palette) + '</p>' +
+          '<p style="margin:0 0 8px;color:var(--text-1);font-size:0.84rem;"><strong>Layout:</strong> ' + escapeHtml(activeTheme.layout) + '</p>' +
+          '<p style="margin:0;color:var(--text-1);font-size:0.84rem;"><strong>Suno pairing:</strong> <code>' + escapeHtml(activeTheme.suno) + '</code></p>' +
+        '</div>' +
+        '<div class="lesson-kicker" style="margin:12px 0 8px;">Production Modes (4)</div>' +
+        '<div class="pill-group">' +
+          productionModes.map(function (m) {
+            return '<button class="pill-btn ' + (st.modeId === m.id ? 'active' : '') + '" data-w15-mode="' + escapeHtml(m.id) + '" type="button">' + escapeHtml(m.label) + '</button>';
+          }).join('') +
+        '</div>' +
+        '<div class="mini-card" style="background:var(--bg-1);margin-top:10px;">' +
+          '<strong>' + escapeHtml(activeMode.label) + '</strong>' +
+          '<p style="margin:6px 0 0;color:var(--text-2);font-size:0.84rem;">' + escapeHtml(activeMode.sub) + '</p>' +
+        '</div>';
+    } else {
+      bodyHtml =
+        '<div style="display:grid;gap:10px;">' +
+          commandGroups.map(function (g) {
+            return (
+              '<div class="mini-card" style="background:var(--bg-1);">' +
+                '<strong>' + escapeHtml(g.label) + '</strong>' +
+                '<div style="margin-top:8px;">' + renderCopySnippet(g.code, 'Copy') + '</div>' +
+              '</div>'
+            );
+          }).join('') +
+        '</div>' +
+        '<p style="margin:10px 0 0;font-size:0.82rem;color:var(--text-2);">Zero-to-published in ~12 minutes across parallel Polecats (1080p render ~2–4 min each on WSL2). The whole pipeline is reproducible from a single <code>gc sling</code> command with $0 FreeRouter Polecats.</p>';
+    }
+
+    containerEl.innerHTML =
+      '<div class="interactive-box">' +
+        '<div class="interactive-title">' +
+          '<span>Interactive 3-Tab Video &amp; Music Studio Builder</span>' +
+          '<span class="tag tag-hydrogen">3 Tabs · 5 Steps · 5 Themes · 4 Modes</span>' +
+        '</div>' +
+        '<div class="pill-group" style="border-bottom:1px solid var(--border);padding-bottom:10px;">' +
+          '<button class="pill-btn ' + (st.tab === 'pipeline' ? 'active' : '') + '" data-w15-tab="pipeline" type="button">1. 5-Step Video Pipeline</button>' +
+          '<button class="pill-btn ' + (st.tab === 'themes' ? 'active' : '') + '" data-w15-tab="themes" type="button">2. Theme &amp; Suno Music Picker</button>' +
+          '<button class="pill-btn ' + (st.tab === 'commands' ? 'active' : '') + '" data-w15-tab="commands" type="button">3. Copyable Setup &amp; Render Commands</button>' +
+        '</div>' +
+        bodyHtml +
+      '</div>';
+
+    containerEl.querySelectorAll('[data-w15-tab]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        st.tab = btn.getAttribute('data-w15-tab');
+        renderVideoMusicStudioWidget(containerEl);
+      });
+    });
+
+    containerEl.querySelectorAll('[data-w15-step]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        st.stepIdx = Number(btn.getAttribute('data-w15-step'));
+        renderVideoMusicStudioWidget(containerEl);
+      });
+    });
+
+    containerEl.querySelectorAll('[data-w15-theme]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        st.themeId = btn.getAttribute('data-w15-theme');
+        renderVideoMusicStudioWidget(containerEl);
+      });
+    });
+
+    containerEl.querySelectorAll('[data-w15-mode]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        st.modeId = btn.getAttribute('data-w15-mode');
+        renderVideoMusicStudioWidget(containerEl);
+      });
+    });
+
+    containerEl.querySelectorAll('[data-w15-cmd]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        st.commandIdx = Number(btn.getAttribute('data-w15-cmd'));
+        renderVideoMusicStudioWidget(containerEl);
+      });
+    });
+  }
+
   /* ---- Master Widget Dispatcher ---- */
   function renderLessonWidget(containerEl, lesson, appApi) {
     if (!containerEl || !lesson) return;
@@ -2941,13 +3218,16 @@
       case 'multi-repo-governance':
         renderMultiRepoGovernanceWidget(containerEl, lesson, appApi);
         break;
+      case 'video-music-studio':
+        renderVideoMusicStudioWidget(containerEl);
+        break;
       default:
         containerEl.innerHTML = '';
     }
   }
 
   /* ==========================================================================
-   * 4. 30-SECOND INLINE MICRO-PRACTICES (ALL 14 LESSONS)
+   * 4. 30-SECOND INLINE MICRO-PRACTICES (ALL 15 LESSONS)
    * ========================================================================== */
   const MICRO_PRACTICES = {
     welcome: {
@@ -3089,6 +3369,16 @@
       ],
       correct: 0,
       feedback: 'Master-level governance! Prefix decomposition + `gc tutor govern --enable` + `gc tutor auto-park` scales one Mayor across your whole portfolio.'
+    },
+    'video-music-studio': {
+      prompt: 'A new launch video is authored in `plans/storyboards.json`. Which command is the correct human gate BEFORE ElevenLabs TTS synthesis?',
+      options: [
+        '`node scripts/script-review.mjs check` then human `approve` — never auto-approve',
+        'ElevenLabs auto-approves scripts; skip review',
+        'Render first, gate afterward'
+      ],
+      correct: 0,
+      feedback: 'Exactly! `check` surfaces issues, a human `approve` locks the script in, and TTS synthesis never runs until approved.'
     }
   };
 

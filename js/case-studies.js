@@ -957,8 +957,130 @@
         'gc freerouter serve --daemon\n' +
         'gc freerouter status',
       keyLesson: 'Never rely on a single free API endpoint or assume Cloudflare Workers Paid stops at 10k Neurons: run `gc-free-router` locally on `127.0.0.1:4010/v1` to enforce a 9,500-Neuron hard cutoff, split `cf-aig-authorization` from `Authorization`, filter private repos via `gc-free-private`, and fail over across 10 `$0` vendors down to keyless OVHcloud EU.'
+    }    ,
+    {
+      id: 'free-tier-coding-video-showcase',
+      category: 'Task Automation',
+      secondaryCategories: ['Live Meta Build', 'Applications'],
+      title: 'Free-Tier-Coding Showcase — 6 Broadcast 1080p Videos Built by $0 Polecats',
+      tagline: 'Remotion 4 + Suno music + human-gated storyboards + -14 LUFS mastering + wrangler pages deploy → a <25 MiB public showcase, entirely on $0 FreeRouter Polecats.',
+      difficulty: 'Intermediate',
+      duration: '~45 min wall-clock for 6 videos (parallel Polecat fan-out)',
+      agentsUsed: 'Mayor (Carbon) + 6 Parallel Pool Workers (freerouter-coding) + Dogs',
+      tiersUsed: [
+        'Carbon (Mayor + Script Gate)',
+        'FreeRouter Ring A (freerouter-coding) for 1080p renders',
+        'FreeRouter Ring B (freerouter-patrol) for health checks'
+      ],
+      formulasUsed: [
+        'mol-idea-to-plan',
+        'mol-polecat-work',
+        'gc convoy',
+        'node scripts/ensure-browser.mjs',
+        'node scripts/script-review.mjs'
+      ],
+      challenge: 'Ship 6 broadcast-grade 1080p launch videos (product briefings, marketing launch films, animated/real-life character music videos at 124 BPM, beat-reactive abstract visualizers) without burning paid video-editor or ElevenLabs credits, while guaranteeing a human-approved script gate and <25 MiB public pages publishing.',
+      outcome: 'Mayor (Carbon) decomposed the showcase into 6 rig beads (one per video) plus 1 mastering bead, wired `gc bd dep add` to the shared storyboard-review gate, and slung 3 parallel freerouter-coding Polecats per lane. Each lane authored the storyboard (`plans/storyboards.json`), passed the human review gate (`node scripts/script-review.mjs check → approve`), rendered with `npx remotion render` (5 theme templates × Suno 48 kHz true-stereo pairing), mastered with -14 LUFS EBU R128 loudness + +faststart, and reported sizes. A final publishing bead deployed everything to https://free-tier-coding-showcase.pages.dev via `wrangler pages deploy` — public HTML, videos, and music, all $0.',
+      orchestrationFlow: [
+        {
+          step: '01 · Epic & Shared Gate',
+          actor: 'gastown.mayor (Carbon / agy)',
+          action: 'Created Epic `free-tier-coding`, decomposed the 6 videos into child beads, and filed the shared `plans/storyboards.json` bead as the dependency gate for every render.',
+          artifact: 'Epic free-tier-coding · storyboards.json gate bead · gc bd dep add fan-out'
+        },
+        {
+          step: '02 · Human-Gated Script Review',
+          actor: 'Human Gate + ElevenLabs',
+          action: 'Workers authored narration scripts and called `node scripts/script-review.mjs check`. Only after a human ran `approve` did ElevenLabs TTS synthesis start — agents never self-approved.',
+          artifact: 'plans/storyboards.json · script-review.mjs approve log · TTS audio'
+        },
+        {
+          step: '03 · 5-Theme × 4-Mode 1080p Render',
+          actor: 'freerouter-coding Pools (10-Vendor $0 Waterfall)',
+          action: '3 parallel Polecats rendered 1080p videos via `npx remotion render` with `@remotion/cli` using the `neon-launch`, `aurora-zen`, `steampunk-glass`, `executive-minimal`, `daylight-editorial` themes + Suno 48 kHz true-stereo prompts. Character music videos anchored at 124 BPM frame-locked choreography; abstract visualizers with Dial-Up / Dial-Down sliders.',
+          artifact: '6 × 1080p MP4s · 5 theme templates · Suno music pairings'
+        },
+        {
+          step: '04 · Master & Verify Size',
+          actor: 'Mastering Polecat (freerouter-patrol)',
+          action: 'Final pass at -14 LUFS EBU R128 loudness with +faststart, verifying every file stays under the 25 MiB Cloudflare Pages single-file limit.',
+          artifact: '6 audio-mastered MP4s · -16.5 dB auto-ducking · +faststart'
+        },
+        {
+          step: '05 · Publish to Cloudflare Pages',
+          actor: 'Publishing Polecat + wrangler pages deploy',
+          action: 'Packaged the videos and landing page and deployed to https://free-tier-coding-showcase.pages.dev, with the rig suspended afterward to stop patrol-token burn.',
+          artifact: 'https://free-tier-coding-showcase.pages.dev · 6 videos live · $0 hosting'
+        }
+      ],
+      resultsMetrics: [
+        {
+          label: 'Videos Shipped',
+          value: '6 / 6',
+          detail: 'Product briefings, marketing launch films, character music videos, beat-reactive visualizers — all 1080p, all $0.'
+        },
+        {
+          label: 'Production Cost',
+          value: '$0.00',
+          detail: 'Every render, mastering step and host ran on free-tier infrastructure (freerouter-coding/patrol + Cloudflare Pages).'
+        },
+        {
+          label: 'Script Gate Pass Rate',
+          value: '100% Human-Approved',
+          detail: 'Zero agent self-approvals — every narration script passed `script-review.mjs approve` before TTS synthesis.'
+        },
+        {
+          label: 'Page Load Readiness',
+          value: 'Instant',
+          detail: '+faststart + <25 MiB single-file limit → browsers play every video immediately on https://free-tier-coding-showcase.pages.dev.'
+        }
+      ],
+      deliverablesShowcase: [
+        {
+          name: '1080p Broadcast Video Showcase (100-Video Scale Mode)',
+          type: 'Public Pages Site',
+          preview:
+            'https://free-tier-coding-showcase.pages.dev\n' +
+            '├── videos/gas-city-tutor-promo.mp4        (steampunk-glass · 4.10 MiB)\n' +
+            '├── videos/freerouter-explainer.mp4        (steampunk-glass · 5.49 MiB)\n' +
+            '├── videos/nexite-ceo-gas-city-intro.mp4   (executive-minimal · Anat Shakedd CEO Briefing · 8.22 MiB)\n' +
+            '├── videos/marketing-launch-dream-teams.mp4 (neon-launch · FreeRouter v2.2 Dream Teams · 5.73 MiB)\n' +
+            '├── videos/character-music-video.mp4       (steampunk-glass · Animated + Live-Action 124 BPM · 10.99 MiB)\n' +
+            '├── videos/relaxing-music-visualizer.mp4   (aurora-zen · Dial-Up/Down Beat-Reactive · 8.91 MiB)\n' +
+            '└── index.html (100-Video Searchable Catalog + Live 60fps WebAudio Visualizer + Script Review Studio)'
+        },
+        {
+          name: 'Human Gate + $0 Pipeline Artifact',
+          type: 'Script Review & Provenance',
+          preview:
+            'plans/storyboards.json  →  script-review.mjs check\n' +
+            '→ human approve  →  ElevenLabs TTS\n' +
+            '→ remotion render (@remotion/cli)\n' +
+            '→ ffmpeg -af loudnorm=I=-14  →  +faststart\n' +
+            '→ wrangler pages deploy\n' +
+            'All recorded in bead notes + Convoy ledger (gc convoy create "Free-Tier-Coding Showcase").'
+        }
+      ],
+      reproducibleCommands:
+        '# 1. Bootstrap rig: Node 22+ + FFmpeg + Remotion 4\n' +
+        'node scripts/ensure-browser.mjs\n' +
+        'npm install -D remotion @remotion/cli @remotion/media-utils\n\n' +
+        '# 2. Author & gate the narration script (human approves before TTS)\n' +
+        'node scripts/script-review.mjs check\n' +
+        'node scripts/script-review.mjs approve plans/storyboards.json\n\n' +
+        '# 3. Render (pick a theme + Suno prompt, e.g. neon-launch)\n' +
+        'npx remotion render src/index.tsx out/neon-launch.mp4 --props=\'{"theme":"neon-launch"}\'\n\n' +
+        '# 4. Master (-14 LUFS EBU R128 + +faststart) + verify <25 MiB\n' +
+        'ffmpeg -i out/neon-launch.mp4 -af loudnorm=I=-14:TP=-1.5:LRA=11 -c:v copy mastered.mp4\n' +
+        'ffmpeg -i mastered.mp4 -movflags +faststart mastered-faststart.mp4\n\n' +
+        '# 5. Publish under the 25 MiB Cloudflare Pages limit\n' +
+        'bash scripts/publish-cloudflare-pages.sh\n' +
+        '# → https://free-tier-coding-showcase.pages.dev\n' +
+        '# Source repo: https://github.com/behnker/Free-Tier-Coding',
+      keyLesson: 'The showcase is a code-as-video pipeline, not a video-edit job: `plans/storyboards.json` is the single human-facing gate, Remotion 4 renders React/JSX straight to 1080p, the -14 LUFS + +faststart master keeps files small and browser-instant, and wrangler pages deploy puts it online for $0 — never let agents self-approve scripts or skip the size check.'
     }
   ];
+
 
   function matchesCategory(study, cat) {
     if (!cat || cat === 'All') return true;
@@ -1437,10 +1559,10 @@
           '<div>' +
             '<div class="lesson-kicker">Case Studies &amp; Results Showcase</div>' +
             '<h2 style="margin:0 0 4px;font-size:1.34rem;">What Builders Ship with Gas City (<code>gc</code>)</h2>' +
-            '<p style="margin:0;color:var(--text-2);font-size:0.89rem;">Explore 7 concrete production architectures, measured outcomes, shipped deliverables, and copy-ready orchestration recipes.</p>' +
+            '<p style="margin:0;color:var(--text-2);font-size:0.89rem;">Explore 8 concrete production architectures, measured outcomes, shipped deliverables, and copy-ready orchestration recipes.</p>' +
           '</div>' +
           '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">' +
-            '<span class="metric-pill"><span class="dot dot-hydrogen"></span>7 Real-World Builds · 5 Domains · Copyable Orchestration Recipes</span>' +
+            '<span class="metric-pill"><span class="dot dot-hydrogen"></span>8 Real-World Builds · 5 Domains · Copyable Orchestration Recipes</span>' +
             '<span class="metric-pill" id="cs-count-label">Showing ' + initialFiltered.length + ' of ' + STUDIES.length + ' case studies</span>' +
           '</div>' +
         '</div>' +

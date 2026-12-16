@@ -1,8 +1,8 @@
-# Gas_City_Tutor (v3.0.0) — Gas City (gc) & Antigravity (agy) Zero-to-Mastery Reference
+# Gas_City_Tutor (v3.1.0) — Gas City (gc) & Antigravity (agy) Zero-to-Mastery Reference
 
-> Gas_City_Tutor v3.0.0 is an interactive Steampunk-Glassmorphic web tutor (with Daylight Paper theme, Beginner/Operator progressive disclosure, 40 clickable Plain-English Jargon Tooltips, and a 27-Resource + 18-Official-Registry-Pack Visuals & Ecosystem showcase), playbook generator, visual mental-model simulator, simulated `gc` terminal sandbox, and Gas City PackV2 knowledge pack for mastering **Gas City (`gc`)** + **Antigravity (`agy`)** multi-agent software orchestration.
+> Gas_City_Tutor v3.1.0 is an interactive Steampunk-Glassmorphic web tutor (with Daylight Paper theme, Beginner/Operator progressive disclosure, 44 clickable Plain-English Jargon Tooltips, and a 27-Resource + 18-Official-Registry-Pack Visuals & Ecosystem showcase), playbook generator, visual mental-model simulator, simulated `gc` terminal sandbox, and Gas City PackV2 knowledge pack for mastering **Gas City (`gc`)** + **Antigravity (`agy`)** multi-agent software orchestration.
 
-This file follows the `/llms.txt` convention so both web AI agents fetching `/llms.txt` and operators running `gc tutor guide <topic>` receive authoritative, copy-ready `gc` instructions aligned with the `Gas_City_Tutor` v3.0 curriculum (`js/curriculum.js`, `js/glossary.js`, `js/ecosystem.js`, `js/playbooks.js`, `js/field-guide.js`, `js/reference-data.js`).
+This file follows the `/llms.txt` convention so both web AI agents fetching `/llms.txt` and operators running `gc tutor guide <topic>` receive authoritative, copy-ready `gc` instructions aligned with the `Gas_City_Tutor` v3.1 curriculum (`js/curriculum.js`, `js/glossary.js`, `js/ecosystem.js`, `js/playbooks.js`, `js/field-guide.js`, `js/reference-data.js`).
 
 ## Quickstart: First 15 Minutes
 
@@ -413,7 +413,7 @@ Gas City's official Pack Registry (`https://registry.gascity.com/`) and verified
   - **Built-in `gc dashboard` & `/reef` (`http://127.0.0.1:8372/` and `/reef`):** Warm-paper Reading Room + 2D living aquarium where Rigs are reefs, active sessions swim as fish (floating to the top waterline when needing a Human Gate), and Beads drift as priority-sized morsels.
   - **`beads-desk` (`npm install -g @seungyeop-lee/beads-desk && bd-desk start --open`):** Browser Human-Gate (`Needs human`) inbox, ranked bottlenecks, 5-stage Epic dependency graph, and inline Mermaid/diff previews.
   - **`b9s` + `b9s web` (`https://demo.b9s.osen.co/`):** Omni-device TUI + desktop/mobile browser UI with phone touch gestures and native Gas City `proxied-server` Dolt polling.
-  - **`gc-free-router` v2.1 (`http://127.0.0.1:4010/v1`):** 11-vendor `$0` token waterfall with `Zero-Train` privacy seals, 9,500-Neuron Cloudflare cap, and `Critical τ=0` quality locks.
+  - **`gc-free-router` v2.2 (`http://127.0.0.1:4010/v1`):** 11-vendor `$0` token waterfall with `Zero-Train` privacy seals, 9,500-Neuron Cloudflare cap, `Critical τ=0` quality locks, 7 Templated Activity Packs, 28-model encyclopedia, 5-slot Viral Dream Team SVG cards, 99.3-score selector benchmark, and Standalone Universal Proxy mode.
   - **`telegram-pack` (`codejunkienick/telegram-pack`):** 1:1 Telegram Mayor approvals, quoted-forward prompt-injection defense, and offline `$0` `whisper.cpp` voice transcription.
 - **Terminal, IDE, Cost Savers & Co-Editable Memory:**
   - **`mardi-gras` (`mg` v0.36.0 — 100% clean MIT):** Native `:8372` Gas City Roster, Convoys, Mail & Sling TUI (`Ctrl+G`) with Parade lanes and `mg --theme light`.
@@ -427,12 +427,29 @@ Gas City's official Pack Registry (`https://registry.gascity.com/`) and verified
   - **Cloud & Chat Adapters (6):** `runtime-cloudflare`, `github`, `discord`, `slack-mini`, `slack-channel`, `slack-full`
   - **Multi-City Federation:** `gastownhall/wasteland` (`wl browse`, `wl serve` on `http://localhost:8999`) & `duncan4123/packer` (`a3e8122` trigger-bead shared-pool routing).
 
+## $0 Code-as-Video, Music & Launch Studio (Remotion 4 + Cloudflare Pages)
+
+Gas City `$0` FreeRouter Polecats can build, narrate, mix, master, and publish broadcast 1080p launch films, executive briefings, character music videos, and beat-reactive visualizers without After Effects or paid GPU render farms (see live showcase `https://free-tier-coding-showcase.pages.dev` and repo `https://github.com/behnker/Free-Tier-Coding`):
+
+1. **Bootstrap & Headless Browser Fallback (`ensure-browser.mjs`):**
+   - Requires Node 22+, FFmpeg, and Remotion 4 (`@remotion/cli`, `@remotion/media-utils`).
+   - On minimal Ubuntu/WSL hosts without apt Chromium, `node scripts/ensure-browser.mjs` extracts Chrome Headless Shell using `python3 -m zipfile` automatically.
+2. **Human-in-the-Loop Script Review Gate (`script-review.mjs`):**
+   - Narration lives in `plans/storyboards.json`. Run `node scripts/script-review.mjs check` / `flag` / `update` / `approve`.
+   - Agents never self-approve scripts prior to ElevenLabs TTS synthesis.
+3. **5 Brand Theme Templates × Suno 48 kHz True-Stereo Auto-Ducked Audio:**
+   - Selectable themes: `steampunk-glass`, `executive-minimal`, `neon-launch`, `aurora-zen`, and `daylight-editorial`, each paired with copy-ready Suno/Udio music prompts (`src/templates/music-prompts.ts`).
+   - Background music is mixed in 48 kHz true stereo (`48000 Hz`, `-16.5 dB` auto-ducking under voiceover with swelling musical drops).
+4. **4 Production Modes & Broadcast Mastering (`master-export.sh`):**
+   - Modes: (a) Executive non-technical briefings (e.g., `NexiteCeoBriefing`), (b) Parameterized marketing launch films (`MarketingLaunchVideo`), (c) Animated & real-life character music videos locked to 124 BPM (`CharacterMusicVideo`), and (d) Relaxing beat-reactive abstract visualizers with real-time Dial-Up / Dial-Down controls (`RelaxingMusicVisualizer`).
+   - Master at `-14 LUFS` EBU R128 loudness with `-movflags +faststart`, verify `< 25 MiB` per MP4, and deploy via `bash scripts/publish-cloudflare-pages.sh` (`wrangler pages deploy`).
+
 ## Using Gas_City_Tutor as a Gas City Pack
 
-`Gas_City_Tutor` v3.0.0 ships as a **Gas City PackV2 pack (`tutor`)** (`pack.toml` with `schema = 2`), bundling the Steampunk-Glassmorphic web tutor, `/llms.txt` CLI guide, **reusable Auto-Governance commands**, `template-fragments/rig-governance.template.md`, `doctor/rig-governance/run.sh`, and shared skills `tutor.best-practices` + `tutor.rig-governance`:
+`Gas_City_Tutor` v3.1.0 ships as a **Gas City PackV2 pack (`tutor`)** (`pack.toml` with `schema = 2`), bundling the Steampunk-Glassmorphic web tutor, `/llms.txt` CLI guide, **reusable Auto-Governance commands**, `template-fragments/rig-governance.template.md`, `doctor/rig-governance/run.sh`, and shared skills `tutor.best-practices` + `tutor.rig-governance`:
 
 ```bash
-# Import Gas_City_Tutor v3.0.0 into any Gas City workspace
+# Import Gas_City_Tutor v3.1.0 into any Gas City workspace
 gc import add https://github.com/behnker/Gas_City_Tutor --name tutor
 
 # Enable Zero-Prompt City Auto-Governance, onboard rigs & auto-park idle repos

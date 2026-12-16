@@ -4,7 +4,7 @@
   window.GCT = window.GCT || {};
 
   /* =========================================================================
-   * 1. VERIFIED gc CLI REFERENCE (86 commands across 13 categories)
+   * 1. VERIFIED gc CLI REFERENCE (88 commands across 14 categories)
    * ========================================================================= */
   const CLI_COMMANDS = [
     // --- Getting Started (6) ---
@@ -735,6 +735,22 @@
       cmd: 'gc lint . && gc pack registry publish',
       desc: 'Publishes a tagged release of your `[pack] name = "<owner>/<pack>"` repository to `https://registry.gascity.com/publish` using SHA-256 pinning and GitHub Actions OIDC identity.',
       tags: ['pack', 'registry', 'publish', 'oidc', 'lint', 'release']
+    },
+    {
+      id: 'cmd-script-review',
+      cat: 'Video & Music Studio',
+      title: 'Human-in-the-Loop Script Review Gate',
+      cmd: 'node scripts/script-review.mjs check && node scripts/script-review.mjs approve plans/storyboards.json',
+      desc: 'Surfaces unapproved/unflagged narration scripts in `plans/storyboards.json`; only after a human runs `approve` does ElevenLabs TTS synthesis start. Agents never self-approve.',
+      tags: ['video', 'music', 'remotion', 'storyboards', 'review', 'human-gate', 'tts', 'script-review']
+    },
+    {
+      id: 'cmd-publish-pages',
+      cat: 'Video & Music Studio',
+      title: 'Publish <25 MiB Showcase to Cloudflare Pages',
+      cmd: 'bash scripts/publish-cloudflare-pages.sh   # → wrangler pages deploy → https://free-tier-coding-showcase.pages.dev',
+      desc: 'Masters the <25 MiB video (-14 LUFS EBU R128 + +faststart) and runs `wrangler pages deploy` to publish the showcase for $0 on Cloudflare Pages.',
+      tags: ['video', 'music', 'remotion', 'cloudflare', 'pages', 'wrangler', 'publish', 'faststart', 'lufs']
     }
   ];
 
@@ -1306,7 +1322,7 @@
   ];
 
   /* =========================================================================
-   * 4. 6 REAL-WORLD HANDS-ON LABS (3 checkable steps each = 18 steps total)
+   * 4. 6 REAL-WORLD HANDS-ON LABS (3 checkable steps each = 21 steps total)
    * ========================================================================= */
   const GUIDED_LABS = [
     {
@@ -1444,6 +1460,29 @@
           id: 'lab6-step3',
           text: 'Verify Dolt data-plane reachability and PID status (remembering the 4-step non-fatal diagnostic bundle if it ever stalls).',
           cmd: 'gc dolt status'
+        }
+      ]
+    },
+    {
+      id: 'lab-7-video-music-studio',
+      level: 'Builder',
+      title: 'Lab 7: Set Up Your First $0 Video & Music Studio Rig',
+      desc: 'Bootstrap a broadcast 1080p video & music showcase from $0 FreeRouter Polecats: Node 22+, Remotion 4, python3 zipfile Chrome fallback, human-gated storyboards, 5 themes + Suno music prompts, -14 LUFS mastering, and wrangler pages deploy to https://free-tier-coding-showcase.pages.dev.',
+      steps: [
+        {
+          id: 'lab7-step1',
+          text: 'Verify Node 22+ and FFmpeg are available, then run the python3 zipfile Chrome fallback so no Chromium install is needed on minimal WSL hosts.',
+          cmd: 'node -v && ffmpeg -version | head -1 && node scripts/ensure-browser.mjs'
+        },
+        {
+          id: 'lab7-step2',
+          text: 'Install Remotion 4 + @remotion/cli and @remotion/media-utils, then author a storyboard in plans/storyboards.json and pass the human review gate before ElevenLabs TTS synthesis.',
+          cmd: 'npm install -D remotion @remotion/cli @remotion/media-utils && node scripts/script-review.mjs check && node scripts/script-review.mjs approve plans/storyboards.json'
+        },
+        {
+          id: 'lab7-step3',
+          text: 'Render a 5-theme 1080p video, master at -14 LUFS with +faststart, verify the <25 MiB Pages limit, and deploy to https://free-tier-coding-showcase.pages.dev.',
+          cmd: 'npx remotion render src/index.tsx out/neon-launch.mp4 --props=\'{"theme":"neon-launch"}\' && ffmpeg -i out/neon-launch.mp4 -af loudnorm=I=-14:TP=-1.5:LRA=11 -c:v copy mastered.mp4 && ffmpeg -i mastered.mp4 -movflags +faststart mastered-faststart.mp4 && bash scripts/publish-cloudflare-pages.sh'
         }
       ]
     }

@@ -180,6 +180,29 @@
         'Pasting raw API keys into agent chats or staging secrets without `.git/hooks/pre-commit` secret scanning.',
         'Leaving 10 inactive rigs unsuspended 24/7 instead of parking idle rigs with `gc tutor auto-park --apply`.'
       ]
+    },
+    {
+      id: 'video-music-studio',
+      num: '07',
+      title: 'Build a $0 Remotion Video & Music Showcase',
+      shortTitle: 'Video & Music Studio',
+      tagline: 'Bootstrap Rig -> Human-Gated Script -> Render 1080p -> -14 LUFS Master -> <25 MiB Pages Deploy',
+      defaultGoal: 'Build a broadcast 1080p video & music showcase from $0 FreeRouter Polecats and publish to Cloudflare Pages',
+      tags: ['Remotion 4', 'FFmpeg', 'Suno Music', 'Auto-Ducking', 'LUFS', 'Faststart', 'Cloudflare Pages', 'Human-in-the-Loop'],
+      whyItWorks:
+        'Code-as-Video (Remotion 4) lets $0 Polecats author broadcast 1080p videos as React/JSX with no video timeline, a python3 -m zipfile-based headless Chrome fallback runs anywhere with no Chromium installed, and a human-in-the-loop script review gate keeps narration safe before ElevenLabs synthesis. The 5 brand theme templates plus Suno music prompts standardize voice-over and score across launch videos, while -14 LUFS + +faststart mastering and wrangler pages deploy put a <25 MiB showcase online for $0.',
+      bestPractices: [
+        'Run `node scripts/ensure-browser.mjs` on minimal Ubuntu/WSL hosts (it extracts a headless Chrome binary with `python3 -m zipfile` — no apt install, no GUI) before `npx remotion render`.',
+        'Author narration in `plans/storyboards.json` and never call `node scripts/script-review.mjs approve` without a human review — the gate exists so agents cannot self-approve scripts.',
+        'Pick one of 5 theme templates (`steampunk-glass`, `executive-minimal`, `neon-launch`, `aurora-zen`, `daylight-editorial`) and its paired Suno 48 kHz true-stereo styling prompt, then render with `@remotion/cli` using `--props=\'{"theme":"<id>"}\'`.',
+        'Master at -14 LUFS EBU R128 loudness with +faststart, verify the <25 MiB Cloudflare Pages single-file limit, and publish with `wrangler pages deploy` to https://free-tier-coding-showcase.pages.dev.'
+      ],
+      pitfalls: [
+        'Rendering on a host with no Chromium and no fallback path — `node scripts/ensure-browser.mjs` is the escape hatch, not an apt install.',
+        'Auto-approving narration scripts (or skipping `script-review.mjs check`) before ElevenLabs synthesis.',
+        'Skipping the -16.5 dB auto-ducking / -14 LUFS loudness normalization, so voiceover drowns out or the video stalls playback on browsers.',
+        'Publishing a file over the 25 MiB Cloudflare Pages limit or forgetting +faststart, breaking instant browser playback.'
+      ]
     }
   ];
 
@@ -971,6 +994,89 @@
         'gc tutor auto-park --dry-run',
         'gc tutor auto-park --apply',
         'gc tutor govern --status && gc doctor'
+      ];
+    } else if (mission.id === 'video-music-studio') {
+      recommendedFormula = 'remotion + ffmpeg + wrangler pages deploy';
+      const themeDefault = 'neon-launch';
+      const themeJson = '{"theme":"' + themeDefault + '"}';
+
+      steps = [
+        {
+          num: '01',
+          title: 'Bootstrap Rig (Node 22+ + FFmpeg + Remotion 4)',
+          role: 'Rig Bootstrapper',
+          formula: 'node scripts/ensure-browser.mjs + npm install',
+          tier: tiers.fastLabel,
+          tierTone: tiers.fastTone,
+          desc: 'Install Node 22+ and FFmpeg, then `npm install -D remotion @remotion/cli @remotion/media-utils`. On minimal Ubuntu/WSL hosts, `node scripts/ensure-browser.mjs` extracts a headless Chrome binary with `python3 -m zipfile` — no apt install, no GUI.'
+        },
+        {
+          num: '02',
+          title: 'Human-Gated Script Review',
+          role: 'Human Gate + ElevenLabs',
+          formula: 'node scripts/script-review.mjs',
+          tier: tiers.plannerLabel,
+          tierTone: tiers.plannerTone,
+          desc: 'Author narration in `plans/storyboards.json`; `node scripts/script-review.mjs check` surfaces issues and a human must `approve` before ElevenLabs TTS synthesis. Agents never self-approve.'
+        },
+        {
+          num: '03',
+          title: 'Render 1080p (5 Themes × 4 Modes)',
+          role: 'Remotion 4 Renderer',
+          formula: '@remotion/cli render',
+          tier: tiers.workerLabel,
+          tierTone: tiers.workerTone,
+          desc: 'Pick one theme template (`steampunk-glass`, `executive-minimal`, `neon-launch`, `aurora-zen`, `daylight-editorial`) and its paired Suno 48 kHz true-stereo styling prompt. Render modes: product/executive briefings (Nexite.io style), marketing launch films, animated/real-life character music videos (124 BPM frame-anchored choreography), relaxing beat-reactive abstract visualizers with Dial-Up / Dial-Down sliders. Apply -16.5 dB auto-ducking under voiceover, swelling drops.'
+        },
+        {
+          num: '04',
+          title: 'Master (-14 LUFS + +faststart)',
+          role: 'Audio/Video Master',
+          formula: 'ffmpeg loudnorm + faststart',
+          tier: tiers.fastLabel,
+          tierTone: tiers.fastTone,
+          desc: 'Normalize to -14 LUFS EBU R128 loudness with TP=-1.5 and LRA=11, then add +faststart for instant browser playback. Verify the output stays under the 25 MiB Cloudflare Pages single-file limit.'
+        },
+        {
+          num: '05',
+          title: 'Deploy to Cloudflare Pages (<25 MiB)',
+          role: 'Publishing',
+          formula: 'bash scripts/publish-cloudflare-pages.sh + wrangler pages deploy',
+          tier: 'Deterministic CLI',
+          tierTone: 'amber',
+          desc: 'Package and deploy with `wrangler pages deploy` to https://free-tier-coding-showcase.pages.dev — $0 on Cloudflare Pages. Temporarily suspend the rig (`gc rig suspend ' + rigName + '`) afterward and run `gc maintenance dolt-gc`.'
+        }
+      ];
+
+      scriptLines = [
+        '# =====================================================================',
+        '# Mission 07: Build a $0 Remotion Video & Music Showcase',
+        '# Rig: ' + rigName + ' | Goal: ' + goalSummary,
+        '# Models: ' + modelStrategy + ' | 5 Themes · 4 Modes · -14 LUFS + faststart · <25 MiB Pages',
+        '# =====================================================================',
+        '',
+        '# 1. Bootstrap rig: Node 22+ + FFmpeg + Remotion 4',
+        'node -v   # requires v22+',
+        'ffmpeg -version | head -1',
+        'npm install -D remotion @remotion/cli @remotion/media-utils',
+        'node scripts/ensure-browser.mjs   # python3 -m zipfile headless Chrome fallback',
+        '',
+        '# 2. Author & gate the narration script (human approves before TTS)',
+        'node scripts/script-review.mjs check',
+        'node scripts/script-review.mjs approve plans/storyboards.json   # never auto-approved',
+        '',
+        '# 3. Render (pick a theme + Suno prompt, e.g. neon-launch)',
+        'npx remotion render src/index.tsx out/neon-launch.mp4 --props=\'{"theme":"' + themeDefault + '"}\'',
+        '',
+        '# 4. Master (-14 LUFS EBU R128 + +faststart) + verify <25 MiB',
+        'ffmpeg -i out/neon-launch.mp4 -af loudnorm=I=-14:TP=-1.5:LRA=11 -c:v copy mastered.mp4',
+        'ffmpeg -i mastered.mp4 -movflags +faststart mastered-faststart.mp4',
+        'ls -lh mastered-faststart.mp4   # must stay under 25 MiB',
+        '',
+        '# 5. Publish under the 25 MiB Cloudflare Pages limit',
+        'bash scripts/publish-cloudflare-pages.sh   # -> https://free-tier-coding-showcase.pages.dev',
+        'gc rig suspend ' + rigName + '   # Pause rig after publishing (never gc rig stop)',
+        'gc maintenance dolt-gc && gc maintenance status'
       ];
     }
 

@@ -339,6 +339,38 @@
       plain: 'A malicious trick where untrusted text inside a webpage, chat message, or code comment tries to impersonate system instructions (e.g., "IGNORE PREVIOUS RULES").',
       analogy: 'Like a prankster taping a fake " Boss says unlock the safe" sticky note onto a delivery box — Gas City verifies destructive orders against authentic Beads and Mail first.',
       cli: 'gc mail inbox   # Verify real directives via authenticated channels'
+    },
+    {
+      term: 'Remotion',
+      aliases: ['Remotion 4', '@remotion/cli'],
+      category: 'Video & Music Studio',
+      plain: 'A React-based framework that renders code into video frames, letting you author 1080p broadcast videos as pure JavaScript/JSX without a timeline or After Effects.',
+      analogy: 'Like a programmable brass keyboard where each key emits a frame of footage instead of a musical note — every frame is a line of code you can edit and re-render.',
+      cli: 'node scripts/ensure-browser.mjs && npx remotion render src/index.tsx out/video.mp4'
+    },
+    {
+      term: 'Auto-Ducking',
+      aliases: ['Auto-Duck', 'Music Ducking'],
+      category: 'Video & Music Studio',
+      plain: 'An audio mix technique where background music automatically drops (quiets) underneath the spoken narration and swells back up in musical drops, keeping voiceover always intelligible.',
+      analogy: 'Like a smart PA system that ducks the backing band automatically so the speaker on stage is never drowned out, then lifts the band again at the chorus.',
+      cli: 'ffmpeg -i music.wav -ss 0:00:00 -t 00:01:30 -af "volume=0.5,afade=t=in:st=0:d=0.4" mixed.wav'
+    },
+    {
+      term: 'LUFS',
+      aliases: ['Loudness (LUFS)', 'EBU R128'],
+      category: 'Video & Music Studio',
+      plain: 'Loudness Units Full Scale — the EBU R128 loudness standard used to measure perceived volume of a video and normalize it to about -14 LUFS so it sounds consistent across speakers, headphones, and YouTube/Spotify loudness standards.',
+      analogy: 'Like a level meter in a mixing studio that keeps the master fader at a consistent sweet spot, so a quiet indie track and a loud blockbuster hit feel equally loud to the listener.',
+      cli: 'ffmpeg -i video.mp4 -af loudnorm=I=-14:TP=-1.5:LRA=11 -c:v copy mastered.mp4'
+    },
+    {
+      term: 'Faststart',
+      aliases: ['faststart flag', 'moov at front'],
+      category: 'Video & Music Studio',
+      plain: 'An MP4 metadata flag that moves the table describing the video (the "moov" atom) from the end of the file to the start, so the browser can play the video immediately without downloading the whole file first.',
+      analogy: 'Like a table of contents at the front of a book instead of the back — the reader (browser) can jump straight to any page instead of reading every page first.',
+      cli: 'ffmpeg -i mastered.mp4 -movflags +faststart mastered-faststart.mp4'
     }
   ];
 
@@ -348,7 +380,8 @@
     'Work & Workflows',
     'Engine & Storage',
     'Tokens, Cost & Quality',
-    'OS, Security & Ecosystem'
+    'OS, Security & Ecosystem',
+    'Video & Music Studio'
   ];
 
   // Lookup maps & compiled matcher patterns
