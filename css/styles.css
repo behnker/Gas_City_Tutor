@@ -7,132 +7,35 @@
 :root {
   color-scheme: dark;
 
-  /* Official Gas City Steampunk-Glassmorphic Tokens */
-  --gc-navy-950: #03060d;
-  --gc-navy-900: #050912;
-  --gc-navy-880: #0a1422;
-  --gc-navy-850: #070d17;
-  --gc-navy-820: #0d1726;
-  --gc-navy-800: #09111b;
-  --gc-navy-700: #101a28;
-  --gc-navy-600: #162233;
-  --gc-navy-500: #22304a;
+  /* Unprefixed aliases pointed at GCDS semantic roles (see docs/adopting.md) */
+  --bg-0: var(--gc-surface-page);
+  --bg-1: var(--gc-surface-1);
+  --bg-2: var(--gc-surface-sunken);
+  --bg-3: var(--gc-surface-hover);
+  --bg-terminal: var(--gc-surface-pre);
+  --border: var(--gc-border);
+  --border-strong: var(--gc-border-strong);
+  --text-0: var(--gc-text-strong);
+  --text-1: var(--gc-text);
+  --text-2: var(--gc-text-muted);
 
-  /* Focused Burnished Brass-Gold Focal Palette */
-  --gc-gold-700: #8d6830;
-  --gc-gold-600: #a97e37;
-  --gc-gold-500: #cfa548;
-  --gc-gold-400: #d7b35d;
-  --gc-gold-300: #f2d995;
-  --gc-gradient-gold: linear-gradient(135deg, #f2d995, #d7b35d 55%, #a97e37);
-  --gc-gradient-gold-hover: linear-gradient(135deg, #fff4d2, #f0c46e 55%, #bc8a40);
-  --gc-accent-fg: #08111a;
+  --neon: var(--gc-text-link);
+  --neon-dim: var(--gc-info-subtle);
+  --carbon: var(--gc-product-recall-text);
+  --carbon-dim: var(--gc-product-recall-subtle);
+  --hydrogen: var(--gc-success);
+  --hydrogen-dim: var(--gc-success-subtle);
+  --amber: var(--gc-accent);
+  --amber-dim: var(--gc-accent-subtle);
+  --danger: var(--gc-danger);
+  --danger-dim: var(--gc-danger-subtle);
 
-  /* Luminous Emerald Bead, Ice-Steel Blue, Recall & Copper Spark */
-  --gc-product-beads: #6db58a;
-  --gc-blue-500: #7aa0cb;
-  --gc-blue-300: #a9ceff;
-  --gc-blue-200: #d9ebff;
-  --gc-product-recall: #9b8cf0;
-  --gc-spark-500: #ff8f5a;
-  --gc-danger-500: #e0735f;
-
-  /* Ink & Brushed-Chrome Hairlines */
-  --gc-ink-50: #f8fbff;
-  --gc-ink-100: #e8eef7;
-  --gc-ink-300: #b1c0d1;
-  --gc-ink-400: #9aabbf;
-  --gc-ink-500: #62718a;
-  --gc-chrome-200: #ced7e2;
-
-  --gc-alpha-border: rgba(206, 215, 226, 0.18);
-  --gc-alpha-border-strong: rgba(206, 215, 226, 0.30);
-  --gc-alpha-grid: rgba(124, 170, 222, 0.05);
-  --gc-inset-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.07);
-  --gc-shadow-soft: 0 24px 52px rgba(0, 0, 0, 0.38);
-  --gc-shadow-warm: 0 0 28px rgba(207, 165, 72, 0.20);
-  --gc-glass-bg:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0) 18%),
-    linear-gradient(135deg, rgba(24, 36, 53, 0.88), rgba(10, 16, 25, 0.95));
-  --gc-topbar-bg:
-    linear-gradient(180deg, rgba(16, 24, 36, 0.92), rgba(8, 14, 22, 0.88));
-  --gc-code-bg: rgba(5, 9, 18, 0.72);
-  --gc-pre-bg: #040810;
-
-  /* Official Typography Triad */
-  --gc-font-display: "Space Grotesk", "Avenir Next", ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --gc-font-body: "Saira", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --gc-font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, "SF Mono", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
-
-  /* Harmonized Semantic Aliases (100% backward-compatible with all 9 JS modules) */
-  --bg-0: var(--gc-navy-900);
-  --bg-1: var(--gc-navy-820);
-  --bg-2: var(--gc-navy-700);
-  --bg-3: var(--gc-navy-600);
-  --bg-terminal: #040810;
-  --border: var(--gc-alpha-border);
-  --border-strong: var(--gc-alpha-border-strong);
-  --text-0: var(--gc-ink-50);
-  --text-1: var(--gc-ink-100);
-  --text-2: var(--gc-ink-300);
-
-  --neon: var(--gc-blue-300);
-  --neon-dim: rgba(169, 206, 255, 0.13);
-  --carbon: #b6aaf5;
-  --carbon-dim: rgba(155, 140, 240, 0.15);
-  --hydrogen: var(--gc-product-beads);
-  --hydrogen-dim: rgba(109, 181, 138, 0.15);
-  --amber: var(--gc-gold-400);
-  --amber-dim: rgba(215, 179, 93, 0.15);
-  --danger: var(--gc-danger-500);
-  --danger-dim: rgba(224, 115, 95, 0.15);
-
-  --radius: 10px;
-  --radius-sm: 7px;
+  --radius: var(--gc-radius-lg);
+  --radius-sm: var(--gc-radius-sm);
   --shadow: var(--gc-shadow-soft);
   --display: var(--gc-font-display);
   --sans: var(--gc-font-body);
   --mono: var(--gc-font-mono);
-}
-
-/* Daylight Paper Theme ([data-theme="light"]) — Warm Editorial Reading Room */
-[data-theme="light"] {
-  color-scheme: light;
-  --bg-0: #f6f3ec;
-  --bg-1: #ffffff;
-  --bg-2: #efeae0;
-  --bg-3: #e5dfd2;
-  --bg-terminal: #101722;
-  --border: rgba(31, 42, 58, 0.14);
-  --border-strong: rgba(31, 42, 58, 0.28);
-  --text-0: #111824;
-  --text-1: #253142;
-  --text-2: #505e73;
-
-  --neon: #285686;
-  --neon-dim: rgba(40, 86, 134, 0.10);
-  --carbon: #5b46b2;
-  --carbon-dim: rgba(91, 70, 178, 0.10);
-  --hydrogen: #227348;
-  --hydrogen-dim: rgba(34, 115, 72, 0.11);
-  --amber: #8a6220;
-  --amber-dim: rgba(169, 126, 55, 0.13);
-  --danger: #b53d28;
-  --danger-dim: rgba(181, 61, 40, 0.11);
-
-  --gc-alpha-border: rgba(31, 42, 58, 0.15);
-  --gc-alpha-border-strong: rgba(31, 42, 58, 0.28);
-  --gc-alpha-grid: rgba(40, 86, 134, 0.055);
-  --gc-shadow-soft: 0 14px 34px rgba(17, 24, 36, 0.08);
-  --gc-shadow-warm: 0 6px 22px rgba(169, 126, 55, 0.22);
-  --gc-inset-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.85);
-  --gc-glass-bg:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(252, 249, 243, 0.92));
-  --gc-topbar-bg:
-    linear-gradient(180deg, rgba(252, 250, 245, 0.94), rgba(246, 242, 234, 0.92));
-  --gc-code-bg: #ebe5d8;
-  --gc-pre-bg: #111926;
-  --shadow: var(--gc-shadow-soft);
 }
 
 * { box-sizing: border-box; }
@@ -345,10 +248,14 @@ pre code {
   color: var(--text-0);
 }
 .mode-switch-btn.active {
-  background: var(--gc-gradient-gold);
-  color: var(--gc-accent-fg);
+  color: var(--text-0);
   font-weight: 700;
-  box-shadow: inset 0 1px 0 rgba(255, 248, 220, 0.45), var(--gc-shadow-warm);
+  background: transparent;
+  box-shadow: none;
+  text-decoration: underline;
+  text-decoration-color: var(--gc-accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
 }
 
 .metric-pill {
@@ -411,13 +318,17 @@ pre code {
   color: var(--text-0);
 }
 
-/* Restrained Focused Gold on Active Tab Pill */
+/* Selected tab: strong text with a gold underline (no filled gold) */
 .nav-tab.active {
-  background: var(--gc-gradient-gold);
-  border-color: var(--gc-gold-300);
-  color: var(--gc-accent-fg);
+  background: transparent;
+  border-color: transparent;
+  color: var(--text-0);
   font-weight: 700;
-  box-shadow: inset 0 1px 0 rgba(255, 248, 220, 0.48), var(--gc-shadow-warm);
+  box-shadow: none;
+  text-decoration: underline;
+  text-decoration-color: var(--gc-accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
 }
 
 .tab-badge {
@@ -432,8 +343,8 @@ pre code {
   background: rgba(17, 24, 36, 0.08);
 }
 .nav-tab.active .tab-badge {
-  background: rgba(8, 17, 26, 0.18);
-  color: var(--gc-accent-fg);
+  background: var(--gc-accent-subtle);
+  color: var(--gc-accent);
   font-weight: 700;
 }
 

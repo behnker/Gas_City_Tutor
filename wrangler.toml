@@ -2,7 +2,7 @@
 # Live URL: https://gas-city-tutor.ralph-behnke91.workers.dev
 # GitHub:   https://github.com/behnker/Gas_City_Tutor
 #
-# Stages ONLY public web assets (index.html, llms.txt, _headers, css/, js/, assets/)
+# Stages ONLY public web assets (index.html, llms.txt, _headers, css/, js/, assets/, gcds/)
 # into .cloudflare-dist/ before upload so local dotfiles (.beads/, .gc/, .wrangler/)
 # can never reach the public CDN:
 #   npx wrangler deploy
@@ -11,7 +11,7 @@ name = "gas-city-tutor"
 compatibility_date = "2026-12-08"
 
 [build]
-command = "rm -rf .cloudflare-dist && mkdir -p .cloudflare-dist && cp -r index.html llms.txt _headers css js assets .cloudflare-dist/"
+command = "rm -rf .cloudflare-dist && mkdir -p .cloudflare-dist && cp -r index.html llms.txt _headers css js assets gcds .cloudflare-dist/"
 
 [observability]
 enabled = true

@@ -218,6 +218,11 @@ HTTP_CHECK_FILES=(
   "assets/gas-city-lexicon.jpg"
   "assets/community/reef-diorama.svg"
   "assets/community/gascity-registry-18-packs.svg"
+  "gcds/fonts.css"
+  "gcds/tokens.css"
+  "gcds/base.css"
+  "gcds/components.css"
+  "gcds/icons.svg"
 )
 
 for f in "${HTTP_CHECK_FILES[@]}"; do
@@ -247,20 +252,22 @@ assert(html.includes('v3.2'), 'index.html header badge must reflect v3.2');
 
 // 1. Steampunk-Glassmorphic CSS tokens, Staging & External Script Security Check
 assert(!/<script[^>]+src=["']https?:\/\//i.test(html), 'index.html must not load external scripts');
-const extLinks = html.match(/<link[^>]+href=["']https?:\/\/[^"']+["'][^>]*>/gi) || [];
-extLinks.forEach(l => {
-  assert(
-    /https:\/\/fonts\.(googleapis|gstatic)\.com/i.test(l),
-    `Unexpected external <link> in index.html (only Google Fonts allowed): ${l}`
-  );
-});
+assert(!/<link[^>]+href=["']https?:\/\/[^"']+["'][^>]*>/i.test(html), 'index.html must not contain external <link> resources');
 assert(!/@import\s+url\(["']?https?:\/\//i.test(css), 'styles.css must not @import external CSS');
-['--gc-navy-900', '--gc-navy-880', '--gc-navy-820', '--gc-gold-300', '--gc-gold-400', '--gc-gold-600', '--gc-gradient-gold', '--gc-product-beads', '.glass-panel', '[data-theme="light"]', 'backdrop-filter: blur(14px)'].forEach(tok => {
-  assert(css.includes(tok), `css/styles.css missing required Steampunk-Glassmorphic token/selector: ${tok}`);
+const gcdsCss = fs.readFileSync(path.join(rootDir, 'gcds/tokens.css'), 'utf8');
+['--gc-navy-900', '--gc-navy-880', '--gc-navy-820', '--gc-gold-300', '--gc-gold-400', '--gc-gold-600', '--gc-gradient-gold', '--gc-product-beads'].forEach(tok => {
+  assert(gcdsCss.includes(tok), `gcds/tokens.css missing required GCDS token: ${tok}`);
 });
-assert(/cp -r index\.html llms\.txt _headers css js assets \.cloudflare-dist\//.test(wranglerToml), 'wrangler.toml must stage assets into .cloudflare-dist/');
-assert(/cp -r index\.html llms\.txt _headers css js assets _site\//.test(workflowYml), 'ci-and-deploy.yml must stage assets into _site/');
-console.log('PASS: Steampunk-Glassmorphic CSS tokens, Daylight Paper theme, Google Fonts triad, and Cloudflare/Pages asset staging verified');
+assert(gcdsCss.includes('[data-theme="light"]'), 'gcds/tokens.css missing Daylight Paper light theme block');
+['--bg-0: var(--gc-surface-page)', '--neon: var(--gc-text-link)', '--amber: var(--gc-accent)', '--carbon: var(--gc-product-recall-text)', '--hydrogen: var(--gc-success)', '--danger: var(--gc-danger)', '.glass-panel', 'backdrop-filter: blur(14px)'].forEach(tok => {
+  assert(css.includes(tok), `css/styles.css missing required alias/selector: ${tok}`);
+});
+['gcds/fonts.css', 'gcds/tokens.css', 'gcds/base.css', 'gcds/components.css'].forEach(href => {
+  assert(html.includes(href), `index.html must link ${href}`);
+});
+assert(/cp -r index\.html llms\.txt _headers css js assets gcds \.cloudflare-dist\//.test(wranglerToml), 'wrangler.toml must stage assets into .cloudflare-dist/');
+assert(/cp -r index\.html llms\.txt _headers css js assets gcds _site\//.test(workflowYml), 'ci-and-deploy.yml must stage assets into _site/');
+console.log('PASS: GCDS-synced CSS, Daylight Paper theme, self-hosted fonts, and Cloudflare/Pages asset staging verified');
 
 // 2. Discover local script load order from index.html
 const scriptPaths = [];
