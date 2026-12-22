@@ -2303,7 +2303,7 @@
                 let borderStyle = '';
                 if (isClosed) {
                   badgeHtml = '<span class="tag tag-hydrogen">✓ CLOSED</span>';
-                  borderStyle = 'border-color:color-mix(in srgb, var(--hydrogen) 55%, transparent);background:color-mix(in srgb, var(--hydrogen) 6%, transparent);';
+                  borderStyle = 'border-color:color-mix(in srgb, var(--hydrogen) 55%, transparent);background:color-mix(in srgb, var(--hydrogen) 4%, transparent);';
                 } else if (isReady) {
                   badgeHtml = '<span class="tag tag-neon">● READY (gc ready)</span>';
                   borderStyle = 'border-color:var(--neon);background:color-mix(in srgb, var(--neon) 7%, transparent);';
@@ -2739,7 +2739,7 @@
                 const isAct = aIdx === idx;
                 const isDone = aIdx < idx;
                 const borderCol = isAct ? 'var(--neon)' : (isDone ? 'var(--hydrogen)' : 'var(--border)');
-                const bgCol = isAct ? 'var(--neon-dim)' : (isDone ? 'color-mix(in srgb, var(--hydrogen) 7%, transparent)' : 'var(--bg-0)');
+                const bgCol = isAct ? 'var(--neon-dim)' : (isDone ? 'color-mix(in srgb, var(--hydrogen) 4%, transparent)' : 'var(--bg-0)');
                 return (
                   '<div style="display:flex;align-items:center;gap:6px;flex:1;min-width:122px;">' +
                     '<button type="button" data-e2e-stage="' + aIdx + '" style="flex:1;text-align:left;cursor:pointer;padding:7px 9px;border-radius:7px;border:1px solid ' + borderCol + ';background:' + bgCol + ';color:var(--text-0);">' +
@@ -3110,7 +3110,7 @@
                 let rankBadgeClass = 'tag';
                 if (p.isActivePrimary) {
                   borderCol = 'var(--hydrogen)';
-                  bgCol = 'color-mix(in srgb, var(--hydrogen) 8%, transparent)';
+                  bgCol = 'color-mix(in srgb, var(--hydrogen) 4%, transparent)';
                   rankBadgeClass = 'tag tag-hydrogen';
                 } else if (p.status === 'standby') {
                   borderCol = 'color-mix(in srgb, var(--neon) 42%, transparent)';

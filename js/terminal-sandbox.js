@@ -2124,7 +2124,7 @@
       missionsGridEl.innerHTML = MISSIONS.map(function (m) {
         const isDone = doneIds.includes(m.id);
         return (
-          '<div class="mini-card" style="' + (isDone ? 'border-color:var(--hydrogen);background:color-mix(in srgb, var(--hydrogen) 6%, transparent);' : '') + '">' +
+          '<div class="mini-card" style="' + (isDone ? 'border-color:var(--hydrogen);background:color-mix(in srgb, var(--hydrogen) 4%, transparent);' : '') + '">' +
             '<h4>' +
               '<span>' + escapeHtml(m.title) + '</span>' +
               '<span class="check-pill ' + (isDone ? 'done' : '') + '">' + (isDone ? '✓ DONE' : 'TODO') + '</span>' +
