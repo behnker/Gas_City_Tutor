@@ -1043,7 +1043,7 @@
             'https://free-tier-coding-showcase.pages.dev\n' +
             '├── videos/gas-city-tutor-promo.mp4        (steampunk-glass · 4.10 MiB)\n' +
             '├── videos/freerouter-explainer.mp4        (steampunk-glass · 5.49 MiB)\n' +
-            '├── videos/nexite-ceo-gas-city-intro.mp4   (executive-minimal · Anat Shakedd CEO Briefing · 8.22 MiB)\n' +
+            '├── videos/client-briefing.mp4             (executive-minimal · Executive Briefing · 8.22 MiB)\n' +
             '├── videos/marketing-launch-dream-teams.mp4 (neon-launch · FreeRouter v2.2 Dream Teams · 5.73 MiB)\n' +
             '├── videos/character-music-video.mp4       (steampunk-glass · Animated + Live-Action 124 BPM · 10.99 MiB)\n' +
             '├── videos/relaxing-music-visualizer.mp4   (aurora-zen · Dial-Up/Down Beat-Reactive · 8.91 MiB)\n' +

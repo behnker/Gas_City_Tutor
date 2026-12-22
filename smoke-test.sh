@@ -58,6 +58,62 @@ for jsf in js/*.js; do
 done
 echo "PASS: All modular JS files passed node --check syntax validation"
 
+# A client must not be named in this public repo or on the site. Only the SHA-256
+# of the lowercased name is kept here, so this check does not name it either.
+node - <<'NODE_EOF'
+const fs = require('fs');
+const crypto = require('crypto');
+const { execFileSync } = require('child_process');
+
+const LENGTH = 6;
+const SHA256 = 'b80816ae9f6a1450ac46f808a93b43be7323f636dce59b2edd1357e93be03b75';
+const PUBLISHED = ['index.html', 'llms.txt', '_headers', 'css', 'js', 'assets', 'gcds'];
+
+const seen = new Map();
+const banned = word => {
+  if (!seen.has(word)) seen.set(word, crypto.createHash('sha256').update(word).digest('hex') === SHA256);
+  return seen.get(word);
+};
+// Every run of LENGTH letters, so the name is also found inside a longer word.
+const find = text => {
+  for (const m of text.toLowerCase().matchAll(new RegExp(`(?=([a-z]{${LENGTH}}))`, 'g'))) {
+    if (banned(m[1])) return m.index;
+  }
+  return -1;
+};
+// CI logs are public too: never print the name back.
+const mask = s => {
+  for (let at = find(s); at !== -1; at = find(s)) s = `${s.slice(0, at)}***${s.slice(at + LENGTH)}`;
+  return s;
+};
+const walk = p => {
+  if (!fs.existsSync(p)) return [];
+  return fs.statSync(p).isDirectory() ? fs.readdirSync(p).flatMap(n => walk(`${p}/${n}`)) : [p];
+};
+
+const files = new Set(PUBLISHED.flatMap(walk));
+try {
+  execFileSync('git', ['ls-files', '-z'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })
+    .split('\0').filter(Boolean).forEach(f => files.add(f));
+} catch (_) {
+  console.log('NOTE: not a git checkout, so only the published files are checked for a banned name');
+}
+
+const hits = [];
+for (const file of files) {
+  if (find(file) !== -1) hits.push(`${mask(file)} (file name)`);
+  if (!fs.existsSync(file)) continue;
+  const text = fs.readFileSync(file, 'latin1');
+  const at = find(text);
+  if (at !== -1) hits.push(`${mask(file)}:${text.slice(0, at).split('\n').length}`);
+}
+if (hits.length) {
+  console.error(`FAIL: a client name that must not be published appears in:\n  ${hits.join('\n  ')}`);
+  process.exit(1);
+}
+console.log(`PASS: no banned client name in ${files.size} tracked and published files`);
+NODE_EOF
+
 for shf in commands/serve/run.sh commands/guide/run.sh commands/test/run.sh; do
   if [ ! -x "$shf" ]; then
     echo "FAIL: PackV2 command script '$shf' must be executable" >&2

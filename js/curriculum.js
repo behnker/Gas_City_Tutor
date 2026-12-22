@@ -713,12 +713,12 @@
       whyItMatters:
         'Launch videos, product briefings, and music videos no longer require After Effects or a $0-per-hour video editor: Remotion 4 renders React/JSX straight to 1080p MP4, 48 kHz true-stereo auto-ducking keeps voiceover intelligible, and wrangler pages deploy puts a <25 MiB showcase online for $0.',
       summary:
-        'Build a broadcast 1080p video & music showcase from $0 FreeRouter Polecats using **Remotion 4** (`@remotion/cli`, `@remotion/media-utils`) with a **`python3 -m zipfile`** headless-Chrome extraction helper for minimal Ubuntu/WSL hosts (`node scripts/ensure-browser.mjs`). Narration scripts pass through a **human-in-the-loop review gate** (`plans/storyboards.json` + `node scripts/script-review.mjs flag / update / approve / check`) before ElevenLabs synthesis. The studio ships **5 brand theme templates** (`steampunk-glass`, `executive-minimal`, `neon-launch`, `aurora-zen`, `daylight-editorial`) paired with **Suno music styling prompts**, **48 kHz true-stereo auto-ducking** (-16.5 dB under voiceover with swelling musical drops), **4 production modes** (product/executive briefings like Nexite.io, marketing launch films, animated/real-life character music videos at 124 BPM frame-anchored choreography, relaxing beat-reactive abstract visualizers with Dial-Up / Dial-Down sliders), then masters at **-14 LUFS** EBU R128 loudness with **+faststart** and deploys via `wrangler pages deploy` to `https://free-tier-coding-showcase.pages.dev` under the 25 MiB Cloudflare Pages limit.',
+        'Build a broadcast 1080p video & music showcase from $0 FreeRouter Polecats using **Remotion 4** (`@remotion/cli`, `@remotion/media-utils`) with a **`python3 -m zipfile`** headless-Chrome extraction helper for minimal Ubuntu/WSL hosts (`node scripts/ensure-browser.mjs`). Narration scripts pass through a **human-in-the-loop review gate** (`plans/storyboards.json` + `node scripts/script-review.mjs flag / update / approve / check`) before ElevenLabs synthesis. The studio ships **5 brand theme templates** (`steampunk-glass`, `executive-minimal`, `neon-launch`, `aurora-zen`, `daylight-editorial`) paired with **Suno music styling prompts**, **48 kHz true-stereo auto-ducking** (-16.5 dB under voiceover with swelling musical drops), **4 production modes** (product/executive briefings like a client briefing, marketing launch films, animated/real-life character music videos at 124 BPM frame-anchored choreography, relaxing beat-reactive abstract visualizers with Dial-Up / Dial-Down sliders), then masters at **-14 LUFS** EBU R128 loudness with **+faststart** and deploys via `wrangler pages deploy` to `https://free-tier-coding-showcase.pages.dev` under the 25 MiB Cloudflare Pages limit.',
       keyTakeaways: [
         'Environment & Browser Fallback: Node 22+, FFmpeg, Remotion 4 (`@remotion/cli`, `@remotion/media-utils`); run `node scripts/ensure-browser.mjs` (a `python3 -m zipfile`-based headless Chrome extraction) for minimal Ubuntu/WSL hosts with no Chromium installed.',
         'Human-in-the-Loop Script Review Gate: author narration in `plans/storyboards.json`, then `node scripts/script-review.mjs flag|update|approve|check` — a human must approve every script before ElevenLabs TTS synthesis.',
         '5 Theme Templates & Suno Music: `steampunk-glass`, `executive-minimal`, `neon-launch`, `aurora-zen`, `daylight-editorial` — one layout + color grammar each with a paired Suno 48 kHz true-stereo styling prompt.',
-        '4 Production Modes: (a) product/executive briefings like Nexite.io, (b) marketing feature launch films, (c) animated & real-life character music videos with 124 BPM frame-anchored choreography, (d) relaxing beat-reactive abstract visualizers with Dial-Up / Dial-Down effect sliders.',
+        '4 Production Modes: (a) product/executive briefings like a client briefing, (b) marketing feature launch films, (c) animated & real-life character music videos with 124 BPM frame-anchored choreography, (d) relaxing beat-reactive abstract visualizers with Dial-Up / Dial-Down effect sliders.',
         'Mastering & Publishing: -14 LUFS EBU R128 loudness, +faststart for instant browser playback, <25 MiB Pages limit, `wrangler pages deploy` to https://free-tier-coding-showcase.pages.dev.'
       ],
       command:
@@ -3006,7 +3006,7 @@
       {
         label: '3. Remotion 4 Render (5 Themes × 4 Modes)',
         badge: '1080p Broadcast',
-        why: 'Render each composition in 1080p: product/executive briefings (Nexite.io style), marketing launch films, animated/real-life character music videos (124 BPM frame-anchored choreography), relaxing beat-reactive abstract visualizers with Dial-Up / Dial-Down sliders. Select a theme + Suno prompt below.',
+        why: 'Render each composition in 1080p: product/executive briefings (client briefing style), marketing launch films, animated/real-life character music videos (124 BPM frame-anchored choreography), relaxing beat-reactive abstract visualizers with Dial-Up / Dial-Down sliders. Select a theme + Suno prompt below.',
         cmd: 'npx remotion render src/index.tsx out/neon-launch.mp4 --props=\'{"theme":"neon-launch"}\'\nnpx remotion render src/MetaLoopPlank.tsx out/character-mv.mp4 --props=\'{"mode":"music-video","bpm":124}\' --frameRange=0-900'
       },
       {
@@ -3037,7 +3037,7 @@
         label: 'executive-minimal',
         mood: 'Quiet Authority',
         palette: 'warm off-white, charcoal, single electric-blue accent, generous whitespace',
-        layout: 'Swiss grid with asymmetric masthead, hairline rules, and a single-motion line reveal per scene — Nexite.io-style briefings.',
+        layout: 'Swiss grid with asymmetric masthead, hairline rules, and a single-motion line reveal per scene — client-briefing style.',
         suno: 'corporate minimalist ambient, soft strings + tape-style piano, 72 BPM, true-stereo, low-end warmth'
       },
       {
@@ -3070,7 +3070,7 @@
       {
         id: 'briefing',
         label: 'A. Product / Executive Briefings',
-        sub: 'Nexite.io-style 1080p walkthroughs — 3–5 shots, tight narrative, single accent color.'
+        sub: 'Client-briefing-style 1080p walkthroughs — 3–5 shots, tight narrative, single accent color.'
       },
       {
         id: 'launch',
