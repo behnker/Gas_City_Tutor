@@ -53,6 +53,19 @@ const CITY_UPLOADS_DIR = path.join(OPTS.cityDir, "uploads");
 const HISTORY_FILE = path.join(CITY_UPLOADS_DIR, "index.json");
 const EXTRACTOR_PY = path.join(__dirname, "extract.py");
 const DROPZONE_HTML = path.join(__dirname, "dropzone.html");
+const GCDS_DIR = path.join(__dirname, "..", "gcds");
+// The page loads only its own files: the same policy City Hall sends.
+const PAGE_CSP =
+  "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'";
+
+// Fixed files behind /dropzone-assets/: the page's own two, and the synced design system.
+function dropzoneAsset(pathname) {
+  if (pathname === "/dropzone-assets/dropzone.css") return path.join(__dirname, "dropzone.css");
+  if (pathname === "/dropzone-assets/dropzone.js") return path.join(__dirname, "dropzone.js");
+  if (!pathname.startsWith("/dropzone-assets/gcds/")) return null;
+  const file = path.resolve(GCDS_DIR, pathname.slice("/dropzone-assets/gcds/".length));
+  return file.startsWith(path.resolve(GCDS_DIR) + path.sep) ? file : null;
+}
 const MAX_UPLOAD_BYTES = 200 * 1024 * 1024; // 200 MiB
 
 fs.mkdirSync(CITY_UPLOADS_DIR, { recursive: true });
@@ -64,6 +77,7 @@ const MIME = {
   ".png": "image/png",
   ".webp": "image/webp",
   ".gif": "image/gif",
+  ".woff2": "font/woff2",
   ".svg": "image/svg+xml",
   ".css": "text/css; charset=utf-8",
   ".js": "application/javascript; charset=utf-8",
@@ -581,7 +595,13 @@ const server = http.createServer(async (req, res) => {
       isReadReq &&
       ["/setup.html", "/upload.html", "/dropzone", "/dropzone/", "/dropzone.html"].includes(pathname)
     ) {
+      res.setHeader("content-security-policy", PAGE_CSP);
       return streamStaticFile(req, res, DROPZONE_HTML);
+    }
+
+    const asset = isReadReq ? dropzoneAsset(pathname) : null;
+    if (asset && fs.existsSync(asset) && fs.statSync(asset).isFile()) {
+      return streamStaticFile(req, res, asset);
     }
 
     // 6b. Local-Only Private Executive Screening Rooms (`~/gas-city/private-renders/*`)
@@ -617,7 +637,11 @@ const server = http.createServer(async (req, res) => {
 
     // If no gallery dir exists (e.g. fresh install on another user's city), serve Dropzone at `/`!
     if (req.method === "GET" && pathname === "/") {
-      res.writeHead(200, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" });
+      res.writeHead(200, {
+        "content-type": "text/html; charset=utf-8",
+        "cache-control": "no-store",
+        "content-security-policy": PAGE_CSP,
+      });
       return fs.createReadStream(DROPZONE_HTML).pipe(res);
     }
 
