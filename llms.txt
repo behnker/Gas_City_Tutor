@@ -441,7 +441,7 @@ Gas City `$0` FreeRouter Polecats can build, narrate, mix, master, and publish b
    - Selectable themes: `steampunk-glass`, `executive-minimal`, `neon-launch`, `aurora-zen`, and `daylight-editorial`, each paired with copy-ready Suno/Udio music prompts (`src/templates/music-prompts.ts`).
    - Background music is mixed in 48 kHz true stereo (`48000 Hz`, `-16.5 dB` auto-ducking under voiceover with swelling musical drops).
 4. **4 Production Modes & Broadcast Mastering (`master-export.sh`):**
-   - Modes: (a) Executive non-technical briefings (e.g., `NexiteCeoBriefing`), (b) Parameterized marketing launch films (`MarketingLaunchVideo`), (c) Animated & real-life character music videos locked to 124 BPM (`CharacterMusicVideo`), and (d) Relaxing beat-reactive abstract visualizers with real-time Dial-Up / Dial-Down controls (`RelaxingMusicVisualizer`).
+   - Modes: (a) Executive non-technical briefings (e.g., `ClientBriefing`), (b) Parameterized marketing launch films (`MarketingLaunchVideo`), (c) Animated & real-life character music videos locked to 124 BPM (`CharacterMusicVideo`), and (d) Relaxing beat-reactive abstract visualizers with real-time Dial-Up / Dial-Down controls (`RelaxingMusicVisualizer`).
    - Master at `-14 LUFS` EBU R128 loudness with `-movflags +faststart`, verify `< 25 MiB` per MP4, and deploy via `bash scripts/publish-cloudflare-pages.sh` (`wrangler pages deploy`).
 
 ## Terminal Recovery, Chat History & Cross-Provider Continuity (agy, Claude Code, Codex, Pi, Kilo)

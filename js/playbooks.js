@@ -1026,7 +1026,7 @@
           formula: '@remotion/cli render',
           tier: tiers.workerLabel,
           tierTone: tiers.workerTone,
-          desc: 'Pick one theme template (`steampunk-glass`, `executive-minimal`, `neon-launch`, `aurora-zen`, `daylight-editorial`) and its paired Suno 48 kHz true-stereo styling prompt. Render modes: product/executive briefings (Nexite.io style), marketing launch films, animated/real-life character music videos (124 BPM frame-anchored choreography), relaxing beat-reactive abstract visualizers with Dial-Up / Dial-Down sliders. Apply -16.5 dB auto-ducking under voiceover, swelling drops.'
+          desc: 'Pick one theme template (`steampunk-glass`, `executive-minimal`, `neon-launch`, `aurora-zen`, `daylight-editorial`) and its paired Suno 48 kHz true-stereo styling prompt. Render modes: product/executive briefings (client briefing style), marketing launch films, animated/real-life character music videos (124 BPM frame-anchored choreography), relaxing beat-reactive abstract visualizers with Dial-Up / Dial-Down sliders. Apply -16.5 dB auto-ducking under voiceover, swelling drops.'
         },
         {
           num: '04',
