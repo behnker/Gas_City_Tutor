@@ -2075,7 +2075,7 @@
       '<div class="interactive-box">' +
         '<div class="interactive-title">' +
           '<span>Interactive Prompt-Stream Security &amp; WSL2 / agy-gc Inspector</span>' +
-          '<span class="tag tag-danger">Zero-Trust Prompt Stream</span>' +
+          '<span class="tag tag-neon">Zero-Trust Prompt Stream</span>' +
         '</div>' +
         '<div class="pill-group">' +
           '<button class="pill-btn ' + (st.tab === 'drill' ? 'active' : '') + '" data-w11-tab="drill" type="button">1. Security &amp; WSL2 Decision Drill</button>' +

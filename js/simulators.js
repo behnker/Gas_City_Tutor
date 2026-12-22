@@ -2928,7 +2928,7 @@
 
       const savedBadgeClass = calc.paidQuotaSavedPct >= 60
         ? 'tag-hydrogen'
-        : (calc.paidQuotaSavedPct >= 25 ? 'tag-neon' : 'tag-warning');
+        : 'tag-neon';
 
       const neuronPct = Math.min(100, Math.round((calc.neuronsUsed / calc.neuronsLimit) * 100));
 
@@ -2944,7 +2944,7 @@
               '<span class="tag ' + (calc.dailyPaidCapUsd > 0 ? 'tag-amber' : 'tag-hydrogen') + '">OpenRouter Paid Cap: $' + calc.dailyPaidCapUsd.toFixed(2) + '/day</span>' +
               '<span class="tag ' + savedBadgeClass + '">Paid Quota Saved: ' + calc.paidQuotaSavedPct + '%</span>' +
               '<span class="tag ' + (wf.exhaustedProviders.cloudflare ? 'tag-warning' : 'tag-neon') + '">' + (wf.exhaustedProviders.cloudflare ? '<svg class="gc-icon gc-icon--sm" aria-hidden="true"><use href="gcds/icons.svg#gc-warning"></use></svg>' : '') + 'CF Watermark: ' + calc.neuronsUsed.toLocaleString('en-US') + ' / 9,500 Neurons</span>' +
-              '<span class="tag ' + (calc.privacyGuardActive ? 'tag-danger' : 'tag-hydrogen') + '">' +
+              '<span class="tag tag-hydrogen">' +
                 (calc.privacyGuardActive ? '🔒 PRIVATE-SAFE FILTER' : '🌐 OSS 11-VENDOR MODE') +
               '</span>' +
             '</div>' +
@@ -2955,10 +2955,10 @@
           '</div>' +
 
           (calc.privacyGuardActive ? (
-            '<div class="callout callout-danger" id="wf-privacy-warning-banner">' +
+            '<div class="callout callout-success" id="wf-privacy-warning-banner">' +
               '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">' +
                 '<strong>🔒 PRIVATE-SAFE ZERO-TRAINING GUARD ACTIVE</strong>' +
-                '<span class="tag tag-danger">7 oss-only Vendors Hard-Blocked</span>' +
+                '<span class="tag">7 oss-only Vendors Hard-Blocked</span>' +
               '</div>' +
               '<div>' + escapeHtml(calc.privacyWarning) + '</div>' +
             '</div>'
@@ -2991,10 +2991,10 @@
             '</div>' +
 
             '<div class="grid-2" style="margin-bottom:12px;">' +
-              '<div class="mini-card" style="border-color:' + (calc.privacyGuardActive ? 'var(--danger)' : 'var(--neon)') + ';">' +
+              '<div class="mini-card" style="border-color:' + (calc.privacyGuardActive ? 'var(--hydrogen)' : 'var(--neon)') + ';">' +
                 '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;">' +
                   '<label for="wf-privacy-mode" style="font-weight:700;font-size:0.88rem;color:var(--text-0);">Repo Privacy Policy</label>' +
-                  '<span class="tag ' + (calc.privacyGuardActive ? 'tag-danger' : 'tag-neon') + '">' + (calc.privacyGuardActive ? 'PRIVATE-SAFE ONLY' : 'OSS / PUBLIC') + '</span>' +
+                  '<span class="tag ' + (calc.privacyGuardActive ? 'tag-hydrogen' : 'tag-neon') + '">' + (calc.privacyGuardActive ? 'PRIVATE-SAFE ONLY' : 'OSS / PUBLIC') + '</span>' +
                 '</div>' +
                 '<select class="select" id="wf-privacy-mode" style="width:100%;margin-bottom:6px;">' +
                   privacyOpts.map(function (p) {
@@ -3068,7 +3068,7 @@
               '<div style="font-family:var(--mono);font-size:0.79rem;word-break:break-word;">' + (calc.activePrimary ? '' : '<svg class="gc-icon gc-icon--sm" aria-hidden="true"><use href="gcds/icons.svg#gc-warning"></use></svg> Warning: ') + '<strong>LIVE FAILOVER TRACE:</strong> ' + escapeHtml(calc.failoverTrace) + '</div>' +
               '<div style="margin-top:6px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-family:var(--mono);font-size:0.74rem;color:var(--text-1);">' +
                 '<span>Cloudflare Billing-Trap Guard: <strong>' + calc.neuronsUsed.toLocaleString('en-US') + ' / 9,500 Neurons</strong> (95% hard pre-flight cutoff vs 10,000 Workers Paid $0.011/1k cliff)</span>' +
-                '<span>Free-Ring Overage Billed: <strong style="color:var(--hydrogen);">$0.00</strong></span>' +
+                '<span>Free-Ring Overage Billed: <strong>$0.00</strong></span>' +
               '</div>' +
               '<div class="progress-track" style="margin-top:5px;height:8px;">' +
                 '<div class="progress-fill" style="width:' + neuronPct + '%;background:' + (wf.exhaustedProviders.cloudflare ? 'var(--gc-warning)' : 'var(--hydrogen)') + ';"></div>' +
@@ -3119,10 +3119,6 @@
                   borderCol = 'var(--gc-warning-border)';
                   bgCol = 'var(--gc-warning-subtle)';
                   rankBadgeClass = 'tag tag-amber';
-                } else if (p.status === 'blocked-privacy') {
-                  borderCol = 'color-mix(in srgb, var(--danger) 50%, transparent)';
-                  bgCol = 'color-mix(in srgb, var(--danger) 5%, transparent)';
-                  rankBadgeClass = 'tag tag-danger';
                 }
 
                 const privBadgeClass = p.trainsOnData ? 'tag-warning' : 'tag-hydrogen';
@@ -3137,7 +3133,7 @@
                       '</div>' +
                       '<span class="tag ' + privBadgeClass + '" title="Trains on Your Data?">' + (p.trainsOnData ? '<svg class="gc-icon gc-icon--sm" aria-hidden="true"><use href="gcds/icons.svg#gc-warning"></use></svg>' : '') + escapeHtml(p.trainsOnDataLabel) + '</span>' +
                     '</div>' +
-                    '<div style="font-family:var(--mono);font-size:0.73rem;color:' + (p.isActivePrimary ? 'var(--hydrogen)' : (p.status === 'cooldown-429' ? 'var(--gc-warning)' : (p.status === 'blocked-privacy' ? 'var(--danger)' : 'var(--text-1)'))) + ';font-weight:700;margin-bottom:5px;">' +
+                    '<div style="font-family:var(--mono);font-size:0.73rem;color:' + (p.isActivePrimary ? 'var(--hydrogen)' : (p.status === 'cooldown-429' ? 'var(--gc-warning)' : 'var(--text-1)')) + ';font-weight:700;margin-bottom:5px;">' +
                       escapeHtml(p.statusLabel) +
                     '</div>' +
                     '<div style="font-size:0.77rem;color:var(--text-1);margin-bottom:3px;"><strong>Ring Selected Model:</strong> <code>' + escapeHtml(p.selectedModel) + '</code></div>' +

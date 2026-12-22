@@ -480,7 +480,7 @@ main {
 .copy-btn { flex-shrink: 0; align-self: flex-start; }
 .copy-btn.copied {
   border-color: var(--hydrogen);
-  background: var(--hydrogen-dim);
+  background: color-mix(in srgb, var(--hydrogen) 8%, var(--bg-1));
   color: var(--hydrogen);
 }
 
@@ -631,10 +631,10 @@ main {
   gap: 4px;
 }
 .tag-neon { border-color: var(--gc-info-border); color: var(--neon); background: var(--neon-dim); }
-.tag-carbon { border-color: color-mix(in srgb, var(--carbon) 45%, transparent); color: var(--carbon); background: var(--carbon-dim); }
+.tag-carbon { border-color: color-mix(in srgb, var(--carbon) 45%, transparent); color: var(--carbon); background: color-mix(in srgb, var(--carbon) 6%, var(--bg-1)); }
 .tag-hydrogen { border-color: var(--gc-success-border); color: var(--hydrogen); background: color-mix(in srgb, var(--hydrogen) 8%, var(--bg-1)); }
 .tag-amber { border-color: var(--gc-accent-border); color: var(--amber); background: var(--amber-dim); }
-.tag-warning { border-color: var(--gc-warning-border); color: var(--gc-warning); background: var(--gc-warning-subtle); }
+.tag-warning { border-color: var(--gc-warning-border); color: var(--gc-warning); background: color-mix(in srgb, var(--gc-warning) 8%, var(--bg-1)); }
 .tag-danger { border-color: var(--gc-danger-border); color: var(--danger); background: var(--danger-dim); }
 
 .why-box {

@@ -2,7 +2,6 @@ const fileInput = document.getElementById("fileInput");
 const chooseBtn = document.getElementById("chooseBtn");
 const dz = document.getElementById("dz");
 const statusEl = document.getElementById("status");
-const progressWrap = document.getElementById("progressWrap");
 const progressBar = document.getElementById("progressBar");
 const sessionSelect = document.getElementById("sessionSelect");
 const destSelect = document.getElementById("destSelect");

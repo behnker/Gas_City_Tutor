@@ -967,6 +967,103 @@ simTabs.forEach((tab, i) => {
 });
 console.log('PASS: Selected states are not filled gold; lesson cards and simulators have at most one gold button');
 
+// 12. gct-hdg review: the fixes that no test noticed when put back (F2), and red only for warnings
+const fx = bootApp(createMockStorage());
+
+// One gold button in every case study
+const csRoot = fx.byId['case-studies-root'];
+assert(goldCount(csRoot.innerHTML) <= 1, 'Case study page has more than one gold button');
+const studyButtons = csRoot._childrenBySel['[data-study-id]'];
+assert(studyButtons && studyButtons.length === fx.api.CASE_STUDIES.STUDIES.length, 'Every case study must be selectable');
+studyButtons.forEach(btn => {
+  btn.click();
+  const n = goldCount(fx.byId['cs-inspector'].innerHTML);
+  assert(n === 1, `Case study ${btn.getAttribute('data-study-id')}: ${n} gold buttons, expected 1`);
+});
+
+// A task that only waits is neutral
+const fxSims = fx.byId['simulators-root']._childrenBySel['[data-sim-subtab]'];
+fxSims[1].click();
+const waiting = [...fx.byId['sim-active-body'].innerHTML.matchAll(/<span class="([^"]*)">(?:<svg(?:(?!<\/svg>).)*<\/svg>)?BLOCKED \(/g)];
+assert(waiting.length > 0, 'Dependency graph must show waiting tasks');
+waiting.forEach(w => assert.strictEqual(w[1], 'tag', `A waiting task must be neutral, got class "${w[1]}"`));
+
+// No sideways scrolling: the suite has no browser, so check that each of the three fixes is in place
+const curriculumJs = fs.readFileSync(path.join(rootDir, 'js/curriculum.js'), 'utf8');
+assert(curriculumJs.includes("overflow-wrap:anywhere;\">routes.jsonl"), 'Lesson 5: the long route line must wrap (scrolls sideways at 480)');
+assert(curriculumJs.includes('display:grid;grid-template-columns:minmax(0,1fr);gap:10px;'), 'Lesson 15: the command column must be able to shrink (scrolls sideways at 480)');
+fxSims[4].click();
+const sim5 = () => fx.byId['sim-active-body'].innerHTML;
+assert.strictEqual((sim5().match(/<div class="mini-card" style="[^"]*overflow-wrap:anywhere;">/g) || []).length, 11, 'Simulator 5: all 11 provider cards must wrap long text (scrolls sideways at 1280)');
+
+// Red is only for warnings: a protection that works and a low saving are not red
+const setSelect = (id, value) => { const el = fx.byId[id]; el.value = value; el.dispatchEvent('change'); };
+setSelect('wf-privacy-mode', 'private');
+assert(sim5().includes('BLOCKED BY PRIVATE GUARD'), 'Simulator 5 private mode must show blocked providers');
+assert(!/tag-danger|callout-danger|var\(--danger\)/.test(sim5()), 'Simulator 5: private-safe labels and blocked providers must not be red');
+fx.byId['sim-active-body']._childrenBySel['[data-wf-preset]'].find(b => b.getAttribute('data-wf-preset') === 'keyless').click();
+[['wf-patrols', '24x7'], ['wf-research', 'heavy'], ['wf-features', 'large'], ['wf-architecture', 'intensive']].forEach(([id, v]) => setSelect(id, v));
+const saved = sim5().match(/<span class="tag ([^"]*)">Paid Quota Saved: (\d+)%/);
+assert(saved && Number(saved[2]) < 25, 'Test setup: expected a saving under 25%');
+assert.strictEqual(saved[1], 'tag-neon', 'A low "Paid Quota Saved" is not a warning');
+const secMount = fx.document.createElement('div');
+fx.GCT.CURRICULUM.renderLessonWidget(secMount, fx.api.LESSONS.find(l => l.id === 'security-wsl'), fx.api.appApi);
+assert(secMount.innerHTML.includes('<span class="tag tag-neon">Zero-Trust Prompt Stream</span>'), '"Zero-Trust Prompt Stream" is not a warning');
+
+// Contrast of 4.5:1 in both themes, worked out from the tokens and our CSS
+const tokens = fs.readFileSync(path.join(rootDir, 'gcds/tokens.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+const plainCss = css.replace(/\/\*[\s\S]*?\*\//g, '');
+const declarations = text => Object.fromEntries([...text.matchAll(/([\w-]+)\s*:\s*([^;]+);/g)].map(d => [d[1], d[2].trim()]));
+const block = (text, selector) => {
+  const found = text.match(new RegExp(`(?:^|\\n)${selector.replace(/[.[\]"=]/g, '\\$&')}\\s*\\{([^}]*)\\}`));
+  return found ? declarations(found[1] + ';') : null;
+};
+const aliases = declarations([...plainCss.matchAll(/:root,\s*\[data-theme\]\s*\{([^}]*)\}/g)].map(m => m[1]).join(''));
+for (const theme of ['dark', 'light']) {
+  const vars = Object.assign({}, block(tokens, `[data-theme="${theme}"]`), aliases);
+  // returns [r, g, b, alpha]
+  const colour = value => {
+    value = value.trim();
+    let m;
+    if ((m = value.match(/^var\((--[\w-]+)\)$/))) { assert(vars[m[1]], `Contrast test: ${m[1]} is not defined in the ${theme} theme`); return colour(vars[m[1]]); }
+    if ((m = value.match(/^#([0-9a-f]{6})$/i))) return [0, 2, 4].map(i => parseInt(m[1].slice(i, i + 2), 16)).concat(1);
+    if ((m = value.match(/^rgba?\(([^)]*)\)$/))) { const n = m[1].split(',').map(Number); return [n[0], n[1], n[2], n.length > 3 ? n[3] : 1]; }
+    if (value === 'transparent') return [0, 0, 0, 0];
+    if ((m = value.match(/^color-mix\(in srgb, (.+?) (\d+)%, (.+)\)$/))) {
+      const a = colour(m[1]), b = colour(m[3]), p = Number(m[2]) / 100;
+      const alpha = a[3] * p + b[3] * (1 - p);
+      return [0, 1, 2].map(i => (a[i] * a[3] * p + b[i] * b[3] * (1 - p)) / (alpha || 1)).concat(alpha);
+    }
+    throw new Error(`Contrast test cannot read the colour "${value}"`);
+  };
+  const over = (top, under) => [0, 1, 2].map(i => top[i] * top[3] + under[i] * (1 - top[3])).concat(1);
+  const luminance = c => c.slice(0, 3).map(v => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4))
+    .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+  const ratio = (fg, bg) => { const [a, b] = [luminance(over(fg, bg)), luminance(bg)].sort((x, y) => y - x); return (a + 0.05) / (b + 0.05); };
+  const stops = gradient => gradient.match(/rgba?\([^)]*\)|var\(--[\w-]+\)|#[0-9a-f]{6}/gi);
+
+  // Labels with their own solid tint, so the card behind them does not matter
+  for (const selector of ['.tag-warning', '.tag-carbon', '.copy-btn.copied']) {
+    const rule = block(plainCss, selector);
+    const bg = colour(rule.background);
+    assert.strictEqual(bg[3], 1, `${selector} needs a solid background, or its contrast depends on the card behind it`);
+    const r = ratio(colour(rule.color), bg);
+    assert(r >= 4.5, `${selector} in the ${theme} theme: contrast ${r.toFixed(2)}, needs 4.5`);
+  }
+
+  // A jargon word in the why box, on the lightest or darkest part of the lesson card
+  let card = [colour('var(--gc-surface-page)')];
+  vars['--gc-glass-bg'].split(/(?=linear-gradient\()/).reverse().forEach(layer => {
+    card = card.flatMap(under => stops(layer).map(s => over(colour(s), under)));
+  });
+  const word = block(plainCss, '.jargon-term');
+  const inBox = block(plainCss, '.why-box .jargon-term') || {};
+  const whyBox = card.flatMap(under => stops(block(plainCss, '.why-box').background).map(s => over(colour(s), under)));
+  const worst = Math.min(...whyBox.map(under => ratio(colour(word.color), over(colour(inBox.background || word.background), under))));
+  assert(worst >= 4.5, `Jargon word in the why box, ${theme} theme: contrast ${worst.toFixed(2)}, needs 4.5`);
+}
+console.log('PASS: One gold button per case study, waiting tasks neutral, scroll fixes in place, red only for warnings, label and jargon contrast >= 4.5');
+
 console.log('ALL GAS_CITY_TUTOR V3.2 SMOKE TESTS PASSED');
 NODE_EOF
 
