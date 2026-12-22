@@ -379,7 +379,7 @@
         const isActive = activeCategory === cat;
         return (
           '<button class="pill-btn ' + (isActive ? 'active' : '') + '" data-fg-cat="' + escapeHtml(cat) + '" type="button">' +
-            escapeHtml(cat) + ' <span style="opacity:0.75;font-family:var(--mono);font-size:0.72rem;">(' + count + ')</span>' +
+            escapeHtml(cat) + ' <span style="font-family:var(--mono);font-size:0.72rem;">(' + count + ')</span>' +
           '</button>'
         );
       }).join('');
