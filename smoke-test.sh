@@ -223,6 +223,7 @@ HTTP_CHECK_FILES=(
   "gcds/base.css"
   "gcds/components.css"
   "gcds/icons.svg"
+  "gcds/theme.js"
 )
 
 for f in "${HTTP_CHECK_FILES[@]}"; do
@@ -432,7 +433,8 @@ function bootApp(storage) {
       if (sel === '.view-panel') return viewPanels;
       return [];
     },
-    addEventListener() {},
+    _listeners: {},
+    addEventListener(evt, fn) { (this._listeners[evt] = this._listeners[evt] || []).push(fn); },
     execCommand() { return true; }
   };
   document.documentElement = makeElement('html', 'html', document);
@@ -482,7 +484,8 @@ function bootApp(storage) {
     },
     setTimeout: () => 1,
     clearTimeout: () => {},
-    console
+    console,
+    addEventListener: () => {}
   };
   windowObj.window = windowObj;
   windowObj.self = windowObj;
@@ -787,9 +790,12 @@ freshV3.byId['mode-operator-btn'].click();
 assert.strictEqual(freshV3.api.getState().experienceMode, 'operator', 'Clicking #mode-operator-btn must switch to operator mode');
 assert(freshV3.document.body.classList.contains('mode-operator'), 'document.body must carry mode-operator class in Operator Mode');
 
-freshV3.byId['theme-toggle-btn'].click();
+// gcds/theme.js listens on document for clicks inside .gc-theme-toggle
+assert(/<button class="[^"]*gc-theme-toggle[^"]*" id="theme-toggle-btn"/.test(html), '#theme-toggle-btn must be a .gc-theme-toggle');
+const toggleClick = { target: { closest: sel => (sel === '.gc-theme-toggle' ? freshV3.byId['theme-toggle-btn'] : null) } };
+freshV3.document._listeners.click.forEach(fn => fn(toggleClick));
 assert.strictEqual(freshV3.api.getTheme(), 'light', 'Clicking #theme-toggle-btn must toggle Daylight Paper light theme');
-assert.strictEqual(freshV3.document.documentElement.getAttribute('data-theme'), 'light', 'html[data-theme="light"] must be set');
+assert.strictEqual(freshV3.document.documentElement.dataset.theme, 'light', 'html[data-theme="light"] must be set');
 
 // Verify Glossary (36+ required terms + inline jargon tooltips + code-block purity)
 assert(freshV3.api.GLOSSARY && Array.isArray(freshV3.api.GLOSSARY.TERMS), 'GLOSSARY.TERMS must be exposed');

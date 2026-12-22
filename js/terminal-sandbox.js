@@ -2072,7 +2072,7 @@
 
       '<div class="terminal-layout">' +
         '<div>' +
-          '<div class="terminal-window">' +
+          '<div class="terminal-window" data-theme="dark">' +
             '<div class="terminal-titlebar">' +
               '<div style="display:flex;align-items:center;gap:10px;">' +
                 '<div class="terminal-dots" aria-hidden="true">' +
@@ -2179,7 +2179,7 @@
             return (
               '<div style="display:flex;justify-content:space-between;align-items:center;font-size:0.8rem;padding:4px 0;border-bottom:1px solid var(--border);">' +
                 '<span><code>' + escapeHtml(r.name) + '</code> <span style="color:var(--text-2);">(' + escapeHtml(r.prefix) + ')</span></span>' +
-                '<span class="tag ' + (r.suspended ? 'tag-amber' : 'tag-hydrogen') + '">' + (r.suspended ? 'SUSPENDED' : 'ACTIVE') + '</span>' +
+                '<span class="tag ' + (r.suspended ? '' : 'tag-hydrogen') + '">' + (r.suspended ? 'SUSPENDED' : 'ACTIVE') + '</span>' +
               '</div>'
             );
           }).join('') +
@@ -2209,12 +2209,12 @@
           '<div style="max-height:150px;overflow-y:auto;">' +
             city.beads.slice().reverse().map(function (b) {
               const blk = getOpenBlockers(city, b);
-              const tagCls = b.status === 'closed' ? 'tag-hydrogen' : (b.status === 'in_progress' ? 'tag-carbon' : (blk.length ? 'tag-amber' : 'tag-neon'));
+              const tagCls = b.status === 'closed' ? 'tag-hydrogen' : (b.status === 'in_progress' ? 'tag-carbon' : (blk.length ? 'tag-warning' : 'tag-neon'));
               const tagText = b.status === 'closed' ? 'CLOSED' : (b.status === 'in_progress' ? 'WORKING' : (blk.length ? 'BLOCKED' : 'READY'));
               return (
                 '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:0.77rem;padding:4px 0;border-bottom:1px solid var(--border);">' +
                   '<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><code>' + escapeHtml(b.id) + '</code> ' + escapeHtml(b.title) + '</span>' +
-                  '<span class="tag ' + tagCls + '" style="flex-shrink:0;">' + tagText + '</span>' +
+                  '<span class="tag ' + tagCls + '" style="flex-shrink:0;">' + (tagCls === 'tag-warning' ? '<svg class="gc-icon gc-icon--sm" aria-hidden="true"><use href="gcds/icons.svg#gc-warning"></use></svg>' : '') + tagText + '</span>' +
                 '</div>'
               );
             }).join('') +

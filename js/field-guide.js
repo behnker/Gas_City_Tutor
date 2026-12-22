@@ -402,7 +402,7 @@
 
     function buildCardsHtml(list) {
       return annotateFieldGuideHtml(list.map(function (item, idx) {
-        const sevClass = item.severity === 'Critical' ? 'tag-danger' : 'tag-amber';
+        const sevClass = item.severity === 'Critical' ? 'tag-danger' : 'tag-warning';
         const safeDoCode = escapeHtml(item.doCode);
         const safeDontCode = escapeHtml(item.dontCode);
 
@@ -414,7 +414,7 @@
                 '<h3 style="margin:0;font-size:1.08rem;">' + escapeHtml(item.title) + '</h3>' +
               '</div>' +
               '<div class="tag-row" style="margin:0;">' +
-                '<span class="tag ' + sevClass + '">' + escapeHtml(item.severity) + '</span>' +
+                '<span class="tag ' + sevClass + '">' + '<svg class="gc-icon gc-icon--sm" aria-hidden="true"><use href="gcds/icons.svg#gc-' + (sevClass === 'tag-danger' ? 'error' : 'warning') + '"></use></svg>' + escapeHtml(item.severity) + '</span>' +
                 '<span class="tag tag-neon">' + escapeHtml(item.category) + '</span>' +
               '</div>' +
             '</div>' +
@@ -457,7 +457,7 @@
 
       if (list.length === 0) {
         grid.innerHTML =
-          '<div class="callout callout-warn">' +
+          '<div class="callout callout-info">' +
             '<strong>No practices matched "' + escapeHtml(searchQuery) + '"</strong> in category <code>' + escapeHtml(activeCategory) + '</code>. ' +
             'Try searching for <code>hook</code>, <code>wisp</code>, <code>dolt-gc</code>, <code>kilo</code>, <code>cloudflare</code>, <code>dep add</code>, <code>refinery</code>, <code>suspend</code>, or <code>agy-gc</code>.' +
             '<div style="margin-top:10px;"><button class="btn btn-sm btn-primary" id="fg-clear-filters" type="button">Clear Filters</button></div>' +

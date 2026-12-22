@@ -883,7 +883,7 @@
         wispsRows: '86 wisps (+rising)',
         wispsDetail: 'Notice: idle unparked rig + 30s orders add ~120 wisps/hr (~3,000+/day)!',
         doltStatus: 'WATCH',
-        doltTagClass: 'tag-amber',
+        doltTagClass: 'tag-warning',
         doltHealth: '34 ms query · 23 MB chunks',
         doltDetail: 'Shipped live! Next critical Day-2 move: park the idle rig to stop churn'
       },
@@ -1694,7 +1694,7 @@
         models: ['@cf/qwen/qwen2.5-coder-32b-instruct', '@cf/meta/llama-3.3-70b-instruct-fp8-fast'],
         roles: 'Primary Ring B patrols, Boot checks, Dogs & private-safe coding spillover',
         costLabel: '$0.00 · ' + neuronsUsed.toLocaleString('en-US') + ' / 9,500 Neurons',
-        tagClass: exhaustedMap.cloudflare ? 'tag-amber' : 'tag-hydrogen',
+        tagClass: exhaustedMap.cloudflare ? 'tag-warning' : 'tag-hydrogen',
         enabled: cfEligible,
         tokensK: tier1TokensK,
         sharePct: pctOfTotal(tier1TokensK),
@@ -1714,7 +1714,7 @@
           ? 'Strictly private-safe upstreams (Groq, NVIDIA NIM, OVHcloud EU keyless) — 6 oss-only vendors blocked'
           : 'All configured $0 upstreams (Gemini 2.5 Flash 1M, NVIDIA, Groq, Kilo :free, Z.AI c=1, OpenCode, TokenRouter, BlockRun, OVHcloud)',
         costLabel: '$0.00 Guaranteed',
-        tagClass: privacyGuardActive ? 'tag-neon' : 'tag-amber',
+        tagClass: privacyGuardActive ? 'tag-neon' : 'tag-warning',
         enabled: eligibleProviders.some(function (p) { return p.id !== 'cloudflare'; }),
         blockedByPrivacy: privacyGuardActive,
         tokensK: tier2TokensK,
@@ -2299,8 +2299,8 @@
                 const isReady = Boolean(readyMap[node.id]);
                 const enriched = closedMap[node.id] || readyMap[node.id] || blockedMap[node.id] || { prerequisites: [], dependents: [], openBlockers: [] };
 
-                let badgeHtml = '<span class="tag tag-amber">BLOCKED (' + enriched.openBlockers.length + ')</span>';
-                let borderStyle = 'border-color:rgba(245,158,11,0.45);';
+                let badgeHtml = '<span class="tag tag-warning"><svg class="gc-icon gc-icon--sm" aria-hidden="true"><use href="gcds/icons.svg#gc-warning"></use></svg>BLOCKED (' + enriched.openBlockers.length + ')</span>';
+                let borderStyle = 'border-color:var(--gc-warning-border);';
                 if (isClosed) {
                   badgeHtml = '<span class="tag tag-hydrogen">✓ CLOSED</span>';
                   borderStyle = 'border-color:rgba(52,211,153,0.55);background:rgba(52,211,153,0.06);';
@@ -2314,8 +2314,8 @@
                   : enriched.prerequisites.map(function (pid) {
                       const pClosed = Boolean(closedMap[pid]);
                       return (
-                        '<span class="tag ' + (pClosed ? 'tag-hydrogen' : 'tag-amber') + '" style="margin-right:4px;margin-top:3px;">' +
-                          escapeHtml(pid) + (pClosed ? ' ✓' : ' (open)') +
+                        '<span class="tag ' + (pClosed ? 'tag-hydrogen' : 'tag-warning') + '" style="margin-right:4px;margin-top:3px;">' +
+                          (pClosed ? '' : '<svg class="gc-icon gc-icon--sm" aria-hidden="true"><use href="gcds/icons.svg#gc-warning"></use></svg>') + escapeHtml(pid) + (pClosed ? ' ✓' : ' (open)') +
                           ' <button type="button" data-remove-edge="' + escapeHtml(node.id + '|' + pid) + '" title="Remove dependency" style="background:none;border:none;color:inherit;cursor:pointer;padding:0 2px;font-weight:800;">×</button>' +
                         '</span>'
                       );
@@ -2356,13 +2356,13 @@
               ) +
             '</div>' +
 
-            '<div class="dont-box" style="border-color:rgba(245,158,11,0.45);background:rgba(245,158,11,0.06);">' +
-              '<div class="dont-label" style="color:var(--amber);">◐ BLOCKED QUEUE (`gc bd blocked`) — ' + dag.blocked.length + ' WAITING</div>' +
+            '<div class="dont-box" style="border-color:var(--gc-warning-border);background:var(--gc-warning-subtle);">' +
+              '<div class="dont-label" style="color:var(--gc-warning);"><svg class="gc-icon gc-icon--sm" aria-hidden="true"><use href="gcds/icons.svg#gc-warning"></use></svg> BLOCKED QUEUE (`gc bd blocked`) — ' + dag.blocked.length + ' WAITING</div>' +
               (dag.blocked.length === 0
                 ? '<p style="margin:0;font-size:0.83rem;color:var(--text-2);">0 blocked tasks! Every remaining open task is ready for parallel execution.</p>'
                 : '<ul style="margin:0;padding-left:18px;font-size:0.84rem;color:var(--text-0);">' +
                     dag.blocked.map(function (b) {
-                      return '<li style="margin-bottom:4px;"><code>' + escapeHtml(b.id) + '</code> — ' + escapeHtml(b.title) + ' <span class="tag tag-amber">waiting on: ' + escapeHtml(b.openBlockers.join(', ')) + '</span></li>';
+                      return '<li style="margin-bottom:4px;"><code>' + escapeHtml(b.id) + '</code> — ' + escapeHtml(b.title) + ' <span class="tag tag-warning"><svg class="gc-icon gc-icon--sm" aria-hidden="true"><use href="gcds/icons.svg#gc-warning"></use></svg>waiting on: ' + escapeHtml(b.openBlockers.join(', ')) + '</span></li>';
                     }).join('') +
                   '</ul>'
               ) +
@@ -2777,7 +2777,7 @@
               '</div>' +
 
               '<div class="mini-card" style="border-color:rgba(167,139,250,0.45);">' +
-                '<h4><span>Dolt Store Health</span><span class="tag ' + escapeHtml(doltBadgeClass) + '">' + escapeHtml(doltStatusLabel) + '</span></h4>' +
+                '<h4><span>Dolt Store Health</span><span class="tag ' + escapeHtml(doltBadgeClass) + '">' + (doltBadgeClass === 'tag-warning' ? '<svg class="gc-icon gc-icon--sm" aria-hidden="true"><use href="gcds/icons.svg#gc-warning"></use></svg>' : '') + escapeHtml(doltStatusLabel) + '</span></h4>' +
                 '<div style="font-family:var(--mono);font-size:0.96rem;font-weight:800;color:var(--text-0);margin:4px 0;">' + escapeHtml(doltHealthText) + '</div>' +
                 '<div class="progress-track" style="margin:6px 0;"><div class="progress-fill" style="width:' + ((showBloat && idx >= 4) ? '96' : '22') + '%;background:' + ((showBloat && idx >= 4) ? 'var(--danger)' : 'var(--carbon)') + ';"></div></div>' +
                 '<p style="font-size:0.76rem;">' + escapeHtml(doltDetailText) + '</p>' +
@@ -2928,7 +2928,7 @@
 
       const savedBadgeClass = calc.paidQuotaSavedPct >= 60
         ? 'tag-hydrogen'
-        : (calc.paidQuotaSavedPct >= 25 ? 'tag-neon' : 'tag-amber');
+        : (calc.paidQuotaSavedPct >= 25 ? 'tag-neon' : 'tag-warning');
 
       const neuronPct = Math.min(100, Math.round((calc.neuronsUsed / calc.neuronsLimit) * 100));
 
@@ -2943,7 +2943,7 @@
               '<span class="tag tag-hydrogen">Free Rings Spend: $0.00</span>' +
               '<span class="tag ' + (calc.dailyPaidCapUsd > 0 ? 'tag-amber' : 'tag-hydrogen') + '">OpenRouter Paid Cap: $' + calc.dailyPaidCapUsd.toFixed(2) + '/day</span>' +
               '<span class="tag ' + savedBadgeClass + '">Paid Quota Saved: ' + calc.paidQuotaSavedPct + '%</span>' +
-              '<span class="tag ' + (wf.exhaustedProviders.cloudflare ? 'tag-amber' : 'tag-neon') + '">CF Watermark: ' + calc.neuronsUsed.toLocaleString('en-US') + ' / 9,500 Neurons</span>' +
+              '<span class="tag ' + (wf.exhaustedProviders.cloudflare ? 'tag-warning' : 'tag-neon') + '">' + (wf.exhaustedProviders.cloudflare ? '<svg class="gc-icon gc-icon--sm" aria-hidden="true"><use href="gcds/icons.svg#gc-warning"></use></svg>' : '') + 'CF Watermark: ' + calc.neuronsUsed.toLocaleString('en-US') + ' / 9,500 Neurons</span>' +
               '<span class="tag ' + (calc.privacyGuardActive ? 'tag-danger' : 'tag-hydrogen') + '">' +
                 (calc.privacyGuardActive ? '🔒 PRIVATE-SAFE FILTER' : '🌐 OSS 11-VENDOR MODE') +
               '</span>' +
@@ -3065,13 +3065,13 @@
             '</div>' +
 
             '<div class="callout ' + (calc.activePrimary ? 'callout-success' : 'callout-warn') + '" style="margin:0 0 12px;">' +
-              '<div style="font-family:var(--mono);font-size:0.79rem;word-break:break-word;"><strong>LIVE FAILOVER TRACE:</strong> ' + escapeHtml(calc.failoverTrace) + '</div>' +
+              '<div style="font-family:var(--mono);font-size:0.79rem;word-break:break-word;">' + (calc.activePrimary ? '' : '<svg class="gc-icon gc-icon--sm" aria-hidden="true"><use href="gcds/icons.svg#gc-warning"></use></svg> Warning: ') + '<strong>LIVE FAILOVER TRACE:</strong> ' + escapeHtml(calc.failoverTrace) + '</div>' +
               '<div style="margin-top:6px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-family:var(--mono);font-size:0.74rem;color:var(--text-1);">' +
                 '<span>Cloudflare Billing-Trap Guard: <strong>' + calc.neuronsUsed.toLocaleString('en-US') + ' / 9,500 Neurons</strong> (95% hard pre-flight cutoff vs 10,000 Workers Paid $0.011/1k cliff)</span>' +
                 '<span>Free-Ring Overage Billed: <strong style="color:var(--hydrogen);">$0.00</strong></span>' +
               '</div>' +
               '<div class="progress-track" style="margin-top:5px;height:8px;">' +
-                '<div class="progress-fill" style="width:' + neuronPct + '%;background:' + (wf.exhaustedProviders.cloudflare ? 'var(--amber)' : 'var(--hydrogen)') + ';"></div>' +
+                '<div class="progress-fill" style="width:' + neuronPct + '%;background:' + (wf.exhaustedProviders.cloudflare ? 'var(--gc-warning)' : 'var(--hydrogen)') + ';"></div>' +
               '</div>' +
             '</div>' +
 
@@ -3088,13 +3088,13 @@
                 '</thead>' +
                 '<tbody>' +
                   FREE_TOKEN_PROVIDERS.map(function (prov) {
-                    const tCls = prov.trainsOnData ? 'tag-amber' : 'tag-hydrogen';
+                    const tCls = prov.trainsOnData ? 'tag-warning' : 'tag-hydrogen';
                     return (
                       '<tr>' +
                         '<td><code>#' + prov.num + '</code></td>' +
                         '<td><strong>' + escapeHtml(prov.name) + '</strong>' + (prov.keyless ? ' <span class="tag tag-neon">KEYLESS</span>' : '') + '</td>' +
                         '<td>' + prov.activeDefaultModels.map(function (mId) { return '<div><code>' + escapeHtml(mId) + '</code></div>'; }).join('') + '</td>' +
-                        '<td><span class="tag ' + tCls + '">' + escapeHtml(prov.trainsOnDataLabel) + '</span></td>' +
+                        '<td><span class="tag ' + tCls + '">' + (prov.trainsOnData ? '<svg class="gc-icon gc-icon--sm" aria-hidden="true"><use href="gcds/icons.svg#gc-warning"></use></svg>' : '') + escapeHtml(prov.trainsOnDataLabel) + '</span></td>' +
                         '<td style="font-size:0.77rem;">' + escapeHtml(prov.quota) + '</td>' +
                       '</tr>'
                     );
@@ -3125,7 +3125,7 @@
                   rankBadgeClass = 'tag tag-danger';
                 }
 
-                const privBadgeClass = p.trainsOnData ? 'tag-amber' : 'tag-hydrogen';
+                const privBadgeClass = p.trainsOnData ? 'tag-warning' : 'tag-hydrogen';
 
                 return (
                   '<div class="mini-card" style="border-color:' + borderCol + ';background:' + bgCol + ';">' +
@@ -3135,9 +3135,9 @@
                         escapeHtml(p.name) +
                         (p.keyless ? ' <span class="tag tag-neon">KEYLESS ""</span>' : '') +
                       '</div>' +
-                      '<span class="tag ' + privBadgeClass + '" title="Trains on Your Data?">' + escapeHtml(p.trainsOnDataLabel) + '</span>' +
+                      '<span class="tag ' + privBadgeClass + '" title="Trains on Your Data?">' + (p.trainsOnData ? '<svg class="gc-icon gc-icon--sm" aria-hidden="true"><use href="gcds/icons.svg#gc-warning"></use></svg>' : '') + escapeHtml(p.trainsOnDataLabel) + '</span>' +
                     '</div>' +
-                    '<div style="font-family:var(--mono);font-size:0.73rem;color:' + (p.isActivePrimary ? 'var(--hydrogen)' : (p.status === 'cooldown-429' ? 'var(--amber)' : (p.status === 'blocked-privacy' ? 'var(--danger)' : 'var(--text-1)'))) + ';font-weight:700;margin-bottom:5px;">' +
+                    '<div style="font-family:var(--mono);font-size:0.73rem;color:' + (p.isActivePrimary ? 'var(--hydrogen)' : (p.status === 'cooldown-429' ? 'var(--gc-warning)' : (p.status === 'blocked-privacy' ? 'var(--danger)' : 'var(--text-1)'))) + ';font-weight:700;margin-bottom:5px;">' +
                       escapeHtml(p.statusLabel) +
                     '</div>' +
                     '<div style="font-size:0.77rem;color:var(--text-1);margin-bottom:3px;"><strong>Ring Selected Model:</strong> <code>' + escapeHtml(p.selectedModel) + '</code></div>' +

@@ -1217,7 +1217,7 @@
               '</ul>' +
             '</div>' +
             '<div class="callout callout-warn" style="margin:0;">' +
-              '<strong>⚠ Common Pitfalls to Avoid</strong>' +
+              '<strong><svg class="gc-icon gc-icon--sm" aria-hidden="true"><use href="gcds/icons.svg#gc-warning"></use></svg> Common Pitfalls to Avoid</strong>' +
               '<ul class="takeaways-list" style="margin:8px 0 0;">' +
                 plan.pitfalls.map(function (p) { return '<li>' + formatInlineCode(p) + '</li>'; }).join('') +
               '</ul>' +

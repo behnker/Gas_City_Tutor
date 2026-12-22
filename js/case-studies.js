@@ -1214,7 +1214,7 @@
     function buildGalleryHtml(filtered) {
       if (filtered.length === 0) {
         return (
-          '<div class="callout callout-warn" style="grid-column:1/-1;">' +
+          '<div class="callout callout-info" style="grid-column:1/-1;">' +
             '<strong>No case studies matched "' + escapeHtml(searchQuery) + '"</strong> in category <code>' + escapeHtml(activeCategory) + '</code>. ' +
             'Try searching for <code>mol-idea-to-plan</code>, <code>converge</code>, <code>p99</code>, <code>refinery</code>, <code>order</code>, <code>extmsg</code>, or <code>flock</code>.' +
             '<div style="margin-top:10px;"><button class="btn btn-sm btn-primary" id="cs-clear-filters" data-cs-clear="true" type="button">Reset Filters</button></div>' +

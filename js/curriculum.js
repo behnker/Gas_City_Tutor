@@ -1155,7 +1155,7 @@
             '</button>' +
           '</div>' +
           renderCopySnippet(active.cmd, 'Copy') +
-          '<div style="margin-top:10px;padding:9px 12px;background:var(--bg-terminal);border:1px solid var(--border);border-radius:6px;font-family:var(--mono);font-size:0.79rem;color:var(--hydrogen);">' +
+          '<div data-theme="dark" style="margin-top:10px;padding:9px 12px;background:var(--bg-terminal);border:1px solid var(--border);border-radius:6px;font-family:var(--mono);font-size:0.79rem;color:var(--hydrogen);">' +
             '$ ' + escapeHtml(active.cmd) + '\n' + escapeHtml(active.output) +
           '</div>' +
           '<p style="margin-top:9px;color:var(--text-1);font-size:0.84rem;"><strong>Operator Note:</strong> ' + formatInlineCode(active.tip) + '</p>' +
@@ -1581,7 +1581,7 @@
               '<div class="state-flow" style="margin:8px 0;">' +
                 '<span class="tag tag-hydrogen">phase1 (Scaffold DB) → [READY NOW]</span>' +
                 '<span class="state-arrow">unlocks →</span>' +
-                '<span class="tag tag-amber">phase2 (API Endpoints) → [WAITING ON phase1]</span>' +
+                '<span class="tag tag-warning"><svg class="gc-icon gc-icon--sm" aria-hidden="true"><use href="gcds/icons.svg#gc-warning"></use></svg>phase2 (API Endpoints) → [WAITING ON phase1]</span>' +
               '</div>' +
               '<p style="margin:0 0 8px;font-size:0.84rem;color:var(--text-1);">Read `gc bd dep add X Y` aloud as <strong>"X needs Y"</strong>: `phase2` needs `phase1`, so workers immediately claim `phase1` and `phase2` stays safely blocked until `phase1` closes.</p>' +
               renderCopySnippet('gc bd dep add gct-phase2 gct-phase1', 'Copy') +
@@ -1593,7 +1593,7 @@
               '<div class="state-flow" style="margin:8px 0;">' +
                 '<span class="tag tag-danger">phase2 (API Endpoints) → [RUNS PREMATURELY!]</span>' +
                 '<span class="state-arrow">blocks →</span>' +
-                '<span class="tag tag-amber">phase1 (Scaffold DB) → [STUCK WAITING ON phase2]</span>' +
+                '<span class="tag tag-warning"><svg class="gc-icon gc-icon--sm" aria-hidden="true"><use href="gcds/icons.svg#gc-warning"></use></svg>phase1 (Scaffold DB) → [STUCK WAITING ON phase2]</span>' +
               '</div>' +
               '<p style="margin:0;font-size:0.84rem;color:var(--text-1);">Typing `dep add phase1 phase2` tells Gas City <em>"phase1 needs phase2"</em>! Workers launch `phase2` into an un-scaffolded repo while `phase1` sits blocked. Always double-check with `gc graph`!</p>' +
             '</div>'
@@ -1739,12 +1739,12 @@
         '<div class="grid-3" style="margin-bottom:12px;">' +
           dagNodes.map(function (n) {
             const status = nodeStatus(n);
-            const tagCls = status === 'CLOSED' ? 'tag-hydrogen' : (status === 'READY' ? 'tag-neon' : 'tag-amber');
+            const tagCls = status === 'CLOSED' ? 'tag-hydrogen' : (status === 'READY' ? 'tag-neon' : 'tag-warning');
             return (
               '<div class="mini-card clickable ' + (status === 'READY' ? 'selected' : '') + '" data-w08-node="' + escapeHtml(n.id) + '">' +
                 '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:5px;">' +
                   '<span class="lesson-kicker" style="margin:0;">' + escapeHtml(n.wave) + '</span>' +
-                  '<span class="tag ' + tagCls + '">' + status + '</span>' +
+                  '<span class="tag ' + tagCls + '">' + (tagCls === 'tag-warning' ? '<svg class="gc-icon gc-icon--sm" aria-hidden="true"><use href="gcds/icons.svg#gc-warning"></use></svg>' : '') + status + '</span>' +
                 '</div>' +
                 '<h4 style="margin-bottom:4px;">' + escapeHtml(n.label) + '</h4>' +
                 '<p>' + (n.deps.length ? 'Needs: ' + n.deps.join(', ') : 'Root prerequisite (no blockers)') + '</p>' +
@@ -1771,7 +1771,7 @@
         '<div class="mini-card" style="background:var(--bg-1);">' +
           '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">' +
             '<strong>Bounded Refinement Loop (<code>gc converge</code>): Iteration ' + st.convergeIter + ' / 5</strong>' +
-            '<span class="tag ' + (passed ? 'tag-hydrogen' : 'tag-amber') + '">' + (passed ? 'GATE PASSED (exit 0)' : 'GATE REFINING (tests failing)') + '</span>' +
+            '<span class="tag ' + (passed ? 'tag-hydrogen' : 'tag-warning') + '">' + (passed ? 'GATE PASSED (exit 0)' : '<svg class="gc-icon gc-icon--sm" aria-hidden="true"><use href="gcds/icons.svg#gc-warning"></use></svg>GATE REFINING (tests failing)') + '</span>' +
           '</div>' +
           '<p style="margin-bottom:10px;color:var(--text-1);">`gc converge` pairs a root bead + formula + verification gate. Each time a worker wisp closes (`wisp_closed`), the controller evaluates the gate and either spawns the next refinement iteration or closes the loop when the gate passes (or max iterations is reached).</p>' +
           '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">' +
@@ -2244,7 +2244,7 @@
             '<div class="mini-card" style="background:var(--bg-1);">' +
               '<div style="font-size:0.78rem;font-family:var(--mono);color:var(--hydrogen);margin-bottom:6px;">CAPTURED ARTIFACT — ' + escapeHtml(lastCompleted.label) + '</div>' +
               renderCopySnippet(lastCompleted.cmd, 'Copy') +
-              '<div style="margin-top:8px;padding:8px 11px;background:var(--bg-terminal);border:1px solid var(--border);border-radius:6px;font-family:var(--mono);font-size:0.78rem;color:var(--text-1);">' +
+              '<div data-theme="dark" style="margin-top:8px;padding:8px 11px;background:var(--bg-terminal);border:1px solid var(--border);border-radius:6px;font-family:var(--mono);font-size:0.78rem;color:var(--text-1);">' +
                 escapeHtml(lastCompleted.sample) +
               '</div>' +
             '</div>'
@@ -2598,7 +2598,7 @@
           '<span class="tag ' + (isPrivate ? 'tag-amber' : 'tag-hydrogen') + '">' + escapeHtml(savingsLabel) + '</span>' +
         '</div>' +
         (isPrivate
-          ? '<div class="callout callout-warn" style="margin:0 0 10px;"><strong>`gc-free-private` Guardrail Active:</strong> Google AI Studio (unpaid), Z.AI, Kilo `:free`, OpenCode, TokenRouter, and BlockRun are excluded automatically so confidential code never touches training/logging free tiers. Failover runs across **Cloudflare Workers AI** (`<=9,500` Neurons), **Groq**, **NVIDIA NIM**, and **OVHcloud EU**!</div>'
+          ? '<div class="callout callout-info" style="margin:0 0 10px;"><strong>`gc-free-private` Guardrail Active:</strong> Google AI Studio (unpaid), Z.AI, Kilo `:free`, OpenCode, TokenRouter, and BlockRun are excluded automatically so confidential code never touches training/logging free tiers. Failover runs across **Cloudflare Workers AI** (`<=9,500` Neurons), **Groq**, **NVIDIA NIM**, and **OVHcloud EU**!</div>'
           : '') +
         '<div class="grid-2">' +
           roleRoutes.map(function (r) {

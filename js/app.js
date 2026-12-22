@@ -165,39 +165,24 @@
   ];
 
   let state = loadState();
-  let currentTheme = 'dark';
   let activeCliCat = 'All';
   let cliQuery = '';
   let isApplyingHashRoute = false;
   let lastSyncedHash = '';
 
   /* ---------------- THEME: STEAMPUNK GLASS (DARK) / DAYLIGHT PAPER (LIGHT) ---------------- */
-  function loadTheme() {
-    try {
-      const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
-      return saved === 'light' ? 'light' : 'dark';
-    } catch (err) {
-      return 'dark';
-    }
+  // gcds/theme.js applies the saved theme before the first paint and handles the toggle button.
+  function getTheme() {
+    return document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
   }
 
-  function applyTheme(theme) {
-    currentTheme = theme === 'light' ? 'light' : 'dark';
+  function setTheme(theme) {
+    const next = theme === 'light' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
     try {
-      window.localStorage.setItem(THEME_STORAGE_KEY, currentTheme);
+      window.localStorage.setItem(THEME_STORAGE_KEY, next);
     } catch (err) {
       // Ignore storage restriction
-    }
-    if (document.documentElement && typeof document.documentElement.setAttribute === 'function') {
-      document.documentElement.setAttribute('data-theme', currentTheme);
-    }
-    if (document.body && typeof document.body.setAttribute === 'function') {
-      document.body.setAttribute('data-theme', currentTheme);
-    }
-    const toggleBtn = document.getElementById('theme-toggle-btn');
-    if (toggleBtn) {
-      toggleBtn.textContent = currentTheme === 'light' ? 'Steampunk Glass' : 'Daylight Paper';
-      toggleBtn.setAttribute('aria-pressed', currentTheme === 'light' ? 'true' : 'false');
     }
   }
 
@@ -556,7 +541,7 @@
             );
           }).join('') +
         '</div>' +
-        '<div style="font-size:0.86rem;color:var(--text-1);padding:8px 11px;border-radius:6px;background:rgba(5,9,18,0.42);border:1px solid var(--border);">' +
+        '<div style="font-size:0.86rem;color:var(--text-1);padding:8px 11px;border-radius:6px;background:var(--bg-2);border:1px solid var(--border);">' +
           '<strong style="color:var(--amber);">' + escapeHtml(activeStage.short) + ':</strong> ' +
           formatProseWithJargon(activeStage.detail) +
         '</div>' +
@@ -861,7 +846,7 @@
         '<button class="btn" id="lesson-prev" type="button" ' + (idx <= 0 ? 'disabled' : '') + '>← Previous Lesson</button>' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
           '<button class="btn" id="lesson-try-terminal" type="button">Practice in Sandbox</button>' +
-          '<button class="btn btn-primary" id="lesson-next" type="button">' +
+          '<button class="btn" id="lesson-next" type="button">' +
             (idx < lessons.length - 1 ? 'Next Lesson →' : 'Take Mastery Quiz →') +
           '</button>' +
         '</div>' +
@@ -1024,7 +1009,7 @@
     if (!grid) return;
 
     if (list.length === 0) {
-      grid.innerHTML = '<div class="callout callout-warn" style="grid-column:1/-1;">No commands matched "<strong>' + escapeHtml(cliQuery) + '</strong>". Try searching for <code>init</code>, <code>registry</code>, <code>hook</code>, <code>sling</code>, <code>order</code>, <code>converge</code>, <code>convoy</code>, <code>dolt</code>, or <code>agy-gc</code>.</div>';
+      grid.innerHTML = '<div class="callout callout-info" style="grid-column:1/-1;">No commands matched "<strong>' + escapeHtml(cliQuery) + '</strong>". Try searching for <code>init</code>, <code>registry</code>, <code>hook</code>, <code>sling</code>, <code>order</code>, <code>converge</code>, <code>convoy</code>, <code>dolt</code>, or <code>agy-gc</code>.</div>';
       return;
     }
 
@@ -1289,16 +1274,8 @@
 
   function init() {
     bindGlobalCopyDelegation();
-    applyTheme(loadTheme());
     applyExperienceModeUI();
     getGlossary().initGlossaryBindings();
-
-    const themeBtn = document.getElementById('theme-toggle-btn');
-    if (themeBtn) {
-      themeBtn.addEventListener('click', function () {
-        applyTheme(currentTheme === 'light' ? 'dark' : 'light');
-      });
-    }
 
     const begModeBtn = document.getElementById('mode-beginner-btn');
     if (begModeBtn) {
@@ -1501,8 +1478,8 @@
     get QUIZ_QUESTIONS() { return getReference().QUIZ_QUESTIONS; },
     get GUIDED_LABS() { return getReference().GUIDED_LABS; },
     getState: function () { return state; },
-    getTheme: function () { return currentTheme; },
-    setTheme: applyTheme,
+    getTheme: getTheme,
+    setTheme: setTheme,
     setExperienceMode: setExperienceMode,
     appApi: appApi,
     buildWorkflowSnippet: buildWorkflowSnippet,

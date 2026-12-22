@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Gas_City_Tutor v3.2 — Steampunk-Glassmorphic Gas City (gc) &amp; Antigravity (agy) Interactive Tutor</title>
+  <script src="gcds/theme.js"></script>
   <link rel="stylesheet" href="gcds/fonts.css" />
   <link rel="stylesheet" href="gcds/tokens.css" />
   <link rel="stylesheet" href="gcds/base.css" />
@@ -18,7 +19,7 @@
         <div>
           <div class="brand-title">
             Gas_City_Tutor
-            <span class="gold-seal">v3.2 · Zero-to-Mastery</span>
+            <span class="gc-seal">v3.2 · Zero-to-Mastery</span>
           </div>
           <div class="brand-sub">Plain-English Beginner Story + Full Operator Workbench for Gas City (<code>gc</code>), Beads &amp; FreeRouter</div>
         </div>
@@ -29,7 +30,10 @@
           <button class="mode-switch-btn" id="mode-operator-btn" type="button" title="Unlock all 10 workbenches, 86+ CLI cards, quiz, labs &amp; operator commands">Operator Mode</button>
         </div>
         <button class="btn btn-sm" id="open-glossary-btn" type="button" title="Open searchable A–Z Plain-English Glossary (45+ terms)">Plain-English Glossary</button>
-        <button class="btn btn-sm" id="theme-toggle-btn" type="button" title="Switch between Steampunk Glass (dark) and Daylight Paper (light)">Daylight Paper</button>
+        <button class="btn btn-sm gc-theme-toggle" id="theme-toggle-btn" type="button" title="Switch between Steampunk Glass (dark) and Daylight Paper (light)">
+          <span class="gc-theme-toggle__to-light"><svg class="gc-icon gc-icon--sm" aria-hidden="true"><use href="gcds/icons.svg#gc-sun"></use></svg>Daylight Paper</span>
+          <span class="gc-theme-toggle__to-dark"><svg class="gc-icon gc-icon--sm" aria-hidden="true"><use href="gcds/icons.svg#gc-moon"></use></svg>Steampunk Glass</span>
+        </button>
         <div class="metric-pill operator-metric" id="pill-lessons"><span class="dot dot-neon"></span>Lessons: 0/16</div>
         <div class="metric-pill operator-metric" id="pill-missions"><span class="dot dot-carbon"></span>Sandbox: 0/5</div>
         <div class="metric-pill operator-metric" id="pill-quiz"><span class="dot dot-hydrogen"></span>Quiz: 0/12</div>
