@@ -1205,7 +1205,7 @@
         const isActive = activeCategory === cat;
         return (
           '<button class="pill-btn ' + (isActive ? 'active' : '') + '" data-cs-cat="' + escapeHtml(cat) + '" aria-pressed="' + (isActive ? 'true' : 'false') + '" type="button">' +
-            escapeHtml(cat) + ' <span style="opacity:0.75;font-family:var(--mono);font-size:0.72rem;">(' + count + ')</span>' +
+            escapeHtml(cat) + ' <span style="font-family:var(--mono);font-size:0.72rem;">(' + count + ')</span>' +
           '</button>'
         );
       }).join('');
@@ -1412,7 +1412,7 @@
                 '<div class="interactive-title">' +
                   '<span>Replicate This Build — Annotated <code>gc</code> Command Recipe</span>' +
                   '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
-                    '<button class="btn btn-primary btn-sm copy-btn" data-copy-text="' + safeRecipe + '" type="button">Copy gc Recipe</button>' +
+                    '<button class="btn btn-sm copy-btn" data-copy-text="' + safeRecipe + '" type="button">Copy gc Recipe</button>' +
                     '<button class="btn btn-carbon btn-sm" data-cs-try-terminal="true" type="button">Try Similar Commands in Terminal Sandbox</button>' +
                   '</div>' +
                 '</div>' +

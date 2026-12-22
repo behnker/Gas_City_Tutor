@@ -1072,7 +1072,7 @@
           '</div>' +
           '<p style="margin:0 0 10px;font-size:0.85rem;color:var(--text-1);">Not ready to install terminal tools yet? Everything in this tutor works right in your browser for <code>$0</code> — practice real <code>gc</code> commands in our virtual city, browse visual dashboards, or click through a live Beads project online:</p>' +
           '<div style="display:flex;flex-wrap:wrap;gap:8px;">' +
-            '<button class="btn btn-primary btn-sm" data-w02-jump="terminal" type="button">Practice in Browser Terminal Sandbox →</button>' +
+            '<button class="btn btn-sm" data-w02-jump="terminal" type="button">Practice in Browser Terminal Sandbox →</button>' +
             '<button class="btn btn-sm" data-w02-jump="ecosystem" type="button">Browse Visuals &amp; 18 Registry Packs →</button>' +
             '<a class="btn btn-sm" href="https://demo.b9s.osen.co/" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">Open Live b9s Beads Demo (0 Install) ↗</a>' +
           '</div>' +
@@ -1150,7 +1150,7 @@
         '<div class="mini-card" style="background:var(--bg-1);">' +
           '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">' +
             '<strong>' + escapeHtml(active.label) + '</strong>' +
-            '<button class="btn btn-sm ' + (st.checked[active.key] ? 'btn-success' : 'btn-primary') + '" data-w02-toggle="' + escapeHtml(active.key) + '" type="button">' +
+            '<button class="btn btn-sm ' + (st.checked[active.key] ? 'btn-success' : '') + '" data-w02-toggle="' + escapeHtml(active.key) + '" type="button">' +
               (st.checked[active.key] ? '✓ Step Checked' : 'Mark Step Understood') +
             '</button>' +
           '</div>' +
@@ -1295,7 +1295,7 @@
             '<p style="font-size:0.84rem;color:var(--text-1);margin:0 0 8px;">Automatically available for every rig (`&lt;rig&gt;/agy`, `&lt;rig&gt;/agy-neon`, `&lt;rig&gt;/agy-hydrogen`). Workers run directly in the rig repo checkout — ideal for `mol-do-work` (single writer / disjoint files) and `mol-polecat-report` (read-only research).</p>' +
             renderCopySnippet('gc sling Gas_City_Tutor/agy-neon "Audit accessibility tags" --on mol-polecat-report', 'Copy') +
           '</div>' +
-          '<div class="do-box" style="border-color:rgba(167,139,250,0.45);background:rgba(167,139,250,0.07);">' +
+          '<div class="do-box" style="border-color:color-mix(in srgb, var(--carbon) 45%, transparent);background:color-mix(in srgb, var(--carbon) 7%, transparent);">' +
             '<div class="do-label" style="color:var(--carbon);">GAS TOWN WORKTREE POOLS (&lt;rig&gt;/gastown.polecat)</div>' +
             '<p style="font-size:0.84rem;color:var(--text-1);margin:0 0 8px;">Each spawned Polecat gets its own isolated git worktree under `.gc/worktrees/`, supervised by `&lt;rig&gt;/gastown.witness` and merged serially by `&lt;rig&gt;/gastown.refinery` (`mol-polecat-work`).</p>' +
             renderCopySnippet('gc sling Gas_City_Tutor/gastown.polecat "Build OAuth module" --on mol-polecat-work', 'Copy') +
@@ -1401,7 +1401,7 @@
           nodes.map(function (n) {
             const sel = n.id === active.id;
             return (
-              '<div class="pipeline-step clickable" data-w04-node="' + escapeHtml(n.id) + '" style="cursor:pointer;' + (sel ? 'border-color:var(--neon);background:rgba(34,211,238,0.09);' : '') + '">' +
+              '<div class="pipeline-step clickable" data-w04-node="' + escapeHtml(n.id) + '" style="cursor:pointer;' + (sel ? 'border-color:var(--neon);background:color-mix(in srgb, var(--neon) 9%, transparent);' : '') + '">' +
                 '<div class="step-num">' + escapeHtml(n.plane) + '</div>' +
                 '<h4>' + escapeHtml(n.name) + '</h4>' +
                 '<p>' + (sel ? '● Inspecting below' : 'Click to inspect role & CLI') + '</p>' +
@@ -1491,7 +1491,7 @@
             '<span><strong>Matched Prefix:</strong> <code>' + escapeHtml(cur.prefix) + '</code></span>' +
             '<span class="tag tag-neon">' + escapeHtml(cur.targetStore) + '</span>' +
           '</div>' +
-          '<div style="font-family:var(--mono);font-size:0.78rem;color:var(--text-2);margin-bottom:8px;">routes.jsonl → ' + escapeHtml(cur.routeEntry) + '</div>' +
+          '<div style="font-family:var(--mono);font-size:0.78rem;color:var(--text-2);margin-bottom:8px;overflow-wrap:anywhere;">routes.jsonl → ' + escapeHtml(cur.routeEntry) + '</div>' +
           '<p style="color:var(--text-1);margin:0;">' + formatInlineCode(cur.explanation) + '</p>' +
         '</div>' +
         '<div class="do-dont-grid">' +
@@ -1581,7 +1581,7 @@
               '<div class="state-flow" style="margin:8px 0;">' +
                 '<span class="tag tag-hydrogen">phase1 (Scaffold DB) → [READY NOW]</span>' +
                 '<span class="state-arrow">unlocks →</span>' +
-                '<span class="tag tag-warning"><svg class="gc-icon gc-icon--sm" aria-hidden="true"><use href="gcds/icons.svg#gc-warning"></use></svg>phase2 (API Endpoints) → [WAITING ON phase1]</span>' +
+                '<span class="tag">phase2 (API Endpoints) → [WAITING ON phase1]</span>' +
               '</div>' +
               '<p style="margin:0 0 8px;font-size:0.84rem;color:var(--text-1);">Read `gc bd dep add X Y` aloud as <strong>"X needs Y"</strong>: `phase2` needs `phase1`, so workers immediately claim `phase1` and `phase2` stays safely blocked until `phase1` closes.</p>' +
               renderCopySnippet('gc bd dep add gct-phase2 gct-phase1', 'Copy') +
@@ -1671,7 +1671,7 @@
                 const isSel = selected && f.id === selected.id;
                 const isRefineryCloser = f.id === 'mol-polecat-work';
                 return (
-                  '<tr data-w07-pick="' + escapeHtml(f.id) + '" style="cursor:pointer;' + (isSel ? 'background:rgba(34,211,238,0.11);' : '') + '">' +
+                  '<tr data-w07-pick="' + escapeHtml(f.id) + '" style="cursor:pointer;' + (isSel ? 'background:color-mix(in srgb, var(--neon) 11%, transparent);' : '') + '">' +
                     '<td><code>' + escapeHtml(f.id) + '</code><div style="font-size:0.75rem;color:var(--text-2);">' + escapeHtml(f.name) + '</div></td>' +
                     '<td>' + escapeHtml(f.steps) + '</td>' +
                     '<td>' + formatInlineCode(f.branching) + '</td>' +
@@ -1739,12 +1739,12 @@
         '<div class="grid-3" style="margin-bottom:12px;">' +
           dagNodes.map(function (n) {
             const status = nodeStatus(n);
-            const tagCls = status === 'CLOSED' ? 'tag-hydrogen' : (status === 'READY' ? 'tag-neon' : 'tag-warning');
+            const tagCls = status === 'CLOSED' ? 'tag-hydrogen' : (status === 'READY' ? 'tag-neon' : '');
             return (
               '<div class="mini-card clickable ' + (status === 'READY' ? 'selected' : '') + '" data-w08-node="' + escapeHtml(n.id) + '">' +
                 '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:5px;">' +
                   '<span class="lesson-kicker" style="margin:0;">' + escapeHtml(n.wave) + '</span>' +
-                  '<span class="tag ' + tagCls + '">' + (tagCls === 'tag-warning' ? '<svg class="gc-icon gc-icon--sm" aria-hidden="true"><use href="gcds/icons.svg#gc-warning"></use></svg>' : '') + status + '</span>' +
+                  '<span class="tag ' + tagCls + '">' + status + '</span>' +
                 '</div>' +
                 '<h4 style="margin-bottom:4px;">' + escapeHtml(n.label) + '</h4>' +
                 '<p>' + (n.deps.length ? 'Needs: ' + n.deps.join(', ') : 'Root prerequisite (no blockers)') + '</p>' +
@@ -1775,7 +1775,7 @@
           '</div>' +
           '<p style="margin-bottom:10px;color:var(--text-1);">`gc converge` pairs a root bead + formula + verification gate. Each time a worker wisp closes (`wisp_closed`), the controller evaluates the gate and either spawns the next refinement iteration or closes the loop when the gate passes (or max iterations is reached).</p>' +
           '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">' +
-            '<button class="btn btn-sm btn-primary" data-w08-iter="next" type="button">Simulate Next Iteration</button>' +
+            '<button class="btn btn-sm" data-w08-iter="next" type="button">Simulate Next Iteration</button>' +
             '<button class="btn btn-sm" data-w08-iter="reset" type="button">Reset to Iter 1</button>' +
           '</div>' +
           renderCopySnippet('gc converge list && gc converge test-gate <loop-id> && gc converge status <loop-id>', 'Copy') +
@@ -2227,7 +2227,7 @@
           orderedSteps.map(function (s) {
             const done = st.completedSteps.includes(s.num);
             return (
-              '<button class="btn btn-sm ' + (done ? 'btn-success' : (s.num === nextRequired ? 'btn-primary' : '')) + '" data-w12-step="' + s.num + '" type="button">' +
+              '<button class="btn btn-sm ' + (done ? 'btn-success' : (s.num === nextRequired ? 'btn-next' : '')) + '" data-w12-step="' + s.num + '" type="button">' +
                 (done ? '✓ ' : '') + escapeHtml(s.label) +
               '</button>'
             );
@@ -3153,7 +3153,7 @@
         '</div>';
     } else {
       bodyHtml =
-        '<div style="display:grid;gap:10px;">' +
+        '<div style="display:grid;grid-template-columns:minmax(0,1fr);gap:10px;">' +
           commandGroups.map(function (g) {
             return (
               '<div class="mini-card" style="background:var(--bg-1);">' +

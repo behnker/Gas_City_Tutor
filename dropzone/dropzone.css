@@ -1,0 +1,114 @@
+/* Local Dropzone page on the Gas City Design System (../gcds/). Roles only, so both themes follow. */
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; padding: var(--gc-space-6) var(--gc-space-4) var(--gc-space-8); }
+.wrap { max-width: 920px; margin: 0 auto; }
+.page-head, .row-between {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--gc-space-3);
+}
+.page-head { align-items: flex-start; margin-bottom: var(--gc-space-5); }
+.kicker {
+  font-family: var(--gc-font-mono);
+  font-size: var(--gc-font-size-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--gc-text-muted);
+}
+h1 { margin: var(--gc-space-1) 0; font-size: 1.65rem; }
+.sub { margin: 0; max-width: 680px; color: var(--gc-text-muted); }
+.nav-links, .format-row, .history-actions { display: flex; flex-wrap: wrap; gap: var(--gc-space-2); }
+.nav-links { align-items: center; }
+.gc-pane { margin-bottom: var(--gc-space-4); padding: var(--gc-space-5); }
+/* The format hints are sentences: let them wrap on a narrow screen. */
+.format-row { margin-bottom: var(--gc-space-4); }
+.format-row .gc-pill { white-space: normal; }
+.controls-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  gap: var(--gc-space-3);
+  margin-bottom: var(--gc-space-3);
+}
+.gc-select, .gc-input { width: 100%; min-width: 0; }
+.toggle-row {
+  display: flex;
+  align-items: center;
+  gap: var(--gc-space-2);
+  margin: var(--gc-space-3) 0 var(--gc-space-4);
+  cursor: pointer;
+}
+.dropzone {
+  border: 2px dashed var(--gc-accent-border);
+  border-radius: var(--gc-radius-lg);
+  padding: var(--gc-space-6) var(--gc-space-4);
+  text-align: center;
+  background: var(--gc-surface-sunken);
+}
+.dropzone.dragover { border-color: var(--gc-accent); background: var(--gc-accent-subtle); }
+/* A long label: let it wrap, and keep the large button's height as the minimum. */
+#chooseBtn { max-width: 100%; height: auto; min-height: var(--gc-control-h-lg); padding-block: var(--gc-space-2); white-space: normal; line-height: 1.35; }
+.dz-hint { margin-top: var(--gc-space-3); color: var(--gc-text-muted); }
+.upload-progress { display: block; width: 100%; max-width: 440px; margin: var(--gc-space-3) auto 0; }
+#status { margin-top: var(--gc-space-3); font-weight: 600; white-space: pre-wrap; overflow-wrap: anywhere; }
+#status[data-state="ok"] { color: var(--gc-success); }
+#status[data-state="error"] { color: var(--gc-danger); }
+.result-box {
+  margin-top: var(--gc-space-4);
+  padding: var(--gc-space-4);
+  text-align: left;
+  background: var(--gc-success-subtle);
+  border: 1px solid var(--gc-success-border);
+  border-radius: var(--gc-radius-lg);
+}
+.result-title { color: var(--gc-success); }
+.code-line, .history-path {
+  font-family: var(--gc-font-mono);
+  font-size: var(--gc-font-size-xs);
+  overflow-wrap: anywhere;
+}
+.code-line {
+  margin-top: var(--gc-space-2);
+  padding: var(--gc-space-2) var(--gc-space-3);
+  background: var(--gc-surface-pre);
+  color: var(--gc-text-on-pre);
+  border: 1px solid var(--gc-border);
+  border-radius: var(--gc-radius-md);
+}
+.code-line hr { border: 0; border-top: 1px solid var(--gc-border); }
+.preview-pre { max-height: 320px; overflow: auto; white-space: pre-wrap; text-align: left; }
+.preview-tall { max-height: 70vh; }
+.history-head { margin-bottom: var(--gc-space-3); }
+.history-item {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--gc-space-3);
+  margin-bottom: var(--gc-space-2);
+  padding: var(--gc-space-3) var(--gc-space-4);
+  background: var(--gc-surface-sunken);
+  border: 1px solid var(--gc-border);
+  border-radius: var(--gc-radius-lg);
+}
+.history-main { flex: 1; min-width: min(240px, 100%); overflow-wrap: anywhere; }
+.history-meta, .history-path, .empty-note { color: var(--gc-text-muted); }
+.history-meta { font-size: var(--gc-font-size-xs); }
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  overflow: auto;
+  padding: var(--gc-space-6) var(--gc-space-4);
+  background: var(--gc-surface-overlay);
+}
+.modal-panel {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: var(--gc-space-5);
+  background: var(--gc-surface-raised);
+  border: 1px solid var(--gc-border-strong);
+  border-radius: var(--gc-radius-lg);
+}

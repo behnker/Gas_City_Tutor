@@ -474,6 +474,8 @@ main {
   color: var(--danger);
 }
 .btn-sm { padding: 5px 11px; font-size: 0.77rem; }
+/* The next step to take: gold as a line, never a second filled button. */
+.btn-next { border-color: var(--gc-accent); }
 
 .copy-btn { flex-shrink: 0; align-self: flex-start; }
 .copy-btn.copied {
@@ -846,6 +848,8 @@ main {
   cursor: pointer;
   transition: background var(--gc-duration-base) ease, color var(--gc-duration-base) ease;
 }
+/* Gold text on a gold tint on the gold-tinted box falls under 4.5:1. */
+.why-box .jargon-term { background: transparent; }
 .jargon-term:hover {
   background: color-mix(in srgb, var(--gc-accent) 24%, transparent);
 }
@@ -1155,6 +1159,7 @@ main {
 }
 .do-label { font-family: var(--mono); font-size: 0.75rem; font-weight: 700; color: var(--hydrogen); margin-bottom: 6px; }
 .dont-label { font-family: var(--mono); font-size: 0.75rem; font-weight: 700; color: var(--danger); margin-bottom: 6px; }
+.wait-label { font-family: var(--mono); font-size: 0.75rem; font-weight: 700; color: var(--text-1); margin-bottom: 6px; }
 
 /* Simulators */
 .state-flow {
@@ -1182,7 +1187,6 @@ main {
   border: 1px solid var(--border-strong);
   border-radius: var(--radius);
   overflow: hidden;
-  box-shadow: var(--shadow);
   color: var(--text-0);
 }
 

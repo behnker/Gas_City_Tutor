@@ -2121,7 +2121,7 @@
                 const isCurr = sIdx === idx;
                 const isPast = sIdx < idx;
                 const topColor = isCurr ? 'var(--neon)' : (isPast ? 'var(--hydrogen)' : 'var(--border-strong)');
-                const bg = isCurr ? 'rgba(34, 211, 238, 0.10)' : 'var(--bg-1)';
+                const bg = isCurr ? 'color-mix(in srgb, var(--neon) 10%, transparent)' : 'var(--bg-1)';
                 return (
                   '<button class="pipeline-step" data-lc-stage="' + sIdx + '" type="button" style="text-align:left;cursor:pointer;color:var(--text-0);border-top-color:' + topColor + ';background:' + bg + ';">' +
                     '<div class="step-num" style="color:' + (isCurr ? 'var(--neon)' : (isPast ? 'var(--hydrogen)' : 'var(--text-2)')) + ';">' +
@@ -2226,7 +2226,7 @@
               Object.keys(DAG_PRESETS).map(function (pid) {
                 const p = DAG_PRESETS[pid];
                 return (
-                  '<button class="btn btn-sm ' + (simState.presetId === pid ? 'btn-primary' : '') + '" data-dag-preset="' + escapeHtml(pid) + '" type="button">' +
+                  '<button class="pill-btn ' + (simState.presetId === pid ? 'active' : '') + '" data-dag-preset="' + escapeHtml(pid) + '" type="button">' +
                     'Preset: ' + escapeHtml(p.label) +
                   '</button>'
                 );
@@ -2266,7 +2266,7 @@
               '<div style="display:flex;flex-wrap:wrap;gap:8px;">' +
                 '<input class="input" id="dag-new-id" type="text" placeholder="app-' + simState.nextCustomSeq + '" style="width:110px;" aria-label="New task ID" />' +
                 '<input class="input" id="dag-new-title" type="text" placeholder="e.g. Rate Limiter Middleware" style="flex:1;min-width:170px;" aria-label="New task title" />' +
-                '<button class="btn btn-primary btn-sm" id="dag-add-node-btn" type="button">+ Add Task</button>' +
+                '<button class="btn btn-sm" id="dag-add-node-btn" type="button">+ Add Task</button>' +
               '</div>' +
             '</div>' +
 
@@ -2299,14 +2299,14 @@
                 const isReady = Boolean(readyMap[node.id]);
                 const enriched = closedMap[node.id] || readyMap[node.id] || blockedMap[node.id] || { prerequisites: [], dependents: [], openBlockers: [] };
 
-                let badgeHtml = '<span class="tag tag-warning"><svg class="gc-icon gc-icon--sm" aria-hidden="true"><use href="gcds/icons.svg#gc-warning"></use></svg>BLOCKED (' + enriched.openBlockers.length + ')</span>';
-                let borderStyle = 'border-color:var(--gc-warning-border);';
+                let badgeHtml = '<span class="tag">BLOCKED (' + enriched.openBlockers.length + ')</span>';
+                let borderStyle = '';
                 if (isClosed) {
                   badgeHtml = '<span class="tag tag-hydrogen">✓ CLOSED</span>';
-                  borderStyle = 'border-color:rgba(52,211,153,0.55);background:rgba(52,211,153,0.06);';
+                  borderStyle = 'border-color:color-mix(in srgb, var(--hydrogen) 55%, transparent);background:color-mix(in srgb, var(--hydrogen) 4%, transparent);';
                 } else if (isReady) {
                   badgeHtml = '<span class="tag tag-neon">● READY (gc ready)</span>';
-                  borderStyle = 'border-color:var(--neon);background:rgba(34,211,238,0.07);';
+                  borderStyle = 'border-color:var(--neon);background:color-mix(in srgb, var(--neon) 7%, transparent);';
                 }
 
                 const prereqChips = enriched.prerequisites.length === 0
@@ -2314,8 +2314,8 @@
                   : enriched.prerequisites.map(function (pid) {
                       const pClosed = Boolean(closedMap[pid]);
                       return (
-                        '<span class="tag ' + (pClosed ? 'tag-hydrogen' : 'tag-warning') + '" style="margin-right:4px;margin-top:3px;">' +
-                          (pClosed ? '' : '<svg class="gc-icon gc-icon--sm" aria-hidden="true"><use href="gcds/icons.svg#gc-warning"></use></svg>') + escapeHtml(pid) + (pClosed ? ' ✓' : ' (open)') +
+                        '<span class="tag ' + (pClosed ? 'tag-hydrogen' : '') + '" style="margin-right:4px;margin-top:3px;">' +
+                          escapeHtml(pid) + (pClosed ? ' ✓' : ' (open)') +
                           ' <button type="button" data-remove-edge="' + escapeHtml(node.id + '|' + pid) + '" title="Remove dependency" style="background:none;border:none;color:inherit;cursor:pointer;padding:0 2px;font-weight:800;">×</button>' +
                         '</span>'
                       );
@@ -2356,13 +2356,13 @@
               ) +
             '</div>' +
 
-            '<div class="dont-box" style="border-color:var(--gc-warning-border);background:var(--gc-warning-subtle);">' +
-              '<div class="dont-label" style="color:var(--gc-warning);"><svg class="gc-icon gc-icon--sm" aria-hidden="true"><use href="gcds/icons.svg#gc-warning"></use></svg> BLOCKED QUEUE (`gc bd blocked`) — ' + dag.blocked.length + ' WAITING</div>' +
+            '<div class="mini-card">' +
+              '<div class="wait-label">BLOCKED QUEUE (`gc bd blocked`) — ' + dag.blocked.length + ' WAITING</div>' +
               (dag.blocked.length === 0
                 ? '<p style="margin:0;font-size:0.83rem;color:var(--text-2);">0 blocked tasks! Every remaining open task is ready for parallel execution.</p>'
                 : '<ul style="margin:0;padding-left:18px;font-size:0.84rem;color:var(--text-0);">' +
                     dag.blocked.map(function (b) {
-                      return '<li style="margin-bottom:4px;"><code>' + escapeHtml(b.id) + '</code> — ' + escapeHtml(b.title) + ' <span class="tag tag-warning"><svg class="gc-icon gc-icon--sm" aria-hidden="true"><use href="gcds/icons.svg#gc-warning"></use></svg>waiting on: ' + escapeHtml(b.openBlockers.join(', ')) + '</span></li>';
+                      return '<li style="margin-bottom:4px;"><code>' + escapeHtml(b.id) + '</code> — ' + escapeHtml(b.title) + ' <span class="tag">waiting on: ' + escapeHtml(b.openBlockers.join(', ')) + '</span></li>';
                     }).join('') +
                   '</ul>'
               ) +
@@ -2373,7 +2373,7 @@
             '<div class="lesson-kicker" style="margin-bottom:6px;">Generated Copyable `gc bd dep add` &amp; `gc convoy create` Script</div>' +
             '<div class="cmd-code-wrap">' +
               '<pre><code>' + escapeHtml(scriptText) + '</code></pre>' +
-              '<button class="btn btn-primary btn-sm copy-btn" data-copy-text="' + escapeHtml(scriptText) + '" type="button">Copy Script</button>' +
+              '<button class="btn btn-sm copy-btn" data-copy-text="' + escapeHtml(scriptText) + '" type="button">Copy Script</button>' +
             '</div>' +
           '</div>' +
         '</div>';
@@ -2739,7 +2739,7 @@
                 const isAct = aIdx === idx;
                 const isDone = aIdx < idx;
                 const borderCol = isAct ? 'var(--neon)' : (isDone ? 'var(--hydrogen)' : 'var(--border)');
-                const bgCol = isAct ? 'var(--neon-dim)' : (isDone ? 'rgba(52,211,153,0.07)' : 'var(--bg-0)');
+                const bgCol = isAct ? 'var(--neon-dim)' : (isDone ? 'color-mix(in srgb, var(--hydrogen) 4%, transparent)' : 'var(--bg-0)');
                 return (
                   '<div style="display:flex;align-items:center;gap:6px;flex:1;min-width:122px;">' +
                     '<button type="button" data-e2e-stage="' + aIdx + '" style="flex:1;text-align:left;cursor:pointer;padding:7px 9px;border-radius:7px;border:1px solid ' + borderCol + ';background:' + bgCol + ';color:var(--text-0);">' +
@@ -2755,28 +2755,28 @@
             '</div>' +
 
             '<div class="grid-4" style="margin-bottom:14px;">' +
-              '<div class="mini-card" style="border-color:rgba(34,211,238,0.4);">' +
+              '<div class="mini-card" style="border-color:color-mix(in srgb, var(--neon) 40%, transparent);">' +
                 '<h4><span>Active Workers</span><span class="tag tag-neon">RUNTIME</span></h4>' +
                 '<div style="font-family:var(--mono);font-size:1.05rem;font-weight:800;color:var(--neon);margin:4px 0;">' + escapeHtml(tel.activeWorkers) + '</div>' +
                 '<div class="progress-track" style="margin:6px 0;"><div class="progress-fill" style="width:' + tel.activeWorkersPct + '%;background:var(--neon);"></div></div>' +
                 '<p style="font-size:0.76rem;">' + escapeHtml(tel.activeWorkersDetail) + '</p>' +
               '</div>' +
 
-              '<div class="mini-card" style="border-color:rgba(52,211,153,0.45);">' +
+              '<div class="mini-card" style="border-color:color-mix(in srgb, var(--hydrogen) 45%, transparent);">' +
                 '<h4><span><code>issues</code> Ledger</span><span class="tag tag-hydrogen">KEEP 100%</span></h4>' +
                 '<div style="font-family:var(--mono);font-size:1.05rem;font-weight:800;color:var(--hydrogen);margin:4px 0;">' + escapeHtml(tel.issuesRows) + '</div>' +
                 '<div class="progress-track" style="margin:6px 0;"><div class="progress-fill" style="width:28%;background:var(--hydrogen);"></div></div>' +
                 '<p style="font-size:0.76rem;">' + escapeHtml(tel.issuesDetail) + '</p>' +
               '</div>' +
 
-              '<div class="mini-card" style="border-color:' + (showBloat ? 'rgba(251,113,133,0.65)' : 'rgba(245,158,11,0.45)') + ';">' +
+              '<div class="mini-card" style="border-color:' + (showBloat ? 'color-mix(in srgb, var(--danger) 65%, transparent)' : 'color-mix(in srgb, var(--amber) 45%, transparent)') + ';">' +
                 '<h4><span><code>wisps</code> Table</span><span class="tag ' + (showBloat ? 'tag-danger' : 'tag-amber') + '">' + (showBloat ? '7D BLOAT!' : 'PRUNE >1H') + '</span></h4>' +
                 '<div style="font-family:var(--mono);font-size:1.05rem;font-weight:800;color:' + wispBarColor + ';margin:4px 0;">' + escapeHtml(displayedWisps) + '</div>' +
                 '<div class="progress-track" style="margin:6px 0;"><div class="progress-fill" style="width:' + wispMeterPct + '%;background:' + wispBarColor + ';"></div></div>' +
                 '<p style="font-size:0.76rem;">' + escapeHtml(showBloat ? 'Unparked 30s patrols + 7d TTL = ~3,000+ wisps/day piling up in Dolt!' : tel.wispsDetail) + '</p>' +
               '</div>' +
 
-              '<div class="mini-card" style="border-color:rgba(167,139,250,0.45);">' +
+              '<div class="mini-card" style="border-color:color-mix(in srgb, var(--carbon) 45%, transparent);">' +
                 '<h4><span>Dolt Store Health</span><span class="tag ' + escapeHtml(doltBadgeClass) + '">' + (doltBadgeClass === 'tag-warning' ? '<svg class="gc-icon gc-icon--sm" aria-hidden="true"><use href="gcds/icons.svg#gc-warning"></use></svg>' : '') + escapeHtml(doltStatusLabel) + '</span></h4>' +
                 '<div style="font-family:var(--mono);font-size:0.96rem;font-weight:800;color:var(--text-0);margin:4px 0;">' + escapeHtml(doltHealthText) + '</div>' +
                 '<div class="progress-track" style="margin:6px 0;"><div class="progress-fill" style="width:' + ((showBloat && idx >= 4) ? '96' : '22') + '%;background:' + ((showBloat && idx >= 4) ? 'var(--danger)' : 'var(--carbon)') + ';"></div></div>' +
@@ -2800,7 +2800,7 @@
                 '<h4><span>Exact Stage 0' + st.num + ' Commands</span><span class="tag tag-amber">CLI</span></h4>' +
                 '<div class="cmd-code-wrap" style="margin-top:8px;">' +
                   '<pre style="font-size:0.79rem;"><code>' + escapeHtml(st.commands) + '</code></pre>' +
-                  '<button class="btn btn-primary btn-sm copy-btn" data-copy-text="' + escapeHtml(st.commands) + '" type="button">Copy</button>' +
+                  '<button class="btn btn-sm copy-btn" data-copy-text="' + escapeHtml(st.commands) + '" type="button">Copy</button>' +
                 '</div>' +
               '</div>' +
             '</div>' +
@@ -3110,25 +3110,25 @@
                 let rankBadgeClass = 'tag';
                 if (p.isActivePrimary) {
                   borderCol = 'var(--hydrogen)';
-                  bgCol = 'rgba(52, 211, 153, 0.08)';
+                  bgCol = 'color-mix(in srgb, var(--hydrogen) 4%, transparent)';
                   rankBadgeClass = 'tag tag-hydrogen';
                 } else if (p.status === 'standby') {
-                  borderCol = 'rgba(34, 211, 238, 0.42)';
+                  borderCol = 'color-mix(in srgb, var(--neon) 42%, transparent)';
                   rankBadgeClass = 'tag tag-neon';
                 } else if (p.status === 'cooldown-429') {
-                  borderCol = 'rgba(245, 158, 11, 0.65)';
-                  bgCol = 'rgba(245, 158, 11, 0.06)';
+                  borderCol = 'var(--gc-warning-border)';
+                  bgCol = 'var(--gc-warning-subtle)';
                   rankBadgeClass = 'tag tag-amber';
                 } else if (p.status === 'blocked-privacy') {
-                  borderCol = 'rgba(251, 113, 133, 0.5)';
-                  bgCol = 'rgba(251, 113, 133, 0.05)';
+                  borderCol = 'color-mix(in srgb, var(--danger) 50%, transparent)';
+                  bgCol = 'color-mix(in srgb, var(--danger) 5%, transparent)';
                   rankBadgeClass = 'tag tag-danger';
                 }
 
                 const privBadgeClass = p.trainsOnData ? 'tag-warning' : 'tag-hydrogen';
 
                 return (
-                  '<div class="mini-card" style="border-color:' + borderCol + ';background:' + bgCol + ';">' +
+                  '<div class="mini-card" style="border-color:' + borderCol + ';background:' + bgCol + ';overflow-wrap:anywhere;">' +
                     '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;flex-wrap:wrap;margin-bottom:5px;">' +
                       '<div style="font-weight:700;font-size:0.9rem;color:var(--text-0);">' +
                         '<span class="' + rankBadgeClass + '" style="margin-right:6px;">#' + p.rank + '</span>' +

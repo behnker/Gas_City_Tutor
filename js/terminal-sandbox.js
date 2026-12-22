@@ -2124,7 +2124,7 @@
       missionsGridEl.innerHTML = MISSIONS.map(function (m) {
         const isDone = doneIds.includes(m.id);
         return (
-          '<div class="mini-card" style="' + (isDone ? 'border-color:var(--hydrogen);background:rgba(52,211,153,0.06);' : '') + '">' +
+          '<div class="mini-card" style="' + (isDone ? 'border-color:var(--hydrogen);background:color-mix(in srgb, var(--hydrogen) 4%, transparent);' : '') + '">' +
             '<h4>' +
               '<span>' + escapeHtml(m.title) + '</span>' +
               '<span class="check-pill ' + (isDone ? 'done' : '') + '">' + (isDone ? '✓ DONE' : 'TODO') + '</span>' +
@@ -2209,12 +2209,12 @@
           '<div style="max-height:150px;overflow-y:auto;">' +
             city.beads.slice().reverse().map(function (b) {
               const blk = getOpenBlockers(city, b);
-              const tagCls = b.status === 'closed' ? 'tag-hydrogen' : (b.status === 'in_progress' ? 'tag-carbon' : (blk.length ? 'tag-warning' : 'tag-neon'));
+              const tagCls = b.status === 'closed' ? 'tag-hydrogen' : (b.status === 'in_progress' ? 'tag-carbon' : (blk.length ? '' : 'tag-neon'));
               const tagText = b.status === 'closed' ? 'CLOSED' : (b.status === 'in_progress' ? 'WORKING' : (blk.length ? 'BLOCKED' : 'READY'));
               return (
                 '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:0.77rem;padding:4px 0;border-bottom:1px solid var(--border);">' +
                   '<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><code>' + escapeHtml(b.id) + '</code> ' + escapeHtml(b.title) + '</span>' +
-                  '<span class="tag ' + tagCls + '" style="flex-shrink:0;">' + (tagCls === 'tag-warning' ? '<svg class="gc-icon gc-icon--sm" aria-hidden="true"><use href="gcds/icons.svg#gc-warning"></use></svg>' : '') + tagText + '</span>' +
+                  '<span class="tag ' + tagCls + '" style="flex-shrink:0;">' + tagText + '</span>' +
                 '</div>'
               );
             }).join('') +

@@ -692,7 +692,7 @@
         '<button class="btn btn-sm" id="jargon-popover-close" type="button" aria-label="Close tooltip">×</button>' +
       '</div>' +
       '<div style="font-size:0.88rem;color:var(--text-0);margin-bottom:7px;"><strong>What it is:</strong> ' + escapeHtml(entry.plain) + '</div>' +
-      '<div style="font-size:0.84rem;color:var(--text-2);background:rgba(215,179,93,0.08);border-left:2px solid var(--gc-gold-400);padding:7px 10px;border-radius:4px;">' +
+      '<div style="font-size:0.84rem;color:var(--text-2);background:color-mix(in srgb, var(--amber) 8%, transparent);border-left:2px solid var(--amber);padding:7px 10px;border-radius:4px;">' +
         '<strong>Everyday analogy:</strong> ' + escapeHtml(entry.analogy) +
       '</div>' +
       cliHtml +
