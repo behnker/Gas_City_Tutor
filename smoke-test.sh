@@ -780,7 +780,8 @@ assert.strictEqual(reloaded.api.getState().activeTab, 'ecosystem', '#tab=ecosyst
 console.log('PASS: Shareable #hash URL deep-linking (#case-studies, #ecosystem, #tab=cli, #tab=ecosystem, #lesson=beads, #cli=converge, #quiz=5) verified');
 
 // 10. Verify v3.1 Beginner/Operator Mode, Daylight Paper Theme, 36+ Jargon Glossary, Visuals & Ecosystem, Brass Conveyor & Micro-Practices
-const freshV3 = bootApp(createMockStorage());
+const freshStorage = createMockStorage();
+const freshV3 = bootApp(freshStorage);
 assert.strictEqual(freshV3.api.getState().experienceMode, 'beginner', 'Brand-new users must default to experienceMode="beginner"');
 assert.strictEqual(freshV3.api.getState().activeTrackId, 'foundations', 'Brand-new Beginner Mode must default activeTrackId to "foundations"');
 assert(freshV3.document.body.classList.contains('mode-beginner'), 'document.body must carry mode-beginner class on initial load');
@@ -796,6 +797,9 @@ const toggleClick = { target: { closest: sel => (sel === '.gc-theme-toggle' ? fr
 freshV3.document._listeners.click.forEach(fn => fn(toggleClick));
 assert.strictEqual(freshV3.api.getTheme(), 'light', 'Clicking #theme-toggle-btn must toggle Daylight Paper light theme');
 assert.strictEqual(freshV3.document.documentElement.dataset.theme, 'light', 'html[data-theme="light"] must be set');
+assert.strictEqual(freshStorage.getItem('gascity:theme'), 'light', 'The theme choice must be saved under gascity:theme, the key every Gas City tool uses');
+const savedLight = bootApp(createMockStorage({ 'gascity:theme': 'light' }));
+assert.strictEqual(savedLight.document.documentElement.dataset.theme, 'light', 'A saved gascity:theme=light must be applied on load');
 
 // Verify Glossary (36+ required terms + inline jargon tooltips + code-block purity)
 assert(freshV3.api.GLOSSARY && Array.isArray(freshV3.api.GLOSSARY.TERMS), 'GLOSSARY.TERMS must be exposed');
@@ -885,8 +889,60 @@ for (const rel of urlScanFiles) {
 assert(checkedUrlCount >= 30, `Expected >= 30 validated external URLs, checked ${checkedUrlCount}`);
 console.log(`PASS: v3.2 Beginner/Operator Mode, Daylight Paper theme, ${freshV3.api.GLOSSARY.TERMS.length}-term Glossary, 16 Micro-Practices, ${referencedAssets.size} verified disk assets, 18 Registry packs, and ${checkedUrlCount} validated URLs`);
 
+// 11. Gold is focal: a selection is a line or a tint, and a pane has at most one filled gold button
+const goldFill = /background(-color|-image)?\s*:[^;]*var\(--(gc-cta|gc-gradient-gold|gc-gold|gc-accent\)|amber\))/;
+for (const [, selector, body] of css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+  if (!/\.active|\.selected|aria-selected|aria-pressed/.test(selector) || /::(before|after)/.test(selector)) continue;
+  assert(!goldFill.test(body), `A selected state must not be filled gold: ${selector.trim()}`);
+}
+const goldCount = markup => (markup.match(/\bbtn-primary\b/g) || []).length;
+// The lesson card's one gold button is in js/app.js, so the widgets inside the card have none.
+assert.strictEqual(goldCount(fs.readFileSync(path.join(rootDir, 'js/curriculum.js'), 'utf8')), 0, 'Lesson widgets sit in the lesson card and must not add a second gold button');
+for (const lesson of freshV3.api.LESSONS) {
+  freshV3.api.applyHashRoute(`#lesson=${lesson.id}`);
+  const n = goldCount(freshV3.byId['lesson-content'].innerHTML);
+  assert(n <= 1, `Lesson ${lesson.id}: ${n} gold buttons in the lesson card`);
+}
+const simTabs = app.byId['simulators-root']._childrenBySel['[data-sim-subtab]'];
+simTabs.forEach((tab, i) => {
+  tab.click();
+  const n = goldCount(app.byId['sim-active-body'].innerHTML);
+  assert(n <= 1, `Simulator ${i + 1}: ${n} gold buttons in one pane`);
+});
+console.log('PASS: Selected states are not filled gold; lesson cards and simulators have at most one gold button');
+
 console.log('ALL GAS_CITY_TUTOR V3.2 SMOKE TESTS PASSED');
 NODE_EOF
+
+# The synced gcds/ is unedited and our own CSS keeps to tokens. The checker's remote-url and inline
+# findings are left to gct-jau / gct-5o5.
+node --input-type=module -e '
+  const { check } = await import(process.cwd() + "/gcds/check.mjs");
+  const bad = check().problems.filter(p => ["integrity", "raw-colour", "gold-cta", "allow-list"].includes(p.rule));
+  for (const p of bad) console.error(`FAIL: [${p.rule}] ${p.file}:${p.line ?? ""} ${p.message}`);
+  process.exit(bad.length ? 1 : 0);
+'
+echo "PASS: gcds/ matches its manifest; no raw colour in CSS and no pane with two gold CTAs"
+
+# The local Dropzone page serves its design-system files and nothing outside them
+DZ_CITY="$(mktemp -d)"
+DZ_PORT="$(python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",0)); print(s.getsockname()[1]); s.close()')"
+node dropzone/server.mjs --port "$DZ_PORT" --city "$DZ_CITY" --gallery-dir "$DZ_CITY/none" >/dev/null 2>&1 &
+DZ_PID=$!
+dz_fail() { echo "FAIL: Dropzone $1" >&2; kill "$DZ_PID" 2>/dev/null || true; rm -rf "$DZ_CITY"; exit 1; }
+for _ in $(seq 1 30); do
+  curl -fsS "http://127.0.0.1:${DZ_PORT}/setup.html" >/dev/null 2>&1 && break
+  sleep 0.1
+done
+for f in setup.html dropzone-assets/dropzone.css dropzone-assets/dropzone.js dropzone-assets/gcds/tokens.css dropzone-assets/gcds/theme.js; do
+  curl -fsS -o /dev/null "http://127.0.0.1:${DZ_PORT}/${f}" || dz_fail "did not serve /${f}"
+done
+DZ_CODE="$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:${DZ_PORT}/dropzone-assets/gcds/%2e%2e%2fsmoke-test.sh")"
+[ "$DZ_CODE" = "404" ] || dz_fail "answered ${DZ_CODE} to a path outside gcds/"
+kill "$DZ_PID" 2>/dev/null || true
+wait "$DZ_PID" 2>/dev/null || true
+rm -rf "$DZ_CITY"
+echo "PASS: Dropzone page and its design-system assets served; no path escape"
 
 # 10. Guard against stale/placeholder 404 GitHub or pages.dev links across the Tutor
 if grep -rnE '(github\.com/gastownhall/Gas_City_Tutor|github\.com/acme/|github\.com/behnker/oss-|gas-city-tutor\.pages\.dev/llms\.txt)' \
