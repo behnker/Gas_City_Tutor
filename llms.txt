@@ -429,7 +429,7 @@ Gas City's official Pack Registry (`https://registry.gascity.com/`) and verified
 
 ## $0 Code-as-Video, Music & Launch Studio (Remotion 4 + Cloudflare Pages)
 
-Gas City `$0` FreeRouter Polecats can build, narrate, mix, master, and publish broadcast 1080p launch films, executive briefings, character music videos, and beat-reactive visualizers without After Effects or paid GPU render farms (see live showcase `https://free-tier-coding-showcase.pages.dev` and repo `https://github.com/behnker/Free-Tier-Coding`):
+Gas City `$0` FreeRouter Polecats can build, narrate, mix, master, and publish broadcast 1080p launch films, executive briefings, character music videos, and beat-reactive visualizers without After Effects or paid GPU render farms (the sample project in the lesson is called Lantern-Reel; its address `https://lantern-reel-showcase.example` is a placeholder, not a live page):
 
 1. **Bootstrap & Headless Browser Fallback (`ensure-browser.mjs`):**
    - Requires Node 22+, FFmpeg, and Remotion 4 (`@remotion/cli`, `@remotion/media-utils`).

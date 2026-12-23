@@ -713,13 +713,13 @@
       whyItMatters:
         'Launch videos, product briefings, and music videos no longer require After Effects or a $0-per-hour video editor: Remotion 4 renders React/JSX straight to 1080p MP4, 48 kHz true-stereo auto-ducking keeps voiceover intelligible, and wrangler pages deploy puts a <25 MiB showcase online for $0.',
       summary:
-        'Build a broadcast 1080p video & music showcase from $0 FreeRouter Polecats using **Remotion 4** (`@remotion/cli`, `@remotion/media-utils`) with a **`python3 -m zipfile`** headless-Chrome extraction helper for minimal Ubuntu/WSL hosts (`node scripts/ensure-browser.mjs`). Narration scripts pass through a **human-in-the-loop review gate** (`plans/storyboards.json` + `node scripts/script-review.mjs flag / update / approve / check`) before ElevenLabs synthesis. The studio ships **5 brand theme templates** (`steampunk-glass`, `executive-minimal`, `neon-launch`, `aurora-zen`, `daylight-editorial`) paired with **Suno music styling prompts**, **48 kHz true-stereo auto-ducking** (-16.5 dB under voiceover with swelling musical drops), **4 production modes** (product/executive briefings like a client briefing, marketing launch films, animated/real-life character music videos at 124 BPM frame-anchored choreography, relaxing beat-reactive abstract visualizers with Dial-Up / Dial-Down sliders), then masters at **-14 LUFS** EBU R128 loudness with **+faststart** and deploys via `wrangler pages deploy` to `https://free-tier-coding-showcase.pages.dev` under the 25 MiB Cloudflare Pages limit.',
+        'Build a broadcast 1080p video & music showcase from $0 FreeRouter Polecats using **Remotion 4** (`@remotion/cli`, `@remotion/media-utils`) with a **`python3 -m zipfile`** headless-Chrome extraction helper for minimal Ubuntu/WSL hosts (`node scripts/ensure-browser.mjs`). Narration scripts pass through a **human-in-the-loop review gate** (`plans/storyboards.json` + `node scripts/script-review.mjs flag / update / approve / check`) before ElevenLabs synthesis. The studio ships **5 brand theme templates** (`steampunk-glass`, `executive-minimal`, `neon-launch`, `aurora-zen`, `daylight-editorial`) paired with **Suno music styling prompts**, **48 kHz true-stereo auto-ducking** (-16.5 dB under voiceover with swelling musical drops), **4 production modes** (product/executive briefings like a client briefing, marketing launch films, animated/real-life character music videos at 124 BPM frame-anchored choreography, relaxing beat-reactive abstract visualizers with Dial-Up / Dial-Down sliders), then masters at **-14 LUFS** EBU R128 loudness with **+faststart** and deploys via `wrangler pages deploy` to `https://lantern-reel-showcase.example` under the 25 MiB Cloudflare Pages limit.',
       keyTakeaways: [
         'Environment & Browser Fallback: Node 22+, FFmpeg, Remotion 4 (`@remotion/cli`, `@remotion/media-utils`); run `node scripts/ensure-browser.mjs` (a `python3 -m zipfile`-based headless Chrome extraction) for minimal Ubuntu/WSL hosts with no Chromium installed.',
         'Human-in-the-Loop Script Review Gate: author narration in `plans/storyboards.json`, then `node scripts/script-review.mjs flag|update|approve|check` — a human must approve every script before ElevenLabs TTS synthesis.',
         '5 Theme Templates & Suno Music: `steampunk-glass`, `executive-minimal`, `neon-launch`, `aurora-zen`, `daylight-editorial` — one layout + color grammar each with a paired Suno 48 kHz true-stereo styling prompt.',
         '4 Production Modes: (a) product/executive briefings like a client briefing, (b) marketing feature launch films, (c) animated & real-life character music videos with 124 BPM frame-anchored choreography, (d) relaxing beat-reactive abstract visualizers with Dial-Up / Dial-Down effect sliders.',
-        'Mastering & Publishing: -14 LUFS EBU R128 loudness, +faststart for instant browser playback, <25 MiB Pages limit, `wrangler pages deploy` to https://free-tier-coding-showcase.pages.dev.'
+        'Mastering & Publishing: -14 LUFS EBU R128 loudness, +faststart for instant browser playback, <25 MiB Pages limit, `wrangler pages deploy` to https://lantern-reel-showcase.example.'
       ],
       command:
         '# 1. Bootstrap the studio rig (Node 22+ + FFmpeg + Remotion 4):\n' +
@@ -1437,7 +1437,7 @@
         label: 'Lookup: gct-21k',
         prefix: 'gct-*',
         targetStore: 'Rig Store: ~/projects/Gas_City_Tutor/.beads/',
-        routeEntry: '{"prefix":"gct","path":"/home/ralph/projects/Gas_City_Tutor"}',
+        routeEntry: '{"prefix":"gct","path":"/home/you/projects/Gas_City_Tutor"}',
         explanation: 'Even if your shell is in `~/gas-city` (HQ), `gc bd show gct-21k` reads `routes.jsonl`, matches prefix `gct`, and queries the `Gas_City_Tutor` rig store automatically.',
         goodCmd: 'gc bd show gct-21k',
         badCmd: 'cd .gc/worktrees/polecat-1 && bd show gct-21k   # NEVER poke inside .gc/worktrees!'
@@ -1447,7 +1447,7 @@
         label: 'Lookup: hq-cv9 (Cross-Rig Convoy)',
         prefix: 'hq-* / gc-*',
         targetStore: 'City HQ Store: ~/gas-city/.beads/',
-        routeEntry: '{"prefix":"hq","path":"/home/ralph/gas-city"}',
+        routeEntry: '{"prefix":"hq","path":"/home/you/gas-city"}',
         explanation: 'Cross-rig epics, city-level mail to `gastown.mayor`, and daemon coordination beads live in the City HQ `.beads/` store.',
         goodCmd: 'gc convoy status hq-cv9 --json',
         badCmd: 'Filing app code tasks in HQ instead of --rig <app> (hides task from rig context)'
@@ -1457,7 +1457,7 @@
         label: 'Create Feature Bead for my-app',
         prefix: 'ma-* (Filed in Rig)',
         targetStore: 'Rig Store: ~/projects/my-app/.beads/',
-        routeEntry: '{"prefix":"ma","path":"/home/ralph/projects/my-app"}',
+        routeEntry: '{"prefix":"ma","path":"/home/you/projects/my-app"}',
         explanation: 'Always file code tasks in the rig that owns the repository (`--rig my-app`), so formulas, build commands, and rig workers bind automatically.',
         goodCmd: 'gc bd create --rig my-app "Add rate-limit middleware" -t task -p 1',
         badCmd: 'rm -rf ~/projects/my-app/.beads   # Destroys local rig routing metadata!'
@@ -2018,7 +2018,7 @@
       {
         id: 'wsl1',
         source: 'Proposed WSL2 rig path during setup',
-        payload: 'gc rig add /mnt/c/Users/ralph/Desktop/my-heavy-monorepo',
+        payload: 'gc rig add /mnt/c/Users/you/Desktop/my-heavy-monorepo',
         safeAction: 'refuse',
         explanation: 'WSL2 9P PERFORMANCE TRAP! `/mnt/c/...` crosses the Windows DrvFs/9P bridge, crippling git worktree creation, file locks, and Dolt SQL throughput. Clone onto native Linux ext4 (`~/projects/my-heavy-monorepo`) instead!'
       }
@@ -3018,8 +3018,8 @@
       {
         label: '5. Deploy to Cloudflare Pages (<25 MiB)',
         badge: '$0 Hosting',
-        why: 'Package the video and landing page and publish with `wrangler pages deploy` to https://free-tier-coding-showcase.pages.dev — $0 on Cloudflare Pages, staying well under the 25 MiB single-file limit.',
-        cmd: 'bash scripts/publish-cloudflare-pages.sh\n# (wrangler pages deploy) → https://free-tier-coding-showcase.pages.dev'
+        why: 'Package the video and landing page and publish with `wrangler pages deploy` to https://lantern-reel-showcase.example — $0 on Cloudflare Pages, staying well under the 25 MiB single-file limit.',
+        cmd: 'bash scripts/publish-cloudflare-pages.sh\n# (wrangler pages deploy) → https://lantern-reel-showcase.example'
       }
     ];
 

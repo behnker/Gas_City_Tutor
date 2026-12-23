@@ -104,7 +104,7 @@
   function createVirtualCity() {
     return {
       cityName: 'gas-city',
-      cityPath: '/home/ralph/gas-city',
+      cityPath: '/home/you/gas-city',
       supervisorRunning: true,
       governanceEnabled: false,
       freerouterBudgetUsd: 0,
@@ -144,21 +144,21 @@
           name: 'gas-city',
           prefix: 'gc',
           role: 'HQ',
-          path: '/home/ralph/gas-city',
+          path: '/home/you/gas-city',
           suspended: false
         },
         {
           name: 'Gas_City_Tutor',
           prefix: 'gct',
           role: 'rig',
-          path: '/home/ralph/projects/Gas_City_Tutor',
+          path: '/home/you/projects/Gas_City_Tutor',
           suspended: false
         },
         {
           name: 'wyvern-app',
           prefix: 'wyv',
           role: 'rig',
-          path: '/home/ralph/projects/wyvern-app',
+          path: '/home/you/projects/wyvern-app',
           suspended: true
         }
       ],
@@ -656,7 +656,7 @@
       const suspendedRigs = cityState.rigs.filter(function (r) { return r.suspended; });
       const lines = [
         'Gas City Doctor — Workspace & Data-Plane Diagnostics',
-        '  [✓] filesystem     WSL2 native Linux ext4 (/home/ralph/...) — 9P /mnt/c avoided',
+        '  [✓] filesystem     WSL2 native Linux ext4 (/home/you/...) — 9P /mnt/c avoided',
         '  [✓] agy-gc         Headless flock workspace-trust wrapper verified in PATH',
         '  [✓] dolt-server    127.0.0.1:3307 reachable (' + cityState.dolt.latencyMs + 'ms query latency, 0 orphan testdb_*)',
         '  [✓] formulas-v2    7 formulas compiled cleanly (formula_compiler >= 2.0.0)',
@@ -838,7 +838,7 @@
           name: name,
           prefix: prefix,
           role: 'rig',
-          path: rawPath.startsWith('/') ? rawPath : ('/home/ralph/projects/' + rawPath),
+          path: rawPath.startsWith('/') ? rawPath : ('/home/you/projects/' + rawPath),
           suspended: false
         });
         cityState.agents.push({
@@ -1732,7 +1732,7 @@
         const polecatRing = isPublic ? 'freerouter-coding' : 'freerouter-private';
         const witnessRing = isPublic ? 'freerouter-patrol' : 'freerouter-private';
         const isUrl = /^(https?:\/\/|git@|ssh:\/\/)/.test(targetRepo) || /\.git$/.test(targetRepo);
-        const resolvedPath = isUrl ? ('/home/ralph/projects/' + rigName) : targetRepo.replace(/^~\//, '/home/ralph/');
+        const resolvedPath = isUrl ? ('/home/you/projects/' + rigName) : targetRepo.replace(/^~\//, '/home/you/');
         const isDry = Boolean(tParsed.flags['--dry-run'] || tParsed.flags['-n']);
 
         if (!isDry && !findRig(cityState, rigName)) {
@@ -2080,7 +2080,7 @@
                   '<span class="terminal-dot yellow"></span>' +
                   '<span class="terminal-dot green"></span>' +
                 '</div>' +
-                '<span style="font-family:var(--mono);font-size:0.77rem;color:var(--text-1);">ralph@gas-city:~/gas-city (Virtual Sandbox)</span>' +
+                '<span style="font-family:var(--mono);font-size:0.77rem;color:var(--text-1);">you@gas-city:~/gas-city (Virtual Sandbox)</span>' +
               '</div>' +
               '<div style="display:flex;gap:6px;">' +
                 '<button class="btn btn-sm" id="term-clear-btn" type="button">Clear</button>' +
@@ -2091,7 +2091,7 @@
             '<div class="terminal-output" id="term-output" role="log" aria-live="polite"></div>' +
 
             '<form class="terminal-input-bar" id="term-form" autocomplete="off">' +
-              '<label class="terminal-prompt" for="term-input">ralph@gas-city:~/gas-city$</label>' +
+              '<label class="terminal-prompt" for="term-input">you@gas-city:~/gas-city$</label>' +
               '<input class="terminal-input" id="term-input" type="text" placeholder="Type a gc command (e.g. gc doctor, gc mail inbox, gc ready) and press Enter..." spellcheck="false" />' +
               '<button class="btn btn-primary btn-sm" type="submit">Run</button>' +
             '</form>' +
@@ -2153,7 +2153,7 @@
     function renderTranscript() {
       outputEl.innerHTML = transcriptEntries.map(function (entry) {
         if (entry.isCmd) {
-          return '<div class="term-line-cmd">ralph@gas-city:~/gas-city$ ' + escapeHtml(entry.text) + '</div>';
+          return '<div class="term-line-cmd">you@gas-city:~/gas-city$ ' + escapeHtml(entry.text) + '</div>';
         }
         const cls =
           entry.kind === 'ok' ? 'term-line-ok' :

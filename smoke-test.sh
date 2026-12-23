@@ -593,7 +593,7 @@ const formulaIds = Array.from(formulasLesson.formulas || [], f => f.id);
 
 // Verify Lesson 15 (video-music-studio) & Lesson 16 (session-recovery-continuity)
 const videoLesson = app.api.LESSONS.find(l => l.id === 'video-music-studio');
-assert(videoLesson && videoLesson.summary.includes('Remotion') && videoLesson.summary.includes('script-review.mjs') && videoLesson.summary.includes('free-tier-coding-showcase.pages.dev'), 'Lesson 15 must cover Remotion, script-review.mjs, and free-tier-coding-showcase.pages.dev');
+assert(videoLesson && videoLesson.summary.includes('Remotion') && videoLesson.summary.includes('script-review.mjs') && videoLesson.summary.includes('lantern-reel-showcase.example'), 'Lesson 15 must cover Remotion, script-review.mjs, and lantern-reel-showcase.example');
 const recoveryLesson = app.api.LESSONS.find(l => l.id === 'session-recovery-continuity');
 assert(recoveryLesson && recoveryLesson.summary.includes('gc session attach') && recoveryLesson.summary.includes('/resume') && recoveryLesson.summary.includes('Claude Code') && recoveryLesson.summary.includes('Codex') && recoveryLesson.summary.includes('Pi'), 'Lesson 16 must cover gc session attach, /resume, Claude Code, Codex, and Pi');
 
@@ -655,7 +655,7 @@ const govPlan = app.api.PLAYBOOKS.generatePlaybookPlan({ missionId: 'multi-repo-
   assert(govPlan.script.includes(token), `multi-repo-governance playbook script missing expected command: ${token}`);
 });
 const videoPlan = app.api.PLAYBOOKS.generatePlaybookPlan({ missionId: 'video-music-studio', rigName: 'showcase' });
-['remotion render', 'script-review.mjs', 'publish-cloudflare-pages.sh', '-14 LUFS', 'faststart', 'free-tier-coding-showcase.pages.dev'].forEach(token => {
+['remotion render', 'script-review.mjs', 'publish-cloudflare-pages.sh', '-14 LUFS', 'faststart', 'lantern-reel-showcase.example'].forEach(token => {
   assert(videoPlan.script.includes(token), `video-music-studio playbook script missing expected command/token: ${token}`);
 });
 assert(app.byId['playbooks-root'].innerHTML.length > 100, 'Playbook Wizard must render into #playbooks-root');
@@ -671,7 +671,7 @@ assert(app.byId['field-guide-root'].innerHTML.length > 100, 'Field Guide must re
 assert(app.api.CASE_STUDIES && Array.isArray(app.api.CASE_STUDIES.STUDIES), 'CASE_STUDIES.STUDIES must be exposed');
 assert(app.api.CASE_STUDIES.STUDIES.length >= 8, `Expected >= 8 Case Studies, got ${app.api.CASE_STUDIES.STUDIES.length}`);
 assert(app.api.CASE_STUDIES.STUDIES.some(s => s.id === 'gc-free-router-10-vendor-waterfall'), 'Case Studies must include Case Study #7 for gc-free-router 10-vendor waterfall');
-assert(app.api.CASE_STUDIES.STUDIES.some(s => s.id === 'free-tier-coding-video-showcase'), 'Case Studies must include Case Study #8 (free-tier-coding-video-showcase)');
+assert(app.api.CASE_STUDIES.STUDIES.some(s => s.id === 'lantern-reel-video-showcase'), 'Case Studies must include Case Study #8 (lantern-reel-video-showcase)');
 assert(app.byId['case-studies-root'].innerHTML.length > 100, 'Case Studies Showcase must render into #case-studies-root');
 console.log(`PASS: Playbook Wizard (${app.api.PLAYBOOKS.MISSIONS.length} missions), Case Studies (${app.api.CASE_STUDIES.STUDIES.length} showcases) & Field Guide (${app.api.FIELD_GUIDE.ITEMS.length} DO/DONT cards) verified`);
 
@@ -1092,10 +1092,34 @@ for f in setup.html dropzone-assets/dropzone.css dropzone-assets/dropzone.js dro
 done
 DZ_CODE="$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:${DZ_PORT}/dropzone-assets/gcds/%2e%2e%2fsmoke-test.sh")"
 [ "$DZ_CODE" = "404" ] || dz_fail "answered ${DZ_CODE} to a path outside gcds/"
+DZ_CODE="$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:${DZ_PORT}/screening-room")"
+[ "$DZ_CODE" = "404" ] || dz_fail "answered ${DZ_CODE} for a screening room that is not set"
+kill "$DZ_PID" 2>/dev/null || true
+wait "$DZ_PID" 2>/dev/null || true
+
+# The optional settings: a gallery at "/", an audio folder, one named screening room; none reaches a neighbour folder
+mkdir -p "$DZ_CITY/private-renders/demo" "$DZ_CITY/gallery" "$DZ_CITY/gallery-private"
+echo room > "$DZ_CITY/private-renders/demo/demo.html"
+echo gallery > "$DZ_CITY/gallery/index.html"
+echo neighbour > "$DZ_CITY/gallery-private/note.txt"
+GC_GALLERY_FALLBACK_DIR="$DZ_CITY/gallery" GC_DROPZONE_AUDIO_DIR="$DZ_CITY/audio" GC_DROPZONE_SCREENING_ROOM=demo \
+  node dropzone/server.mjs --port "$DZ_PORT" --city "$DZ_CITY" >/dev/null 2>&1 &
+DZ_PID=$!
+for _ in $(seq 1 30); do
+  curl -fsS "http://127.0.0.1:${DZ_PORT}/setup.html" >/dev/null 2>&1 && break
+  sleep 0.1
+done
+for pair in screening-room=room demo.html=room =gallery; do
+  [ "$(curl -s "http://127.0.0.1:${DZ_PORT}/${pair%%=*}")" = "${pair#*=}" ] || dz_fail "did not serve the ${pair#*=} at /${pair%%=*}"
+done
+DZ_CODE="$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:${DZ_PORT}/..%2fgallery-private%2fnote.txt")"
+[ "$DZ_CODE" = "404" ] || dz_fail "answered ${DZ_CODE} to a folder next to the gallery"
+curl -fsS -o /dev/null --data-binary tune "http://127.0.0.1:${DZ_PORT}/upload-audio?name=../../tune.mp3" || dz_fail "refused an audio upload"
+[ "$(cat "$DZ_CITY/audio/tune.mp3" 2>/dev/null)" = "tune" ] || dz_fail "did not save audio in the set folder"
 kill "$DZ_PID" 2>/dev/null || true
 wait "$DZ_PID" 2>/dev/null || true
 rm -rf "$DZ_CITY"
-echo "PASS: Dropzone page and its design-system assets served; no path escape"
+echo "PASS: Dropzone page and its design-system assets served; optional settings work; no path escape"
 
 # 10. Guard against stale/placeholder 404 GitHub or pages.dev links across the Tutor
 if grep -rnE '(github\.com/gastownhall/Gas_City_Tutor|github\.com/acme/|github\.com/behnker/oss-|gas-city-tutor\.pages\.dev/llms\.txt)' \

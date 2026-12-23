@@ -959,10 +959,10 @@
       keyLesson: 'Never rely on a single free API endpoint or assume Cloudflare Workers Paid stops at 10k Neurons: run `gc-free-router` locally on `127.0.0.1:4010/v1` to enforce a 9,500-Neuron hard cutoff, split `cf-aig-authorization` from `Authorization`, filter private repos via `gc-free-private`, and fail over across 10 `$0` vendors down to keyless OVHcloud EU.'
     }    ,
     {
-      id: 'free-tier-coding-video-showcase',
+      id: 'lantern-reel-video-showcase',
       category: 'Task Automation',
       secondaryCategories: ['Live Meta Build', 'Applications'],
-      title: 'Free-Tier-Coding Showcase — 6 Broadcast 1080p Videos Built by $0 Polecats',
+      title: 'Lantern-Reel Showcase — 6 Broadcast 1080p Videos Built by $0 Polecats',
       tagline: 'Remotion 4 + Suno music + human-gated storyboards + -14 LUFS mastering + wrangler pages deploy → a <25 MiB public showcase, entirely on $0 FreeRouter Polecats.',
       difficulty: 'Intermediate',
       duration: '~45 min wall-clock for 6 videos (parallel Polecat fan-out)',
@@ -980,13 +980,13 @@
         'node scripts/script-review.mjs'
       ],
       challenge: 'Ship 6 broadcast-grade 1080p launch videos (product briefings, marketing launch films, animated/real-life character music videos at 124 BPM, beat-reactive abstract visualizers) without burning paid video-editor or ElevenLabs credits, while guaranteeing a human-approved script gate and <25 MiB public pages publishing.',
-      outcome: 'Mayor (Carbon) decomposed the showcase into 6 rig beads (one per video) plus 1 mastering bead, wired `gc bd dep add` to the shared storyboard-review gate, and slung 3 parallel freerouter-coding Polecats per lane. Each lane authored the storyboard (`plans/storyboards.json`), passed the human review gate (`node scripts/script-review.mjs check → approve`), rendered with `npx remotion render` (5 theme templates × Suno 48 kHz true-stereo pairing), mastered with -14 LUFS EBU R128 loudness + +faststart, and reported sizes. A final publishing bead deployed everything to https://free-tier-coding-showcase.pages.dev via `wrangler pages deploy` — public HTML, videos, and music, all $0.',
+      outcome: 'Mayor (Carbon) decomposed the showcase into 6 rig beads (one per video) plus 1 mastering bead, wired `gc bd dep add` to the shared storyboard-review gate, and slung 3 parallel freerouter-coding Polecats per lane. Each lane authored the storyboard (`plans/storyboards.json`), passed the human review gate (`node scripts/script-review.mjs check → approve`), rendered with `npx remotion render` (5 theme templates × Suno 48 kHz true-stereo pairing), mastered with -14 LUFS EBU R128 loudness + +faststart, and reported sizes. A final publishing bead deployed everything to https://lantern-reel-showcase.example via `wrangler pages deploy` — public HTML, videos, and music, all $0. (The project name, web address, file names and sizes shown here are samples.)',
       orchestrationFlow: [
         {
           step: '01 · Epic & Shared Gate',
           actor: 'gastown.mayor (Carbon / agy)',
-          action: 'Created Epic `free-tier-coding`, decomposed the 6 videos into child beads, and filed the shared `plans/storyboards.json` bead as the dependency gate for every render.',
-          artifact: 'Epic free-tier-coding · storyboards.json gate bead · gc bd dep add fan-out'
+          action: 'Created Epic `lantern-reel`, decomposed the 6 videos into child beads, and filed the shared `plans/storyboards.json` bead as the dependency gate for every render.',
+          artifact: 'Epic lantern-reel · storyboards.json gate bead · gc bd dep add fan-out'
         },
         {
           step: '02 · Human-Gated Script Review',
@@ -1009,8 +1009,8 @@
         {
           step: '05 · Publish to Cloudflare Pages',
           actor: 'Publishing Polecat + wrangler pages deploy',
-          action: 'Packaged the videos and landing page and deployed to https://free-tier-coding-showcase.pages.dev, with the rig suspended afterward to stop patrol-token burn.',
-          artifact: 'https://free-tier-coding-showcase.pages.dev · 6 videos live · $0 hosting'
+          action: 'Packaged the videos and landing page and deployed to https://lantern-reel-showcase.example, with the rig suspended afterward to stop patrol-token burn.',
+          artifact: 'https://lantern-reel-showcase.example · 6 videos live · $0 hosting'
         }
       ],
       resultsMetrics: [
@@ -1032,22 +1032,22 @@
         {
           label: 'Page Load Readiness',
           value: 'Instant',
-          detail: '+faststart + <25 MiB single-file limit → browsers play every video immediately on https://free-tier-coding-showcase.pages.dev.'
+          detail: '+faststart + <25 MiB single-file limit → browsers play every video immediately on https://lantern-reel-showcase.example.'
         }
       ],
       deliverablesShowcase: [
         {
-          name: '1080p Broadcast Video Showcase (100-Video Scale Mode)',
+          name: '1080p Broadcast Video Showcase',
           type: 'Public Pages Site',
           preview:
-            'https://free-tier-coding-showcase.pages.dev\n' +
-            '├── videos/gas-city-tutor-promo.mp4        (steampunk-glass · 4.10 MiB)\n' +
-            '├── videos/freerouter-explainer.mp4        (steampunk-glass · 5.49 MiB)\n' +
-            '├── videos/client-briefing.mp4             (executive-minimal · Executive Briefing · 8.22 MiB)\n' +
-            '├── videos/marketing-launch-dream-teams.mp4 (neon-launch · FreeRouter v2.2 Dream Teams · 5.73 MiB)\n' +
-            '├── videos/character-music-video.mp4       (steampunk-glass · Animated + Live-Action 124 BPM · 10.99 MiB)\n' +
-            '├── videos/relaxing-music-visualizer.mp4   (aurora-zen · Dial-Up/Down Beat-Reactive · 8.91 MiB)\n' +
-            '└── index.html (100-Video Searchable Catalog + Live 60fps WebAudio Visualizer + Script Review Studio)'
+            'https://lantern-reel-showcase.example\n' +
+            '├── videos/workshop-tour.mp4      (steampunk-glass · 3.60 MiB)\n' +
+            '├── videos/router-explainer.mp4   (steampunk-glass · 6.20 MiB)\n' +
+            '├── videos/client-briefing.mp4    (executive-minimal · Executive Briefing · 7.40 MiB)\n' +
+            '├── videos/feature-launch.mp4     (neon-launch · Marketing Launch Film · 5.10 MiB)\n' +
+            '├── videos/gearwork-song.mp4      (steampunk-glass · Animated + Live-Action 124 BPM · 11.30 MiB)\n' +
+            '├── videos/slow-tide.mp4          (aurora-zen · Dial-Up/Down Beat-Reactive · 9.20 MiB)\n' +
+            '└── index.html (searchable catalog + script review page)'
         },
         {
           name: 'Human Gate + $0 Pipeline Artifact',
@@ -1058,7 +1058,7 @@
             '→ remotion render (@remotion/cli)\n' +
             '→ ffmpeg -af loudnorm=I=-14  →  +faststart\n' +
             '→ wrangler pages deploy\n' +
-            'All recorded in bead notes + Convoy ledger (gc convoy create "Free-Tier-Coding Showcase").'
+            'All recorded in bead notes + Convoy ledger (gc convoy create "Lantern-Reel Showcase").'
         }
       ],
       reproducibleCommands:
@@ -1075,8 +1075,7 @@
         'ffmpeg -i mastered.mp4 -movflags +faststart mastered-faststart.mp4\n\n' +
         '# 5. Publish under the 25 MiB Cloudflare Pages limit\n' +
         'bash scripts/publish-cloudflare-pages.sh\n' +
-        '# → https://free-tier-coding-showcase.pages.dev\n' +
-        '# Source repo: https://github.com/behnker/Free-Tier-Coding',
+        '# → https://lantern-reel-showcase.example',
       keyLesson: 'The showcase is a code-as-video pipeline, not a video-edit job: `plans/storyboards.json` is the single human-facing gate, Remotion 4 renders React/JSX straight to 1080p, the -14 LUFS + +faststart master keeps files small and browser-instant, and wrangler pages deploy puts it online for $0 — never let agents self-approve scripts or skip the size check.'
     }
   ];

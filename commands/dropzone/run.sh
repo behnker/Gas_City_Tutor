@@ -85,6 +85,19 @@ case "$ACTION" in
     NODE_BIN="$(command -v node)"
     GC_BIN_DIR="$(dirname "$(command -v gc 2>/dev/null || echo "${HOME}/.local/bin/gc")")"
     UNIT_PATH="${UNIT_DIR}/gc-dropzone.service"
+    # Optional settings that are set now are written into the unit.
+    UNIT_SETTINGS=""
+    for name in GC_GALLERY_FALLBACK_DIR GC_DROPZONE_AUDIO_DIR GC_DROPZONE_SCREENING_ROOM; do
+      if [ -n "${!name:-}" ]; then
+        case "${!name}" in
+          *[\"\\%]*|*$'\n'*)
+            echo "error: ${name} cannot hold a quote, backslash, percent sign or line break in a service file" >&2
+            exit 2
+            ;;
+        esac
+        UNIT_SETTINGS+="Environment=\"${name}=${!name}\""$'\n'
+      fi
+    done
     cat > "$UNIT_PATH" <<EOF
 [Unit]
 Description=Gas City Universal File-to-tmux Dropzone (127.0.0.1:${PORT})
@@ -95,7 +108,7 @@ Type=simple
 WorkingDirectory=${CITY_DIR}
 Environment=GC_CITY=${CITY_DIR}
 Environment=GC_DROPZONE_PORT=${PORT}
-Environment=PATH=${GC_BIN_DIR}:${HOME}/.local/bin:${HOME}/go/bin:/usr/local/bin:/usr/bin:/bin
+${UNIT_SETTINGS}Environment=PATH=${GC_BIN_DIR}:${HOME}/.local/bin:${HOME}/go/bin:/usr/local/bin:/usr/bin:/bin
 ExecStart=${NODE_BIN} ${PACK_DIR}/dropzone/server.mjs --host 127.0.0.1 --port ${PORT} --city ${CITY_DIR}
 Restart=always
 RestartSec=2

@@ -9,7 +9,7 @@ set -euo pipefail
 
 REPO="${GCT_GITHUB_REPO:-behnker/Gas_City_Tutor}"
 ACCOUNT_ID="${CLOUDFLARE_ACCOUNT_ID:-96a3412f01850608c2fdde5be3f51e61}"
-GH_BIN="$(command -v gh || echo /home/ralph/.local/bin/gh)"
+GH_BIN="$(command -v gh || echo "$HOME/.local/bin/gh")"
 
 if [ ! -x "$GH_BIN" ]; then
   echo "ERROR: gh CLI not found. Install gh or check ~/.local/bin/gh." >&2

@@ -130,7 +130,7 @@
           title: '3. Reconciler scale_check & Worker Wakeup',
           summary: 'The reconciler sees ready step gct-s01 routed to Gas_City_Tutor/agy-neon, runs agy-gc to ensure ~/projects/Gas_City_Tutor is pre-trusted in settings.json, and spawns an ephemeral pool session.',
           beadMeta: 'step_bead: gct-s01 (OPEN · claimable)\ngc.routed_to: Gas_City_Tutor/agy-neon\nblocks: gct-s02 (Close drain step)',
-          sessions: 'agy-neon-gc-wisp-3m7x [spawning in rig dir]\n  provider: agy-neon (Gemini 4 Neon)\n  cwd: /home/ralph/projects/Gas_City_Tutor',
+          sessions: 'agy-neon-gc-wisp-3m7x [spawning in rig dir]\n  provider: agy-neon (Gemini 4 Neon)\n  cwd: /home/you/projects/Gas_City_Tutor',
           gitState: 'cwd: ~/projects/Gas_City_Tutor\nbranch: main @ 6003a3d\nstatus: clean',
           gcCmd: 'gc session list\ngc convoy status gct-c12 --json'
         },

@@ -133,7 +133,7 @@
       summary: 'Run direct git commands against the canonical rig root (`git -C <rig-root>`) and never hand-edit `.gc/worktrees/<rig>/...` or commit runtime metadata.',
       why: 'Managed worktrees under `.gc/worktrees/` are ephemeral and recycled by the controller. Staging `.beads/`, `.gc/`, or local agent caches pollutes repo history and causes merge conflicts.',
       doText: 'Target explicit repo files with `git -C <rig-root> add <files>` and inspect `git status --short` before committing.',
-      doCode: 'git -C /home/ralph/projects/Gas_City_Tutor status --short\ngit -C /home/ralph/projects/Gas_City_Tutor add js/playbooks.js js/field-guide.js\ngit -C /home/ralph/projects/Gas_City_Tutor commit -m "feat: update modules"',
+      doCode: 'git -C ~/projects/Gas_City_Tutor status --short\ngit -C ~/projects/Gas_City_Tutor add js/playbooks.js js/field-guide.js\ngit -C ~/projects/Gas_City_Tutor commit -m "feat: update modules"',
       dontText: 'Edit files inside `.gc/worktrees/<rig>/...` manually or run blind `git add -A` that commits `.beads/` or `.gc/` churn.',
       dontCode: '# WRONG: editing ephemeral worktree & committing runtime metadata\ncd ~/gas-city/.gc/worktrees/Gas_City_Tutor/polecat-1\ngit add -A && git commit -m "wip"',
       tags: ['git', 'worktree', 'beads', 'gc', 'commit']
