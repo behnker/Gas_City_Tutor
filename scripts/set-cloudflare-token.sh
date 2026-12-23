@@ -8,11 +8,20 @@
 set -euo pipefail
 
 REPO="${GCT_GITHUB_REPO:-behnker/Gas_City_Tutor}"
-ACCOUNT_ID="${CLOUDFLARE_ACCOUNT_ID:-96a3412f01850608c2fdde5be3f51e61}"
+ACCOUNT_ID="${CLOUDFLARE_ACCOUNT_ID:-}"
 GH_BIN="$(command -v gh || echo "$HOME/.local/bin/gh")"
 
 if [ ! -x "$GH_BIN" ]; then
   echo "ERROR: gh CLI not found. Install gh or check ~/.local/bin/gh." >&2
+  exit 1
+fi
+
+if [ -z "$ACCOUNT_ID" ] && [ -t 0 ]; then
+  read -r -p "Cloudflare account ID (dashboard -> Workers & Pages -> Account details): " ACCOUNT_ID
+fi
+ACCOUNT_ID="$(printf '%s' "$ACCOUNT_ID" | tr -d '[:space:]')"
+if ! [[ "$ACCOUNT_ID" =~ ^[0-9a-f]{32}$ ]]; then
+  echo "ERROR: Set CLOUDFLARE_ACCOUNT_ID to your own account ID (32 characters, 0-9 and a-f)." >&2
   exit 1
 fi
 
@@ -22,7 +31,7 @@ if [ -z "$TOKEN" ]; then
   echo ""
   echo "1. Open: https://dash.cloudflare.com/profile/api-tokens"
   echo "2. Click 'Create Token' -> Use template 'Edit Cloudflare Workers'"
-  echo "   (Select Account: Ralph.behnke91@gmail.com's Account -> Continue to summary -> Create Token)"
+  echo "   (Select your account -> Continue to summary -> Create Token)"
   echo ""
   printf "3. Paste your Cloudflare API Token (input hidden) and press Enter: "
   read -r -s TOKEN
