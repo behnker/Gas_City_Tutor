@@ -24,9 +24,11 @@ function parseArgs(argv) {
     host: process.env.GC_DROPZONE_HOST || "127.0.0.1",
     port: Number(process.env.GC_DROPZONE_PORT || 4011),
     cityDir: process.env.GC_CITY || path.join(os.homedir(), "gas-city"),
-    galleryDir:
-      process.env.GC_GALLERY_FALLBACK_DIR ||
-      "/home/ralph/.gemini/antigravity-cli/brain/380ba573-2b76-443e-afc4-4c60b552d493/review-site",
+    // Optional, all off by default: a gallery to serve at "/", an extra upload
+    // folder for audio, and one page under <city>/private-renders/ to shortcut.
+    galleryDir: process.env.GC_GALLERY_FALLBACK_DIR || "",
+    audioDir: process.env.GC_DROPZONE_AUDIO_DIR || "",
+    screeningRoom: process.env.GC_DROPZONE_SCREENING_ROOM || "",
   };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
@@ -202,12 +204,11 @@ async function discoverDestinations() {
     }
   } catch {}
 
-  const ftcAudio = path.join(os.homedir(), "projects", "Free-Tier-Coding", "public", "audio");
-  if (fs.existsSync(path.join(os.homedir(), "projects", "Free-Tier-Coding"))) {
+  if (OPTS.audioDir) {
     dests.push({
-      id: "ftc-audio",
-      label: "Free-Tier-Coding Audio Assets (public/audio)",
-      dir: ftcAudio,
+      id: "audio-assets",
+      label: `Audio Assets (${OPTS.audioDir})`,
+      dir: path.resolve(OPTS.audioDir),
       kind: "asset",
     });
   }
@@ -570,7 +571,7 @@ const server = http.createServer(async (req, res) => {
 
     // 5. Legacy Suno `/upload-audio` compatibility
     if (req.method === "POST" && pathname === "/upload-audio") {
-      const audioDest = path.join(os.homedir(), "projects", "Free-Tier-Coding", "public", "audio");
+      const audioDest = path.resolve(OPTS.audioDir || path.join(CITY_UPLOADS_DIR, "audio"));
       fs.mkdirSync(audioDest, { recursive: true });
       const rawName = url.searchParams.get("name") || "suno-track.mp3";
       const safeName = path.basename(rawName).replace(/[^A-Za-z0-9._ -]/g, "_");
@@ -606,9 +607,14 @@ const server = http.createServer(async (req, res) => {
 
     // 6b. Local-Only Private Executive Screening Rooms (`~/gas-city/private-renders/*`)
     const privateRoot = path.resolve(OPTS.cityDir, "private-renders");
-    if (isReadReq && (pathname === "/vancouver-osa.html" || pathname === "/vancouver-osa")) {
-      const pHtml = path.join(privateRoot, "vancouver-osa", "vancouver-osa.html");
-      if (fs.existsSync(pHtml)) return streamStaticFile(req, res, pHtml);
+    const room = /^[A-Za-z0-9_-]+$/.test(OPTS.screeningRoom) ? OPTS.screeningRoom : "";
+    if (isReadReq && ["/screening-room", ...(room ? [`/${room}`, `/${room}.html`] : [])].includes(pathname)) {
+      const pHtml = room && path.join(privateRoot, room, `${room}.html`);
+      if (pHtml && fs.existsSync(pHtml)) return streamStaticFile(req, res, pHtml);
+      res.writeHead(404, { "content-type": "text/plain; charset=utf-8" });
+      return res.end(
+        "No screening room here. Set GC_DROPZONE_SCREENING_ROOM=<name> for <city>/private-renders/<name>/<name>.html"
+      );
     }
     if (isReadReq && pathname.startsWith("/private-renders/")) {
       const subRel = pathname.slice("/private-renders/".length);

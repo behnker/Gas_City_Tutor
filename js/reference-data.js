@@ -748,7 +748,7 @@
       id: 'cmd-publish-pages',
       cat: 'Video & Music Studio',
       title: 'Publish <25 MiB Showcase to Cloudflare Pages',
-      cmd: 'bash scripts/publish-cloudflare-pages.sh   # → wrangler pages deploy → https://free-tier-coding-showcase.pages.dev',
+      cmd: 'bash scripts/publish-cloudflare-pages.sh   # → wrangler pages deploy → https://lantern-reel-showcase.example',
       desc: 'Masters the <25 MiB video (-14 LUFS EBU R128 + +faststart) and runs `wrangler pages deploy` to publish the showcase for $0 on Cloudflare Pages.',
       tags: ['video', 'music', 'remotion', 'cloudflare', 'pages', 'wrangler', 'publish', 'faststart', 'lufs']
     },
@@ -1483,7 +1483,7 @@
       id: 'lab-7-video-music-studio',
       level: 'Builder',
       title: 'Lab 7: Set Up Your First $0 Video & Music Studio Rig',
-      desc: 'Bootstrap a broadcast 1080p video & music showcase from $0 FreeRouter Polecats: Node 22+, Remotion 4, python3 zipfile Chrome fallback, human-gated storyboards, 5 themes + Suno music prompts, -14 LUFS mastering, and wrangler pages deploy to https://free-tier-coding-showcase.pages.dev.',
+      desc: 'Bootstrap a broadcast 1080p video & music showcase from $0 FreeRouter Polecats: Node 22+, Remotion 4, python3 zipfile Chrome fallback, human-gated storyboards, 5 themes + Suno music prompts, -14 LUFS mastering, and wrangler pages deploy to https://lantern-reel-showcase.example.',
       steps: [
         {
           id: 'lab7-step1',
@@ -1497,7 +1497,7 @@
         },
         {
           id: 'lab7-step3',
-          text: 'Render a 5-theme 1080p video, master at -14 LUFS with +faststart, verify the <25 MiB Pages limit, and deploy to https://free-tier-coding-showcase.pages.dev.',
+          text: 'Render a 5-theme 1080p video, master at -14 LUFS with +faststart, verify the <25 MiB Pages limit, and deploy to https://lantern-reel-showcase.example.',
           cmd: 'npx remotion render src/index.tsx out/neon-launch.mp4 --props=\'{"theme":"neon-launch"}\' && ffmpeg -i out/neon-launch.mp4 -af loudnorm=I=-14:TP=-1.5:LRA=11 -c:v copy mastered.mp4 && ffmpeg -i mastered.mp4 -movflags +faststart mastered-faststart.mp4 && bash scripts/publish-cloudflare-pages.sh'
         }
       ]

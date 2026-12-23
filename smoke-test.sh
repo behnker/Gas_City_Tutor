@@ -593,7 +593,7 @@ const formulaIds = Array.from(formulasLesson.formulas || [], f => f.id);
 
 // Verify Lesson 15 (video-music-studio) & Lesson 16 (session-recovery-continuity)
 const videoLesson = app.api.LESSONS.find(l => l.id === 'video-music-studio');
-assert(videoLesson && videoLesson.summary.includes('Remotion') && videoLesson.summary.includes('script-review.mjs') && videoLesson.summary.includes('free-tier-coding-showcase.pages.dev'), 'Lesson 15 must cover Remotion, script-review.mjs, and free-tier-coding-showcase.pages.dev');
+assert(videoLesson && videoLesson.summary.includes('Remotion') && videoLesson.summary.includes('script-review.mjs') && videoLesson.summary.includes('lantern-reel-showcase.example'), 'Lesson 15 must cover Remotion, script-review.mjs, and lantern-reel-showcase.example');
 const recoveryLesson = app.api.LESSONS.find(l => l.id === 'session-recovery-continuity');
 assert(recoveryLesson && recoveryLesson.summary.includes('gc session attach') && recoveryLesson.summary.includes('/resume') && recoveryLesson.summary.includes('Claude Code') && recoveryLesson.summary.includes('Codex') && recoveryLesson.summary.includes('Pi'), 'Lesson 16 must cover gc session attach, /resume, Claude Code, Codex, and Pi');
 
@@ -655,7 +655,7 @@ const govPlan = app.api.PLAYBOOKS.generatePlaybookPlan({ missionId: 'multi-repo-
   assert(govPlan.script.includes(token), `multi-repo-governance playbook script missing expected command: ${token}`);
 });
 const videoPlan = app.api.PLAYBOOKS.generatePlaybookPlan({ missionId: 'video-music-studio', rigName: 'showcase' });
-['remotion render', 'script-review.mjs', 'publish-cloudflare-pages.sh', '-14 LUFS', 'faststart', 'free-tier-coding-showcase.pages.dev'].forEach(token => {
+['remotion render', 'script-review.mjs', 'publish-cloudflare-pages.sh', '-14 LUFS', 'faststart', 'lantern-reel-showcase.example'].forEach(token => {
   assert(videoPlan.script.includes(token), `video-music-studio playbook script missing expected command/token: ${token}`);
 });
 assert(app.byId['playbooks-root'].innerHTML.length > 100, 'Playbook Wizard must render into #playbooks-root');
@@ -671,7 +671,7 @@ assert(app.byId['field-guide-root'].innerHTML.length > 100, 'Field Guide must re
 assert(app.api.CASE_STUDIES && Array.isArray(app.api.CASE_STUDIES.STUDIES), 'CASE_STUDIES.STUDIES must be exposed');
 assert(app.api.CASE_STUDIES.STUDIES.length >= 8, `Expected >= 8 Case Studies, got ${app.api.CASE_STUDIES.STUDIES.length}`);
 assert(app.api.CASE_STUDIES.STUDIES.some(s => s.id === 'gc-free-router-10-vendor-waterfall'), 'Case Studies must include Case Study #7 for gc-free-router 10-vendor waterfall');
-assert(app.api.CASE_STUDIES.STUDIES.some(s => s.id === 'free-tier-coding-video-showcase'), 'Case Studies must include Case Study #8 (free-tier-coding-video-showcase)');
+assert(app.api.CASE_STUDIES.STUDIES.some(s => s.id === 'lantern-reel-video-showcase'), 'Case Studies must include Case Study #8 (lantern-reel-video-showcase)');
 assert(app.byId['case-studies-root'].innerHTML.length > 100, 'Case Studies Showcase must render into #case-studies-root');
 console.log(`PASS: Playbook Wizard (${app.api.PLAYBOOKS.MISSIONS.length} missions), Case Studies (${app.api.CASE_STUDIES.STUDIES.length} showcases) & Field Guide (${app.api.FIELD_GUIDE.ITEMS.length} DO/DONT cards) verified`);
 

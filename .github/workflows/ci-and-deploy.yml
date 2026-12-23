@@ -117,7 +117,7 @@ jobs:
               echo ""
               echo "To activate smoke-gated GitHub Actions -> Cloudflare deploys from your terminal, run:"
               echo "\`\`\`bash"
-              echo "/home/ralph/projects/Gas_City_Tutor/scripts/set-cloudflare-token.sh"
+              echo "bash scripts/set-cloudflare-token.sh"   # from your clone of this repo
               echo "\`\`\`"
             } >> "$GITHUB_STEP_SUMMARY"
             echo "SKIP: CLOUDFLARE_API_TOKEN secret not set yet; skipping Actions-driven Wrangler deploy."

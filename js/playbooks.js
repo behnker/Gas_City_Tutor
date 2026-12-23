@@ -195,7 +195,7 @@
         'Run `node scripts/ensure-browser.mjs` on minimal Ubuntu/WSL hosts (it extracts a headless Chrome binary with `python3 -m zipfile` — no apt install, no GUI) before `npx remotion render`.',
         'Author narration in `plans/storyboards.json` and never call `node scripts/script-review.mjs approve` without a human review — the gate exists so agents cannot self-approve scripts.',
         'Pick one of 5 theme templates (`steampunk-glass`, `executive-minimal`, `neon-launch`, `aurora-zen`, `daylight-editorial`) and its paired Suno 48 kHz true-stereo styling prompt, then render with `@remotion/cli` using `--props=\'{"theme":"<id>"}\'`.',
-        'Master at -14 LUFS EBU R128 loudness with +faststart, verify the <25 MiB Cloudflare Pages single-file limit, and publish with `wrangler pages deploy` to https://free-tier-coding-showcase.pages.dev.'
+        'Master at -14 LUFS EBU R128 loudness with +faststart, verify the <25 MiB Cloudflare Pages single-file limit, and publish with `wrangler pages deploy` to https://lantern-reel-showcase.example.'
       ],
       pitfalls: [
         'Rendering on a host with no Chromium and no fallback path — `node scripts/ensure-browser.mjs` is the escape hatch, not an apt install.',
@@ -1044,7 +1044,7 @@
           formula: 'bash scripts/publish-cloudflare-pages.sh + wrangler pages deploy',
           tier: 'Deterministic CLI',
           tierTone: 'amber',
-          desc: 'Package and deploy with `wrangler pages deploy` to https://free-tier-coding-showcase.pages.dev — $0 on Cloudflare Pages. Temporarily suspend the rig (`gc rig suspend ' + rigName + '`) afterward and run `gc maintenance dolt-gc`.'
+          desc: 'Package and deploy with `wrangler pages deploy` to https://lantern-reel-showcase.example — $0 on Cloudflare Pages. Temporarily suspend the rig (`gc rig suspend ' + rigName + '`) afterward and run `gc maintenance dolt-gc`.'
         }
       ];
 
@@ -1074,7 +1074,7 @@
         'ls -lh mastered-faststart.mp4   # must stay under 25 MiB',
         '',
         '# 5. Publish under the 25 MiB Cloudflare Pages limit',
-        'bash scripts/publish-cloudflare-pages.sh   # -> https://free-tier-coding-showcase.pages.dev',
+        'bash scripts/publish-cloudflare-pages.sh   # -> https://lantern-reel-showcase.example',
         'gc rig suspend ' + rigName + '   # Pause rig after publishing (never gc rig stop)',
         'gc maintenance dolt-gc && gc maintenance status'
       ];
