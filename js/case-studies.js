@@ -980,7 +980,7 @@
         'node scripts/script-review.mjs'
       ],
       challenge: 'Ship 6 broadcast-grade 1080p launch videos (product briefings, marketing launch films, animated/real-life character music videos at 124 BPM, beat-reactive abstract visualizers) without burning paid video-editor or ElevenLabs credits, while guaranteeing a human-approved script gate and <25 MiB public pages publishing.',
-      outcome: 'Mayor (Carbon) decomposed the showcase into 6 rig beads (one per video) plus 1 mastering bead, wired `gc bd dep add` to the shared storyboard-review gate, and slung 3 parallel freerouter-coding Polecats per lane. Each lane authored the storyboard (`plans/storyboards.json`), passed the human review gate (`node scripts/script-review.mjs check → approve`), rendered with `npx remotion render` (5 theme templates × Suno 48 kHz true-stereo pairing), mastered with -14 LUFS EBU R128 loudness + +faststart, and reported sizes. A final publishing bead deployed everything to https://lantern-reel-showcase.example via `wrangler pages deploy` — public HTML, videos, and music, all $0.',
+      outcome: 'Mayor (Carbon) decomposed the showcase into 6 rig beads (one per video) plus 1 mastering bead, wired `gc bd dep add` to the shared storyboard-review gate, and slung 3 parallel freerouter-coding Polecats per lane. Each lane authored the storyboard (`plans/storyboards.json`), passed the human review gate (`node scripts/script-review.mjs check → approve`), rendered with `npx remotion render` (5 theme templates × Suno 48 kHz true-stereo pairing), mastered with -14 LUFS EBU R128 loudness + +faststart, and reported sizes. A final publishing bead deployed everything to https://lantern-reel-showcase.example via `wrangler pages deploy` — public HTML, videos, and music, all $0. (The project name, web address, file names and sizes shown here are samples.)',
       orchestrationFlow: [
         {
           step: '01 · Epic & Shared Gate',
@@ -1037,17 +1037,17 @@
       ],
       deliverablesShowcase: [
         {
-          name: '1080p Broadcast Video Showcase (100-Video Scale Mode)',
+          name: '1080p Broadcast Video Showcase',
           type: 'Public Pages Site',
           preview:
             'https://lantern-reel-showcase.example\n' +
-            '├── videos/gas-city-tutor-promo.mp4        (steampunk-glass · 4.10 MiB)\n' +
-            '├── videos/freerouter-explainer.mp4        (steampunk-glass · 5.49 MiB)\n' +
-            '├── videos/client-briefing.mp4             (executive-minimal · Executive Briefing · 8.22 MiB)\n' +
-            '├── videos/marketing-launch-dream-teams.mp4 (neon-launch · FreeRouter v2.2 Dream Teams · 5.73 MiB)\n' +
-            '├── videos/character-music-video.mp4       (steampunk-glass · Animated + Live-Action 124 BPM · 10.99 MiB)\n' +
-            '├── videos/relaxing-music-visualizer.mp4   (aurora-zen · Dial-Up/Down Beat-Reactive · 8.91 MiB)\n' +
-            '└── index.html (100-Video Searchable Catalog + Live 60fps WebAudio Visualizer + Script Review Studio)'
+            '├── videos/workshop-tour.mp4      (steampunk-glass · 3.60 MiB)\n' +
+            '├── videos/router-explainer.mp4   (steampunk-glass · 6.20 MiB)\n' +
+            '├── videos/client-briefing.mp4    (executive-minimal · Executive Briefing · 7.40 MiB)\n' +
+            '├── videos/feature-launch.mp4     (neon-launch · Marketing Launch Film · 5.10 MiB)\n' +
+            '├── videos/gearwork-song.mp4      (steampunk-glass · Animated + Live-Action 124 BPM · 11.30 MiB)\n' +
+            '├── videos/slow-tide.mp4          (aurora-zen · Dial-Up/Down Beat-Reactive · 9.20 MiB)\n' +
+            '└── index.html (searchable catalog + script review page)'
         },
         {
           name: 'Human Gate + $0 Pipeline Artifact',

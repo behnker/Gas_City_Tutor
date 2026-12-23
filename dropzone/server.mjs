@@ -56,7 +56,7 @@ const HISTORY_FILE = path.join(CITY_UPLOADS_DIR, "index.json");
 const EXTRACTOR_PY = path.join(__dirname, "extract.py");
 const DROPZONE_HTML = path.join(__dirname, "dropzone.html");
 const GCDS_DIR = path.join(__dirname, "..", "gcds");
-// The page loads only its own files: the same policy City Hall sends.
+// The page loads only its own files.
 const PAGE_CSP =
   "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'";
 
@@ -633,7 +633,7 @@ const server = http.createServer(async (req, res) => {
     if (OPTS.galleryDir && fs.existsSync(OPTS.galleryDir)) {
       const galleryPath = path.resolve(OPTS.galleryDir, "." + rel);
       if (
-        galleryPath.startsWith(path.resolve(OPTS.galleryDir)) &&
+        galleryPath.startsWith(path.resolve(OPTS.galleryDir) + path.sep) &&
         fs.existsSync(galleryPath) &&
         !fs.statSync(galleryPath).isDirectory()
       ) {

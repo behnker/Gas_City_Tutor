@@ -89,6 +89,12 @@ case "$ACTION" in
     UNIT_SETTINGS=""
     for name in GC_GALLERY_FALLBACK_DIR GC_DROPZONE_AUDIO_DIR GC_DROPZONE_SCREENING_ROOM; do
       if [ -n "${!name:-}" ]; then
+        case "${!name}" in
+          *[\"\\%]*|*$'\n'*)
+            echo "error: ${name} cannot hold a quote, backslash, percent sign or line break in a service file" >&2
+            exit 2
+            ;;
+        esac
         UNIT_SETTINGS+="Environment=\"${name}=${!name}\""$'\n'
       fi
     done
